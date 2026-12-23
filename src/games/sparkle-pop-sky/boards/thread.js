@@ -187,7 +187,12 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
       const tip = chartUnitsFromRatio(def.solution.ratio);
       if (level === 1) fx.pulses.push({ x: B.x, y: B.y, r: 60, t0: now, dur: 2500 });
       if (level === 2) { fx.glow = { x: tip.x, y: tip.y, until: now + 3000 }; fx.wick = { x: tip.x, y: tip.y - 40, until: now + 3000 }; }
-      if (level >= 3) { ray = { t: def.solution.ratio }; finishRay(); return 'moved'; }
+      if (level >= 3) {
+        // the first time, the thread only slides half way along the line; pressed again, it goes to the Pole Star
+        const half = def.solution.ratio / 2;
+        if (!ray || ray.t < half - 0.2) { ray = { t: half }; fx.wick = { x: tip.x, y: tip.y - 40, until: now + 3000 }; return 'moved'; }
+        ray = { t: def.solution.ratio }; finishRay(); return 'moved';
+      }
       return 'shown';
     }
     const n = nextMove();

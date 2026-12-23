@@ -46,7 +46,7 @@ export const PUZZLES = [
 
   // ---- Chapter 2: the colour of light and of paint (kind 'light') ----
   { id: 'p05', ch: 2, kind: 'light', mode: 'add', d: 4, idea: 'light adds to light: red and green make yellow',
-    lens: { target: 'Y', clasps: 2 }, bubbles: ['R', 'G', 'B'],
+    lens: { target: 'Y', clasps: 2 }, bubbles: ['R', 'G', 'B', 'r'],
     solution: [0, 1] }, // bubble indexes
   { id: 'p06', ch: 2, kind: 'light', mode: 'add', d: 5, idea: 'a dim light and white make a pale colour; the lens holds only so much',
     lens: { target: [2, 1, 1], clasps: 3 }, bubbles: ['R', 'r', 'g', 'b', 'w', 'G', 'B'],
