@@ -406,3 +406,164 @@ group of seven stars inside the constellation of the Great Bear.
 
 The word "cyan" is explained once (ribbon line, and the hint text under the cyan paint pot: "cyan, a bright
 blue-green").
+
+## 3. Core interaction
+
+### 3.1 Principles
+
+- Everything she touches is a **physical thing that tells her what is wrong**: a bubble that is too big
+  does not fit and floats back; a lantern with a gap stays dim; a thread cannot be pulled where no line
+  exists; a ring of moons has a dark link where two moons do not belong together.
+- **Drag and tap-tap both work** for every placement. **Undo** (Wick takes the last thing back) is on
+  every puzzle. Snapping is generous; nothing needs precision.
+- No wrong sound exists. The "no" is always a soft, low, short, quiet note (sine, 196 to 180 Hz, 0.2 s,
+  gain 0.03) with a visible reason beside it.
+- Units. `u = clamp(min(W, H) / 768, 0.62, 1.4)` (W and H are the CSS size of the stage). Sizes below
+  are in CSS px at u = 1 and are multiplied by `u`, except that **no target is ever smaller than 64 px
+  and main actions are never smaller than 84 px**. Safe-area insets are respected at all four edges.
+
+### 3.2 Input layer
+
+One `input.js` listens on the stage root (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`,
+`lostpointercapture`), `touch-action: none`, `setPointerCapture` in a try/catch (some iOS builds refuse).
+
+- The first pointer that lands on a movable thing owns the gesture. A second finger is ignored until the
+  first ends (it never cancels anything, never penalises).
+- A move under 10 px is still a tap. A tap on a thing selects it (tap-tap); a tap on a socket places the
+  selected thing there; a tap on empty sky clears the selection. Selection has no time limit.
+- `pointercancel` and a finger lifting outside the stage count as "released over nothing".
+- Buttons (DOM `<button>`) use `bindPress` from `src/press.js`, never raw `click`.
+- Hit order: HUD buttons, then movable things (topmost first, hit radius = visual radius + 12 px), then
+  sockets (to take a thing back), then the stage.
+- The canvas draws everything in the stage. For each movable thing and each socket there is also a
+  transparent `<button>` positioned by `transform` each frame, with an `aria-label` ("Bubble with 3 sparks",
+  "Lantern, needs 4, has 2"). These give focus, a screen-reader name, Switch Control, and the test hook
+  something real to find. They are at least 64 px; they have `pointer-events: none` (the stage handles
+  the pointers) but are focusable, and Enter or Space on one acts as a tap.
+
+### 3.3 Carrying a bubble (kinds `bond`, `light`, `moon` order and ring, `bridge`)
+
+| Moment | What happens | Numbers |
+|---|---|---|
+| Pick up | the bubble scales to 1.08, a warm halo opens, its shadow on the ground lengthens, a soft rising note plays | 120 ms ease-out |
+| Carry | the bubble follows the finger on a spring with a little lag; it squashes along its velocity up to 9 percent and sheds one spark per 40 px of fast travel; moving slowly (under 160 px/s) makes the halo warmer and the bubble clearer | spring k = 170, damping ratio 0.8 |
+| Over a socket that can take it | the socket opens a little and glows "open for you"; the other sockets stay as they are | within socket radius + 48 px |
+| Over a socket that cannot take it | the socket stays calm; no highlight | |
+| Release over a socket that can take it | the bubble glides in, opens with a soft ring "pop", its sparks fly in one by one (a note per spark) | 260 ms glide, 90 ms per spark |
+| Release over a socket that cannot take it | the bubble hovers at the rim and shivers once, the reason shows (the lantern's free slots flicker, or the lens glares), then it drifts back to where it was picked up | 700 ms |
+| Release anywhere else | the bubble stays there, bobbing; she may arrange bubbles as she likes | nothing is returned or teleported |
+| Tap-tap | tap a bubble: halo pulses; every socket that can take it glows softly; tap a socket: the bubble floats there along a gentle arc | 420 ms |
+| Take back | drag or tap a placed bubble's sparks in a socket: they gather, a new bubble is blown from the socket and floats out | 400 ms |
+
+The pop sound is a soft glass note (7.2). Nothing explodes. The star inside is never "destroyed".
+
+### 3.4 Sockets by kind
+
+| Kind | Socket | Shows | Accepts |
+|---|---|---|---|
+| `bond` | **Lantern** (paper lantern with a brass cap, a hanging tag with the target numeral) | ghost sparks in a ten-frame style grid (two rows of five; 1 to 11 slots), a brass **clasp** ring per allowed bubble when `clasps` is set | a bubble whose sparks fit in the free slots (and a free clasp) |
+| `light` add | **Lens** (a round lake window of dark glass) | each light a soft disc, overlapping additively; the sum in the middle; a ring swatch of the target colour and its name | a bubble whose light keeps every channel at 2 or below (the lens "holds only so much") and a free clasp |
+| `light` garland | **Gap lanterns** (small lenses) | as the lens; the finished garland ribbon runs through all lanterns | same, with `clasps` |
+| `light` paint | **Paper lantern** (white) | a coat per paint, multiplied (min per channel) | a paint pot; up to `clasps` coats |
+| `moon` order | **Hook** on a string | a moon; a gold link between neighbours when the second follows the first in the cycle | any moon bubble |
+| `moon` ring | **Slot** in a ring of eight | as above; given moons are fixed | any moon bubble in a gap |
+| `bridge` | **Bridge lantern** with a colour rim and a spark grid | sparks and mixed colour; target numeral and colour swatch with name | as `bond` plus the `light` capacity rule, up to `maxPer` bubbles |
+
+Colour is never the only cue: every light bubble and every swatch carries its name in a small pill (16 px
+Andika bold); every moon has its shape; every constellation has its name chip.
+
+### 3.5 Threads (kinds `thread` and `pointer`)
+
+Stars are sleeping star-bubbles on the sky. The figure is shown as a faint dotted outline (dash 2 on 10,
+3 u wide, lilac at 50 percent). A traced line is a 5 u line of light (gold core `#FFE08A`, halo `#FFB86B`
+at 40 percent) with a slow shimmer running along it.
+
+- **Start.** Touch within 56 px of a star (nearest star wins: a Voronoi rule, so there is never a gap
+  between hit areas). The star opens with a soft ring (its bubble thins and a star shows) and the thread
+  starts there.
+- **Drag.** A live thread runs from the end star to the finger as a gentle curve (a control point sags
+  by 12 percent of the length and settles on a spring). When the finger comes within 56 px of a star that
+  is joined to the end star by an **untraced** line, the thread snaps to that star, the line fills with
+  light along its length (200 ms) and the finger may carry on. A line that does not exist cannot be
+  drawn: the live thread stretches to 1.6 times the distance and springs back, with no sound.
+- **Lift.** The live thread retracts to the last star. Traced lines stay.
+- **Continue or begin again.** Touch the end star to carry on. Touch any other star to begin a new thread
+  if a spool is left; if none is left the star shivers and Wick hops towards Undo.
+- **Spools.** Only puzzles with more than one spool show them: a row of small reels (icon + "Threads: 2 left"),
+  top of the chart zone.
+- **Stuck.** After a lift, if lines remain that can no longer all be traced (`canFinish` is false), the end
+  star dims softly, Wick hops to Undo, and the puzzle's `stuck` line is spoken once (`p11.stuck`, or
+  `gen.gap` rephrased as `p11.stuck` for every thread puzzle). Undo takes back the last line (and, if a
+  thread has no line left, the thread).
+- **Solved.** Every line traced: the figure blooms (stars open, lines brighten for 1.2 s), its name rises
+  in Comfortaa as a chip, and the `s` line is spoken.
+- **Pointer puzzle** (`pointer`, p10). Touch Merak or Dubhe and drag along the line. The thread leaves
+  the pointers locked to their line; the finger only chooses its length (the finger is projected onto
+  the line). Small gold beads mark each gap, measured from Dubhe, numbered 1, 2, 3 in tiny circles. A tag at
+  the tip says "about 3 gaps". On release the tip snaps to the nearest loose bubble within `snap` (60 chart
+  units, scaled to the screen): if it is Polaris within `accept` (4.7 to 5.7 gaps) the Pole Star opens and the
+  puzzle is solved; any other bubble wobbles, shows its gap count for two seconds, and the thread retracts.
+  Only Polaris is a named real star; the other bubbles are loose bubbles with no name.
+
+### 3.6 The lamp and the moon (kind `moon`, mode `lamp`)
+
+Audrey stands at the bottom of the stage looking up; the moon hangs above her; a ring of 150 u radius runs
+round the moon; a lamp (a lantern, 48 px hit) rides the ring. Lamp angle `theta` is 0 at the top (the lamp
+behind the moon), 90 on her right, 180 at the bottom (behind her), 270 on her left. The moon is drawn lit by
+the lamp: lit fraction `(1 - cos theta) / 2`, lit on the right for theta below 180 and on the left above 180
+(the terminator is an ellipse of half-width `|cos theta|` times the radius). Drag the lamp round the ring;
+a tap on the ring sends the lamp there in 400 ms. Three target moons wait as thumbnails at the top, one after
+another. A target is met when she releases (or rests for 1.0 s) within the tolerance (25 degrees). Eight small
+tick marks on the ring (one per 45 degrees) are drawn but not labelled.
+
+### 3.7 Feedback matrix
+
+| Event | Sees | Hears |
+|---|---|---|
+| bubble picked up | halo, lift | soft rise (A5 sine, 0.08 s) |
+| bubble opens in a socket | ring, sparks fly in | one note per spark, rising up the scale; a lens or lantern chime when it is exactly right |
+| exact fit | lantern glows warm, light spills onto the ground | three-note chime (7.2) |
+| does not fit | hover, shiver, reason | the soft low note |
+| thread snaps to a star | line fills with light | one glass note per star, pitch by position |
+| thread stuck | end star dims, Wick hops | two-note soft fall (E5, C5, quiet) |
+| puzzle solved | the made thing blooms (lantern, ribbon, figure, ring, bridge); the `s` line; the Next button | the solved chime, then the line |
+| hint | see 3.8 | a small star-twinkle |
+| choice made | the mark appears in the scene | one low warm note |
+
+No effect lasts longer than 2.4 s. No screen shake, flash or confetti. Light never flashes faster than twice
+a second.
+
+### 3.8 Hint ladder
+
+One **Hint** button (Wick's face, the word "Hint") on every puzzle screen, always visible.
+
+| Press | What happens | Text |
+|---|---|---|
+| Idle for 25 s | Wick hops softly beside the first element of the next useful step, three hops, then rests. At most one wiggle per 25 s; it stops after three until she acts. | none |
+| 1 | **Look here.** A soft pulse of light on the area that matters (a socket, a star, the ring) for 2.5 s. | the puzzle's `h1` line |
+| 2 | **A partial step.** Wick glows the one thing to use next (one bubble, one star, one slot). | `gen.h2`, and the puzzle's `h2` where it has one (p10) |
+| 3 | **Show me.** Wick performs that one step, slowly, with the same animation as the player's own; it counts as a normal move and can be undone. | `gen.h3` |
+
+The ladder resets after any move of hers. A fourth press repeats level 3 for the next step. Hints are not
+counted anywhere and nothing is ever said about them.
+
+**How the next step is found** (`hints.js`, pure, tested). Given the current state:
+
+1. If the state is on a path to a solution, the step is the next move of the nearest solution (the stored
+   one if it is still consistent, otherwise any found by the solver, which is exhaustive at these sizes).
+2. If it is not, the step is `take` of the placed thing which breaks all solutions (last placed first).
+   Wick takes it back, which is itself the lesson.
+3. For `thread`: the next line of a legal trail from the current end star, or `take` if stuck.
+4. For `lamp`: the angle of the current target. For `pointer`: the ray and the 5th bead. For `ring` and
+   `order`: the moon for the first empty slot.
+
+Level 1 targets (what glows): `bond` the lantern; `light` the lens or gap lanterns; `thread` the star at the
+start of the next line; `lamp` the ring; `ring` the first gap; `bridge` the lantern named by `h1`.
+
+### 3.9 Puzzle life cycle
+
+`intro` (the puzzle slides in; its `i` line is spoken once; she can already act) then `play` then
+`solved` (the beat in 3.7, 2.4 s, then the Next button, 84 px, icon + "Next") then `done`. A puzzle she
+has finished is kept in the save; replaying it later never changes progress. A reload mid-puzzle restores
+the puzzle and every piece (8.3). The speaker button beside the caption repeats the current line, and so
+does a tap on the caption.
