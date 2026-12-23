@@ -122,8 +122,10 @@ function lakeExtras(ctx, W, H, o, g) {
   ctx.beginPath(); for (let i = 0; i <= 14; i += 1) { const u = i / 14; (i ? ctx.lineTo : ctx.moveTo).call(ctx, W * (0.3 + 0.65 * u), sag(u)); } ctx.stroke();
   const tints = ['#FFB86B', '#FF9FB5', '#FFD27A', '#E8A8FF'];
   const lr = Math.max(8, H * 0.017);
-  for (let i = 0; i < 12; i += 1) {
-    const u = (i + 1) / 14; const x = W * (0.3 + 0.65 * u); const y = sag(u) + lr * 1.3;
+  // on a phone the string is a little shorter in count, so no lantern sits on another
+  const nL = o.phone ? 6 : 12;
+  for (let i = 0; i < nL; i += 1) {
+    const u = (i + 1) / (nL + 2); const x = W * (0.3 + 0.65 * u); const y = sag(u) + lr * 1.3;
     // the reflection: the same lantern turned over about the water line, soft and broken
     ctx.save(); ctx.beginPath(); ctx.rect(0, wy, W, H - wy); ctx.clip();
     ctx.translate(0, 2 * wy); ctx.scale(1, -1); ctx.globalAlpha = 0.42;

@@ -46,7 +46,7 @@ export function buildTitle(G) {
     const o = oriOf(S);
     const t = SCENES.title[o];
     const n = rectOf(t.name, S.W, S.H);
-    Object.assign(logo.style, { left: `${n.x}px`, top: `${n.y}px`, width: `${n.w}px`, height: `${n.h}px` });
+    Object.assign(logo.style, { left: `${n.x}px`, top: `${n.y + (S.phone ? 44 : 0)}px`, width: `${n.w}px`, height: `${n.h}px` });
     const b = rectOf(t.buttons, S.W, S.H);
     if (S.port) {
       const p = rectOf(t.primary, S.W, S.H);
