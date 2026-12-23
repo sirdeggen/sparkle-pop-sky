@@ -109,9 +109,9 @@ function legalTrails(p, trails) {
   return left.length === 0;
 }
 // Chart zones in CSS px (DESIGN.md, section 6). A chart is fitted to its zone ("contain").
-const ZONES = { landscape: [676, 600], portrait: [722, 635], phone: [366, 440] };
+const ZONES = { landscape: [660, 591], portrait: [722, 512], phone: [359, 388] }; // CHART in layout-rects.mjs: L .135 .17 .78 .94 of 1024x768; P .03 .16 .97 .66 of 768x1024; phone .04 .20 .96 .66 of 390x844
 const scaleIn = (p, z) => Math.min(ZONES[z][0] / p.box[0], ZONES[z][1] / p.box[1]);
-const minSpacing = (p) => { const v = Object.values({ ...p.stars, ...(p.lonely || {}) }); let m = 1e9; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) m = Math.min(m, Math.hypot(v[i][0] - v[j][0], v[i][1] - v[j][1])); return Math.round(m); };
+const minSpacing = (p) => { const v = Object.values(p.touch ? Object.fromEntries(p.touch.map((n) => [n, p.stars[n]])) : p.stars); let m = 1e9; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) m = Math.min(m, Math.hypot(v[i][0] - v[j][0], v[i][1] - v[j][1])); return Math.round(m); };
 const crossings = (p) => { // do two lines of a figure cross? a drawn figure should not
   const seg = p.edges.map(([a, b]) => [p.stars[a], p.stars[b], a, b]); let x = 0;
   const ccw = (A, B, C) => (C[1] - A[1]) * (B[0] - A[0]) - (B[1] - A[1]) * (C[0] - A[0]);

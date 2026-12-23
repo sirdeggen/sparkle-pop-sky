@@ -66,9 +66,10 @@ export const PUZZLES = [
     edges: [['caph', 'schedar'], ['schedar', 'gamma'], ['gamma', 'ruchbah'], ['ruchbah', 'segin']],
     solution: [['caph', 'schedar', 'gamma', 'ruchbah', 'segin']] },
   { id: 'p10', ch: 3, kind: 'pointer', d: 5, idea: 'the two pointer stars show where the Pole Star is: about five gaps on',
-    name: 'The Pole Star', box: [1000, 700],
-    stars: { alkaid: [257, 585], mizar: [375, 542], alioth: [447, 565], megrez: [539, 586], phecda: [572, 660], merak: [708, 635], dubhe: [708, 539] },
-    lonely: { polaris: [743, 40], bright: [690, 300], lamp: [520, 90], far: [900, 170] }, // only polaris is a named star; the others are loose bubbles
+    name: 'The Pole Star', box: [780, 700],
+    stars: { alkaid: [67, 585], mizar: [185, 542], alioth: [257, 565], megrez: [349, 586], phecda: [382, 660], merak: [518, 635], dubhe: [518, 539] },
+    touch: ['merak', 'dubhe'], // only these two are touched; the rest of the Dipper is picture
+    lonely: { polaris: [553, 40], bright: [500, 300], lamp: [330, 90], far: [710, 170] }, // only polaris is a named star; the others are loose bubbles
     from: 'merak', through: 'dubhe', answer: 'polaris', accept: [4.7, 5.7], snap: 60,
     solution: { ratio: 5.2 } },
   { id: 'p11', ch: 3, kind: 'thread', d: 6, idea: 'trace every line once: start at a star with an odd number of lines',
