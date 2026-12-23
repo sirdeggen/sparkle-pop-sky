@@ -949,3 +949,104 @@ solution: {"0":[0,2,4],"1":[3,6],"2":[1,5],"spare":7},
 ```
 
 
+
+## 5. What she builds, how it is kept, how it is visited
+
+### 5.1 My Sky (the thing that grows)
+
+One illustrated night scene, always the same place, which fills as she plays. It is **a pure function of the
+save**: `skyModel(save) -> elements[]`. Nothing in it is stored separately, so it cannot drift out of step.
+It is reached from the title ("My Sky"), from every resting scene ("Stay and look" shows the same elements
+of that chapter), and from the chapter list. Nothing is locked: a thing she has not made is simply not there
+yet, and its place is left plain night, not a grey outline or a padlock.
+
+Elements, what makes each appear, and where (stage fractions `x0 y0 x1 y1`; L is landscape, P portrait):
+
+| Element | Appears when | L | P |
+|---|---|---|---|
+| Hill with five lamp posts; a post lights per puzzle p01 (1 post), p02 (2 and 3), p03 (4), p04 (5) | the puzzle is done | `.02 .52 .30 .92` | `.00 .62 .46 .93` |
+| Lake and its reflection (always); jetty with three painted lanterns | p08 | `.28 .68 .60 .90` | `.00 .74 1.0 .90` |
+| Aurora ribbons: one per puzzle p05, p06, p07 (a six-colour wheel ribbon), p08 (red, green, blue strands); the colour is the colour she mixed | each puzzle done | `.00 .02 1.0 .30` | `.00 .02 1.0 .28` |
+| The Great Chart: Cassiopeia (p09), Polaris (p10), Big Dipper (p11), Great Thread (p16), drawn with the p16 coordinates | each puzzle done | `.29 .05 .71 .52` | `.30 .05 .98 .45` |
+| Orion | p15 | `.03 .06 .27 .50` | `.03 .08 .29 .42` |
+| Ring of eight moons (four moons on a string from p12, a lamp from p13, the full ring from p14); real moon of tonight at the centre once p14 is done | p12, p13, p14 | ring, `.73 .06 .97 .40` | arc garland of eight moons, `.06 .47 .94 .60` |
+| Bridge with three lit lanterns, river, farm window (home) | p17 | `.55 .60 .97 .80` | `.30 .62 .98 .80` |
+| The spare-star marks, one per chapter 1 to 4 | the choice was made (5.3) | near its place | near its place |
+| Her own star picture, with its name in Comfortaa | she finished and named it | centre of the sky, over the chart: `.30 .05 .70 .26` | `.20 .02 .80 .16` |
+| Old bubbles: one small drifting bubble per sky she finished in the old game, at most 30 | a migrated save with `legacy.skies` | anywhere low, drifting | |
+| Travellers' windows: a lit window per traveller, small, on the hill, lake shore, ridge, meadow and farm | the chapter is done | near their place | |
+
+Tap an element to hear its `tell` line (2.10). Wick hops with her finger. The scene drifts very slowly
+(clouds, a firefly or two, ripples). Nothing in My Sky can be dragged or lost.
+
+### 5.2 Resting scenes
+
+At the end of each chapter (after the choice) the scene crossfades to its **resting version**: same place
+at its quietest, with what she made lit, Audrey and Nell and the traveller in front, three equal buttons at the
+bottom (landscape: a row, 3 x 108 px with 24 px gaps; portrait: same row, 3 x 96 px). The text line
+(`chN.c3`) is spoken once and stays on screen. There are no more than three buttons and nothing
+animates faster than a slow drift. Chapter 5's resting scene is dawn.
+
+### 5.3 The spare star and mending
+
+Chapters 1 to 4 end with a left-over bubble and a choice (2.2, point 3). Marks:
+
+| Chapter | Give it (`a`) | Send it up (`b`) |
+|---|---|---|
+| 1 | a cottage window glows at the top of the path, and Mia's small figure stands at the door | a bright star above the hilltop with a faint trail of sparks |
+| 2 | the boat's lantern burns, boat moored at the jetty | a lantern floats alone in mid-lake, doubled in the water |
+| 3 | the cabin window is lit, far along the ridge | a single bright star beside the Big Dipper's handle |
+| 4 | a small bike lamp shines on the meadow path | a star hangs beside the moon ring |
+
+**Mending.** In My Sky, a tap on a mark offers "Choose again" (two picture buttons, the other mark glowing); the
+choice changes at once, Nell says `gen.change`, and the mark in the scene swaps with a slow dissolve.
+She can do this as often as she likes. Nothing else in the story depends on which she chose; the choice
+shows and is remembered.
+
+### 5.4 Her own star picture (the end of chapter 5)
+
+After the bridge, the leftover bubble from p17 (the full white star) opens into seven small stars. The same
+editor as free play, limited: seven stars to place (drag from the tray, or tap a star then tap the sky),
+**Threads** between any two (free, no rules), Undo, a "Done" button that wakes when there are at least three
+stars and two threads. Then **naming** (5.6). The finished picture is saved as `sky.own` and copied into the
+free-play gallery. She can edit it later in My Sky ("Change it"), which reopens the editor.
+
+### 5.5 Free play: Sky Studio
+
+Open from the first minute: title button "Free play" (picture: a star with a brush), every resting scene, the
+chapter list. Scene: the quiet night sky of Mirror Lake (aurora, lake, hills), no characters in the way
+(Wick drifts, Nell sits small on a branch and reacts). Four tools in a rail (left edge in landscape,
+bottom edge in portrait; each 92 x 84, icon + word), plus Undo, Keep, Gallery and New sky.
+
+| Tool | What she does | Rules |
+|---|---|---|
+| **Bubbles** | taps or drags on the sky to blow bubbles, each holding a star of the chosen colour (a row of six colour chips under the rail: red, green, blue, yellow, cyan, magenta, each with its word); bubbles rise slowly; a tap on a bubble opens it: a soft note whose pitch follows the bubble's height, and a star settles where it was | at most 12 bubbles drifting; a tap within 140 ms of the last note adds no sound; the star is placed in the picture |
+| **Threads** | drags from any star to any other: a thread of light; tap a thread to take it away | at most 60 threads; no rule about which stars |
+| **Lights** | taps on the sky to place a soft coloured light (the chosen colour chip); overlapping lights add and show the mixed colour's name when she holds still on an overlap; a tap on a light removes it | additive, capped at 2 per channel; at most 12 lights |
+| **Moon** | taps to place the moon, then drags a small lamp round it to set the phase | one moon per picture |
+
+The picture is auto-saved after every action as `free.current`. **Keep** names it (5.6) and adds it to the
+gallery, which is a grid of up to 12 thumbnails drawn from the data (each thumbnail is a tiny canvas);
+tapping one opens a copy to edit. **New sky** first keeps the current picture (if it has anything in it) and
+then clears the stage, so nothing is ever lost. Removing a gallery picture asks once with a picture and voice
+("Let this one drift away?"), two equal buttons.
+
+Free play has no goal, no counter, no unlocking, and no end.
+
+### 5.6 Naming a picture
+
+A tray of letters in Andika bold caps, each key 64 x 64 px with 8 px gaps (landscape: three rows of 9, 9, 8; portrait:
+four rows of 7, 7, 7, 5), plus **Space**, **Back** and **Done**. Above the keys, six picture-word chips for
+quick names (Kite, Dragon, Cupcake, Whale, Crown, Boat), each a 96 x 84 chip with a small drawing and the word. The name is
+at most 16 letters and shows large in Comfortaa as she types. A key press speaks its letter softly (the
+voice reads the letter, so she hears the sound she is making). **Done** speaks the whole name, then
+`ch5.named`. An empty name becomes "My star picture". Stored names pass through
+`name.replace(/[^A-Za-z' -]/g, '').slice(0, 16).trim()`.
+
+### 5.7 Tonight's real moon
+
+The centre of the moon ring in My Sky shows the real moon phase for today's date, computed locally (no
+network): age in days is `((daysSince(2000-01-06T18:14Z)) mod 29.530588853)`, phase index
+`round(age / 29.530588853 * 8) mod 8`. It changes nothing, unlocks nothing and is never mentioned unless she
+taps it. The grown-ups' note suggests looking out of the window and comparing. Test: 2000-01-06 is index 0
+(new); 2024-12-15 is index 4 (full), allowing one index of error.
