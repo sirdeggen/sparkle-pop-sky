@@ -89,7 +89,7 @@ export function buildTitle(G) {
       drawBubbleShell(ctx, x, y, b.r, { t, seed: b.ph });
       ctx.globalAlpha = 1;
     }
-    return true;
+    return 'calm';
   });
   G.scene = {
     down() {}, up() {}, resize: place,

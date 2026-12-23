@@ -27,6 +27,9 @@ import { buildMySky } from './scenes/mysky.js';
 import { buildStudio, buildGallery, buildNaming } from './scenes/studio.js';
 import { buildChapters } from './scenes/chapters.js';
 import { buildOwn } from './scenes/own.js';
+import { drawMade } from './art/made.js';
+import { skyModel } from './skymodel.js';
+import { skyRibbons } from './scenes/mysky.js';
 import { TAU } from './art/util.js';
 
 const BOARD_SCENE = (def) => (def.kind === 'bond' ? 'bond' : def.kind === 'bridge' ? 'bridge'
@@ -210,7 +213,7 @@ export function mount(root, { audio, onHome }) {
       actors.setup({ chapter, scene: FIRST_SCENE[chapter], mode: 'vignette', rim: rimOf(chapter) });
       actors.showWick = list.indexOf(RITUAL) < item;
       actors.wick.dim = 1;
-      G.sceneFrame((ctx, dt, t, now) => { placeFor(chapter).live?.(ctx, S.W, S.H, t, S.opts); actors.frame(ctx, dt, t, now); return true; });
+      G.sceneFrame((ctx, dt, t, now) => { placeFor(chapter).live?.(ctx, S.W, S.H, t, S.opts); actors.frame(ctx, dt, t, now); return 'calm'; });
       G.say(lineId);
       applyBed();
       const next = () => {
@@ -537,7 +540,7 @@ export function mount(root, { audio, onHome }) {
         glow(ctx, b.x + b.w / 2, cy, r * 2.6, '#FFC857', 0.3 * k);
         drawStar(ctx, b.x + b.w / 2, cy + Math.sin(t * 1.4) * 5, r * 0.95, { t, awake: 1, a: k });
         drawBubbleShell(ctx, b.x + b.w / 2, cy + Math.sin(t * 1.4) * 5, r, { t, seed: 4, halo: 0.8, alpha: k });
-        return true;
+        return 'calm';
       });
       const place = (key, sub) => { const r = G.rectIn('choice', key); return { left: `${r.x + r.w / 2 - 60}px`, top: `${r.y + r.h / 2 - 70}px` }; };
       const mkBtn = (id, ic, label, key, a) => {
@@ -574,7 +577,7 @@ export function mount(root, { audio, onHome }) {
     G.go(() => {
       G.screen = 'rest';
       G.chapterNow = chapter;
-      G.setPlace(placeFor(chapter), { chapter, state: 'rest', postsLit: 5, rest: true });
+      G.setPlace(placeFor(chapter), { chapter, state: 'rest', postsLit: 5, rest: true, ribbons: chapter === 2 ? skyRibbons(skyModel(G.save, new Date())) : undefined });
       actors.setup({ chapter, scene: 'rest', mode: 'rest', rim: rimOf(chapter) });
       actors.showNell = true;
       if (!visit) G.setAt({ chapter, scene: 'rest', puzzle: null });
@@ -593,7 +596,8 @@ export function mount(root, { audio, onHome }) {
       back.hidden = true;
       G.layer.appendChild(back);
       const stay = () => { folded = true; bar.hidden = true; back.hidden = false; };
-      G.sceneFrame((ctx, dt, t, now) => { placeFor(chapter).live?.(ctx, S.W, S.H, t, S.opts); actors.frame(ctx, dt, t, now); return true; });
+      const made = [];
+      G.sceneFrame((ctx, dt, t, now) => { placeFor(chapter).live?.(ctx, S.W, S.H, t, S.opts); drawMade(ctx, S, chapter, G.save, t, made); actors.frame(ctx, dt, t, now); return 'calm'; });
       G.scene = {
         down(p) { if (!folded) return; tapThing(p); }, up() {},
         info: () => ({ screen: 'rest', chapter, steps: chapter >= 5 || !btnRect('nextChapter') ? [] : [{ type: 'tap', ...center(btnRect('nextChapter')) }] }),
@@ -605,7 +609,7 @@ export function mount(root, { audio, onHome }) {
         if (inR(tr)) G.say({ who: TRAVELLERS[chapter].ids[0], text: tell('home', { name: TRAVELLERS[chapter].names }) });
         else if (inR(r('nell'))) { actors.react('nellGlad'); }
         else if (inR(r('audrey'))) actors.react('glad');
-        else G.say({ who: 'narrator', text: tell(chapter === 1 ? 'lantern' : chapter === 2 ? 'ribbon.p05' : chapter === 3 ? 'cassiopeia' : chapter === 4 ? 'moonring' : 'bridge', { n: 4 }) });
+        else { const h = made.slice().reverse().find((q) => inR(q.r)); if (h) G.say({ who: 'narrator', text: h.tell }); }
       };
       // after three chapters in a sitting: a soft pause offer, once
       if (chapter >= 1 && !fromMySky) {

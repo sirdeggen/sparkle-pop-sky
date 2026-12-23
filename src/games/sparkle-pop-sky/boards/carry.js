@@ -806,7 +806,8 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     for (const p of fx.parts) { const k = (now - p.t0) / p.life; drawSpark(ctx, p.x + p.vx * k, p.y + p.vy * k, 4, 1 - k); }
     if (wickAt && now > wickAt.until) wickAt = null;
     busy = busy || Boolean(wickAt) || fx.parts.length > 0;
-    return busy || true;
+    // a still board is drawn at a calm 30 frames a second (bobbing bubbles, sway); anything moving at the full rate
+    return busy ? true : 'calm';
   }
 
   function spring(b, tx, ty, dt, k, z) {

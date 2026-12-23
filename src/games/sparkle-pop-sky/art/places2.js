@@ -41,7 +41,7 @@ export function makePlace(cfg) {
     key: cfg.key,
     sky: (ctx, W, H, o) => paintGlowSky(ctx, W, H, cfg, o),
     slow(ctx, W, H, t, o) {
-      if (cfg.aurora) drawAurora(ctx, W, H, cfg.aurora(o), o.reduced ? 0 : t, { step: 6 });
+      if (cfg.aurora) drawAurora(ctx, W, H, o.ribbons?.length ? o.ribbons : cfg.aurora(o), o.reduced ? 0 : t, { step: 6 });
       const sf = o[`_s${cfg.key}`] || (o[`_s${cfg.key}`] = starfield(W, H, cfg.seed + 9, { top: 0.01, bottom: cfg.starBottom ?? 0.55, density: cfg.density ?? 1 }));
       drawTwinkle(ctx, [...sf.B, ...sf.C], t, { still: o.reduced });
       if (cfg.mist) drawMist(ctx, W, H, cfg.mist, t, o.reduced);
@@ -198,7 +198,7 @@ export const meadow = makePlace({
     const th = o.rest ? 180 : [35, 90, 180, 180][Math.min(3, prog)];
     // low on the right, clear of Nell, the ring and the figures; during the lamp and the ring the moon is the puzzle
     const R = H * (o.phone ? 0.06 : o.port ? 0.075 : 0.1);
-    if (o.state !== 'puzzle' || o.puzzleId === 'p12') drawMoon(ctx, W * (o.phone ? 0.84 : o.port ? 0.86 : 0.9), H * (o.phone ? 0.37 : o.port ? 0.31 : 0.38), R, th, { glowAmt: 0.9, hero: true });
+    if ((o.state !== 'puzzle' && !o.rest) || o.puzzleId === 'p12') drawMoon(ctx, W * (o.phone ? 0.84 : o.port ? 0.86 : 0.9), H * (o.phone ? 0.37 : o.port ? 0.31 : 0.38), R, th, { glowAmt: 0.9, hero: true });
     drawFireflies(ctx, W, H, t, o, { y0: 0.7, y1: 0.95, n: 6, color: '#E8EEFF' });
   },
 });

@@ -95,7 +95,7 @@
 
 /* ---- the name of the game, lettered in light ---- */
 .logo { position: absolute; text-align: center; font-family: var(--display); font-weight: 700; line-height: .95; pointer-events: none; color: #FFE08A; z-index: 3; }
-.logo .l1, .logo .l2 { display: block; background: linear-gradient(180deg, #FFF3C2 0%, #FFE08A 40%, #F6B1CC 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 3px #FFF1D6; paint-order: stroke fill; filter: drop-shadow(0 0 14px rgba(255,200,87,.6)) drop-shadow(0 0 40px rgba(246,177,204,.4)); white-space: nowrap; }
+.logo .l1, .logo .l2 { display: block; background: linear-gradient(180deg, #FFF3C2 0%, #FFE08A 40%, #F6B1CC 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 3px #FFF1D6; paint-order: stroke fill; filter: drop-shadow(0 4px 0 #4A2A86) drop-shadow(0 7px 3px rgba(30,14,70,.7)) drop-shadow(0 0 14px rgba(255,200,87,.6)) drop-shadow(0 0 40px rgba(246,177,204,.4)); white-space: nowrap; }
 .logo .l1 { font-size: 112px; } .logo .l2 { font-size: 72px; margin-top: 4px; }
 .logo .ob { display: inline-block; width: .74em; height: .74em; vertical-align: -.04em; margin: 0 .03em; }
 .port .logo .l1 { font-size: 92px; } .port .logo .l2 { font-size: 60px; }

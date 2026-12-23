@@ -115,7 +115,7 @@ export function createStage(root) {
     raf = requestAnimationFrame(frame);
     if (S.hidden) return;
     const busy = now < busyUntil;
-    if (!busy && now - lastLive < 80) return;
+    if (!busy && now - lastLive < (S.calm ? 33 : 80)) return;
     const dt = Math.min(50, now - last);
     last = now;
     lastLive = now;
@@ -133,7 +133,8 @@ export function createStage(root) {
       ctx.live.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
       ctx.live.clearRect(0, 0, S.W, S.H);
       const keep = S.scene.frame(ctx.live, dt, S.t, now);
-      if (keep) busyUntil = Math.max(busyUntil, now + 120);
+      S.calm = keep === 'calm';
+      if (keep === true) busyUntil = Math.max(busyUntil, now + 120);
     }
     for (const fn of listeners) fn(dt);
   }

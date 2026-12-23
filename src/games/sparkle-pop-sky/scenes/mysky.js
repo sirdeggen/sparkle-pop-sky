@@ -127,7 +127,7 @@ export function buildMySky(G, { qaSave } = {}) {
       }
     }
     actors.frame(ctx, dt, t, now);
-    return true;
+    return 'calm';
   };
   G.sceneFrame(draw);
   const hit = (p) => hits.slice().reverse().find((h) => p.x >= h.r.x && p.x <= h.r.x + h.r.w && p.y >= h.r.y && p.y <= h.r.y + h.r.h);
