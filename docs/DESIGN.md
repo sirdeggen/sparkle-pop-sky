@@ -1050,3 +1050,390 @@ network): age in days is `((daysSince(2000-01-06T18:14Z)) mod 29.530588853)`, ph
 `round(age / 29.530588853 * 8) mod 8`. It changes nothing, unlocks nothing and is never mentioned unless she
 taps it. The grown-ups' note suggests looking out of the window and comparing. Test: 2000-01-06 is index 0
 (new); 2024-12-15 is index 4 (full), allowing one index of error.
+
+## 6. Art spec
+
+The look is **luminous night-sky gouache**: opaque, matte, slightly streaky paint on toned paper, with real
+light glowing out of it. Indigo to violet to rose. Glowing paper lanterns, iridescent soap bubbles, silhouettes
+of hills and pines, a lake that holds the sky. The first rule is that the dark parts are *paint* (brush streaks,
+grain, a wobbling hand-cut edge) and the light parts are *light* (additive glow). Never flat vector, never plastic.
+
+### 6.1 Layers and the frame budget
+
+Each scene is built from four stacked layers; only the top two are redrawn often.
+
+| Layer | What | How | Refresh |
+|---|---|---|---|
+| L0 `bg` canvas | sky gradient, brush field, far and mid hills, pines, lake base, cabin and bridge, grain | rendered once per (scene, size) into an offscreen canvas, copied to the `bg` canvas | on resize or scene change |
+| L1 `slow` canvas (half resolution, CSS-scaled up) | stars twinkling, aurora curtains, mist bands, lake ripples, snow, fireflies | redrawn with its own timer | 12 to 20 fps |
+| L2 `live` canvas (full resolution) | bubbles, lanterns, lens, threads, moon, characters, particles, glow sprites | redrawn when something moves; idles at 12 fps; stops when the page is hidden | up to 60 fps |
+| L3 DOM | caption, buttons, hit-area buttons, dialogs | CSS | n/a |
+
+Rules: device pixel ratio capped at 2 (1.5 above 1366 px wide). **No `ctx.filter`** (Safari lacks it) and no
+`shadowBlur` above 8; all glow comes from cached radial-gradient sprites drawn with `lighter`
+(`glowSprite(colour, r)`: a 128 x 128 offscreen gradient, drawn scaled). No per-frame SVG filters: SVG filters
+(characters, icons) are rasterised once to a bitmap and cached. At most 14 bubbles and 160 particles at a time.
+Pause every loop on `visibilitychange` hidden; resume on visible. `prefers-reduced-motion` stops L1 and
+ambient movement (6.13).
+
+### 6.2 Fonts
+
+Two families, both SIL OFL, Latin subset, bundled (no external requests):
+
+| Use | Family | Package | Files to copy into `public/fonts/` |
+|---|---|---|---|
+| Display: titles, chip names, big labels, numerals on lantern tags | **Comfortaa** 700 | `@fontsource/comfortaa` 5.3.1 | `comfortaa-latin-700-normal.woff2` (13.4 kB) |
+| Reading: captions, labels, instructions, grown-ups note | **Andika** 400 and 700 | `@fontsource/andika` 5.3.1 | `andika-latin-400-normal.woff2` (19.2 kB), `andika-latin-700-normal.woff2` (19.5 kB) |
+
+Get them with `npm pack @fontsource/comfortaa @fontsource/andika` in a temporary folder and take the three
+files from `package/files/`. Licence text from each package's `LICENSE` as `public/fonts/OFL-Comfortaa.txt` and
+`public/fonts/OFL-Andika.txt`. Delete `fredoka-700.woff2` and the old `OFL.txt`; in `public/sw.js` replace the
+REQUIRED entry `'/fonts/fredoka-700.woff2'` with the three new paths. `@font-face` rules (in `src/style.css`)
+use `font-display: swap`. Fallbacks: Comfortaa then `"Avenir Next", system-ui`; Andika then `"Atkinson Hyperlegible", system-ui`.
+
+Sizes (at u = 1, never below): caption and instruction 26 px Andika 400 (line height 1.3; the speaker's name chip 17 px bold);
+button labels 16 px Andika 700; chip names and the chapter title card 40 px Comfortaa; the game name 112 px
+(landscape) or 92 px (portrait) Comfortaa; lantern tag numerals 34 px Comfortaa; colour-name pills 16 px.
+Text is always cream `#FFF7E6` on dark, with a 1 px `#0A0826` at 60 percent outline-shadow, never over busy art
+without a panel.
+
+### 6.3 Palette
+
+| Name | Hex | Use |
+|---|---|---|
+| ink 950 | `#0A0826` | deepest sky, shadows |
+| ink 900 | `#120E38` | night sky top |
+| ink 800 | `#1B1650` | sky, panels' shadow |
+| violet 700 | `#37267A` | mid sky |
+| violet 600 | `#4E37A0` | upper horizon |
+| violet 500 | `#6B4FB5` | hub tile, rim light |
+| orchid 400 | `#A47BDB` | aurora violet, outlines |
+| rose 500 | `#D45E98` | dusk band |
+| rose 400 | `#E889B8` | aurora rose |
+| rose 300 | `#F6B1CC` | dawn |
+| peach 300 | `#FFCDB0` | horizon glow, dawn |
+| gold 400 | `#FFC857` | lantern light, stars, wand |
+| gold 300 | `#FFE08A` | thread core, bright stars |
+| amber 500 | `#F59E3B` | lantern paper edge |
+| aurora green | `#5FE0A8` | aurora |
+| aurora teal | `#35B7B0` | aurora, lake glint |
+| aurora cyan | `#7AE6F2` | bubble film, cyan light |
+| bubble lilac | `#CDB8FF` | bubble film, glass rims |
+| bubble pink | `#FFC2E0` | bubble film |
+| bubble mint | `#B8F5E0` | bubble film |
+| bubble sky | `#B5E3FF` | bubble film |
+| snow | `#DCEBFF` | snow, moonlight, Milky Way |
+| pine far / pine | `#1A2550` / `#0C1630` | silhouettes (far, near) |
+| lake | `#0E1A52` | water |
+| lens black | `#0B0F2A` | lens glass |
+| paper | `#FFF1D6` | cream text, lantern core |
+| panel | `#171244` | caption frames |
+| panel line | `#E3C8FF` | frame hairlines |
+| copper | `#C98A4B` | Audrey's wand, Nell's accents |
+| brass | `#C9A24A` | lantern caps, clasps, spectacles |
+
+Light colours (display of the `[r,g,b]` levels 0, 1, 2 -> 0, 55 percent, 100 percent): red `#FF4D5E`,
+green `#4DE08A`, blue `#4D7CFF` as the 100 percent primaries (so that additive mixes land on yellow
+`#FFF05A`-ish, cyan, magenta and white correctly after `lighter`; the lens baseline is `#0B0F2A`). Paint pots
+(for the paint mode, subtractive): yellow `#FFD84A`, cyan `#2FC4E0`, magenta `#E8509A`.
+
+Per chapter (sky from top to horizon; what lights the scene):
+
+| Ch | Sky stops | Hills, snow, water | Key light | Mood word |
+|---|---|---|---|---|
+| 1 Hill, dusk | `#1B1650` 0, `#4E37A0` .38, `#D45E98` .72, `#FFB48A` 1.0 | hills `#2A2060` / `#1A1448` / `#0C0A2A`; grass edge `#3A5A4A` | afterglow rose, lantern gold | warm, hopeful |
+| 2 Lake, deep night | `#0A0826` 0, `#14246A` .55, `#1F5C7A` 1.0 | lake `#0E1A52`, reflections `#2B6FA8` | aurora green `#5FE0A8` and orchid `#A47BDB` | calm, mirrored |
+| 3 Ridge, midnight | `#080A24` 0, `#12205A` .55, `#2B4A96` 1.0; Milky Way `#DCEBFF` | snow `#DCEBFF`, shadows `#6F8CC8`; pines `#0C1630` | moon-blue from above, cabin window `#FFC857` | cold, clear |
+| 4 Meadow, moonrise | `#101A3C` 0, `#1F3F66` .6, `#4F8A9A` 1.0; moon `#E8EEFF`, glow `#FFE6A8` | meadow `#1E3A4A`, mist `#9FD1D8` at 20 percent, birches `#E8EEFF` at 60 percent | moon silver, low and large | hushed |
+| 5 Valley, before dawn | `#0F1240` 0, `#37267A` .45, `#F4A9C4` .85, `#FFCDB0` 1.0 | snow `#F6C3D6` lit rose, shadows `#6B4FB5`; river `#2B3F8A`; bridge stone `#1B1650` | dawn rose, bridge lantern gold | brave, tender |
+
+### 6.4 Rendering recipes
+
+Every number is a starting value; adjust by eye, but keep the idea. Write each recipe as one small module
+function (`art/*.js`) that takes `(ctx, params, rng)` and is seeded, so the same scene is drawn twice the same.
+
+**R1. Gouache grain and brush field.**
+`makeGrain(seed)`: a 256 x 256 canvas of value noise (cell sizes 3, 9, 27 px, weights .5/.3/.2) mapped to grey
+128 plus ±14 salt noise. Pattern-filled over every L0 scene twice: `overlay` at alpha .10, and `multiply` at alpha
+.05 through the shadow areas. `strokeField(ctx, rect, gradient, seed)`: first fill the gradient; then draw 240
+broad strokes, each a 14-segment polyline 180 to 420 px long at an angle of -6 to +6 degrees, 18 to 54 px wide
+(width wobbling ±20 percent along the stroke), colour taken from the gradient at the stroke's y ±40 px with
+lightness shifted -6 to +6, alpha .05 to .11. Finish each stroke with 3 to 5 "dry-brush" streaks erased
+with `destination-out` at alpha .5, 1 to 2 px wide, along its edge. The sky must read as painted at 100 percent zoom.
+
+**R2. Hand-cut edges.** `wobblePath(points, amp = 1.6, freq = .045, seed)` offsets each outline vertex by
+smooth noise, so no edge is mathematically straight. Silhouettes get a 1 px lighter rim line
+(`rgba(255,205,230,.25)`) on the side facing the scene's light.
+
+**R3. Stars.** Poisson-disc scatter (minimum distances 22, 60, 160 px) of three classes: A, 90 dots of radius .6 to
+1.1 px, alpha .5 to .8; B, 36 stars of radius 1.2 to 1.9 px with a four-point cross flare 5 to 8 px long; C, 8
+bright stars of radius 2.4 to 3.2 px with a 14 px glow sprite and a flare 18 px long. B and C twinkle:
+`alpha = .65 + .35 sin(t w + phase)`, `w` between .5 and 1.4 rad/s, on L1. Chapter 3 adds the Milky Way: a diagonal
+band 220 px wide made from six stacked soft strokes (`snow` at alpha .05 each) drawn at quarter resolution and upscaled,
+with 400 dust dots.
+
+**R4. Aurora curtains** (L1, chapters 2, 5 gently, title, My Sky). Each ribbon has 9 control points across the
+stage, a base height, an amplitude and a colour. For every 6 px of x draw a vertical gradient line from the
+ribbon's top to its bottom (alpha 0 at the bottom, .5 a third of the way up, 0 at the top) with `screen`, onto an
+offscreen canvas at quarter size, then upscale it with smoothing (a free blur) at alpha .85. Over it, 1 px
+"ray" streaks every 14 px (random, alpha .4). Motion: `y += sin(t * .05 + phase + x * .004) * amp` (period
+about two minutes, nothing faster). 3 to 6 ribbons; the colours are `aurora green`, `orchid 400`, `rose 400`,
+`aurora cyan`. In My Sky each ribbon she mixed is tinted exactly with her colour.
+
+**R5. Hills and pines.** Three hill layers (far `#1A2550`, mid `#121A42`, near `#0C1630`) from 1-D noise of
+amplitude 40, 70 and 110 px; each is strokeFielded (R1) in its colour with lighter streaks near the top edge.
+Pines: five tiers of ragged triangles, 60 to 200 px tall, drawn with `wobblePath`, a hundred of them in 3 depths
+(smaller and bluer farther away); the near ones show a rim line on the lit side; in chapter 3 a snow cap
+(`snow` at alpha .8) runs along the upper edge of each tier.
+
+**R6. Mist.** Four long horizontal polygons (cream-teal `#9FD1D8` at alpha .12 to .2, vertical gradient soft
+edges) drifting ±30 px over 60 s at different speeds (L1). Chapter 4 uses them heavily; chapters 1 and 5 lightly.
+
+**R7. Lake and reflection.** Copy the L0 sky and far hills above the horizon line, flip vertically into
+an offscreen at half size, darken with `multiply` `#1A2A70` at .55, then in L1 draw it in 3 px strips each
+shifted by `sin(y * .09 + t * 1.2) * (1 + (y - horizon) * .02)` px. Every strip is cached; only the shift is
+redone, at 10 fps. Forty dashes of cream (alpha .25, 14 to 60 px) drift across the water slowly as glints.
+Bubbles and lanterns near the lake draw a dim copy below (scaleY -1, alpha .28).
+
+**R8. Soap bubble** (the most-drawn object, so cache it per radius and tint in a sprite of 4 rotated film
+phases, blend between them).
+(a) Body: radial gradient, alpha 0 at the centre, .04 at .55 r, .12 at .9 r, .30 at r, tinted by the bubble's colour.
+(b) Thin film: `createConicGradient(angle = t * .15 + seed)` with stops cyan `#8FE3F0`, lilac `#CDB8FF`, pink
+`#FFC2E0`, yellow `#FFF1A8`, back to cyan, alpha .35; stroke a circle of radius .89 r with line width .22 r
+using that gradient.
+(c) Highlights: a white crescent top left (arc at .72 r from 200 to 262 degrees, line width .07 r, round caps,
+alpha .75), a dot of radius .07 r at 295 degrees (alpha .9), a faint second window bottom right (alpha .25).
+(d) Inner glow: radial gradient `#FFE08A` at alpha .5 down to 0 over .6 r, `lighter`.
+(e) Squash: scale (1 + s, 1 - s) along the velocity angle, `s` up to .09.
+Bubble text pills sit below (6.7).
+
+**R9. The star seed and the spark.** Star seed: five-point rounded star (outer .34 r, inner .15 r, corner radius
+.04 r), radial fill from `#FFF6C8` at the centre to `#FFC857`, a four-point flare .9 r long at alpha .4, gently
+turning (one turn in 40 s). A **spark** is a four-point star of radius .085 r, fill `#FFE08A` with a 10 px glow.
+`n` sparks sit in a bubble in dice-and-ten-frame patterns: 1 centre; 2 diagonal; 3 diagonal; 4 corners; 5 four
+plus centre; 6 two columns of three; 7 six plus centre; 8 two columns of four; 9 3 x 3; 10 two rows of five (the
+same grid the lantern uses, so she sees that the bubble "fits").
+
+**R10. Paper lantern.** Body a superellipse with half-width 1 and half-height 1.12 (unit = lantern radius). Paper
+fill: vertical gradient `#FFE9B0` at the core to `#F59E3B` at .8 to `#B8561F` at the rim (lit state) or `#5B4A63`
+(unlit). Nine vertical ribs: arcs from top cap to bottom cap, 1.2 px `rgba(120,50,20,.25)` with `multiply`. Light: a
+radial glow inside (`#FFF2C4` at alpha .9, radius .55), and a spill sprite of radius 2.6 r at alpha .35 in the
+lantern's colour (`lighter`). Caps: brass `#C9A24A` rounded rectangles .5 wide and .12 tall with a 2 px highlight;
+a hanging cord; a tassel of five threads `#E8B04A`, .35 long, on a spring. The target tag hangs under it on two
+cords (a small paper rectangle `#FFF1D6`, numeral 34 px Comfortaa `#4A2E6B`). Ghost sparks: dashed circles, radius
+.09, cream at alpha .35, laid out on the 5-column ten-frame grid. Light spills onto whatever is below (a 60 px
+warm ellipse on the ground).
+
+**R11. Thread of light.** Three passes, all `lighter`: halo (14 u, `#FFB86B`, alpha .18), mid (7 u, `#FFD98A`, alpha
+.5), core (2.4 u, `#FFF8E0`, alpha .95); plus a moving shimmer: dashes 24 long with 90 gaps, white alpha .8, 3 u
+wide, offset by `t * 60` px/s along the line. The dotted ghost line is lilac `#CDB8FF` at alpha .5, 3 u, dash 2 gap 10.
+
+**R12. The moon.** Disc of radius R: base `#1D2552` (the dark side) with six soft maria blobs (fixed by seed,
+alpha .12, `multiply`) and earthshine `#2A3470` at .5 near the dark edge. The lit part: clip to the path "lit
+half circle plus terminator ellipse of half-width |cos theta| R" (lit side right if theta below 180, left above;
+the ellipse bulges into the dark side when the lit fraction is under half and out of the lit side when over
+half); fill radial `#FFF8E6` to `#E3E8FF` at the edge plus grain. A soft glow sprite of radius 2.2 R at alpha
+.25 times the lit fraction. In chapter 4's meadow the real big low moon (R about 120 px) is drawn this way too.
+
+**R13. The lens.** A disc of lens black `#0B0F2A`, a 6 u rim `#CDB8FF` at alpha .6 with an inner highlight
+arc, and an outer ring painted in the target colour (the swatch, 10 u wide, with a small 16 px pill saying its
+name). Each light is a radial disc (colour at alpha .9 in the centre to 0 at the edge, radius .62 of the lens,
+set 120 degrees apart at .18 of the lens radius so they overlap) composited with `lighter`; the sum shows in the
+middle exactly. The result's name sits below as a pill (`LIGHT_NAMES`).
+
+**R14. Characters.** Built in code as SVG (6.9), with two filters rasterised once: *gouache edge*
+(`feTurbulence` fractalNoise base .04, 2 octaves, seeded per character, then `feDisplacementMap` scale 2.4) and
+*grain* (`feTurbulence` base .9, `feColorMatrix` to alpha .08, composited over). Each shape has a base colour, a
+shade shape clipped inside it (offset down-left, 18 percent darker), and a rim light clipped along the edge
+facing the scene's light (the scene's rim colour at alpha .5). Rasterised to an `ImageBitmap` per (character,
+state, size) and cached; ponytail, scarf tail, lantern tassel and owl feathers are separate bitmaps rotated on springs
+for secondary motion.
+
+**R15. Glow and bloom.** Glows are cached radial sprites. On rest scenes and My Sky only, one soft bloom pass:
+draw L2 to a quarter-size canvas with `lighter` twice, upscale, add at alpha .35.
+
+### 6.5 Scenes, landscape and portrait
+
+Stage fractions are of the stage `W x H` minus safe areas. L is 1024 x 768, P is 768 x 1024; the same
+rules scale to 1366 x 1024 (landscape), 744 x 1133 (portrait) and 390 x 844 (phone, portrait rules with the
+phone adjustments in 6.10). Characters keep these heights (fraction of H): **Audrey .30 (L) / .26 (P) on
+puzzle screens, .42 / .34 on the title and in vignettes**, travellers .26 to .34, Nell .20, Wick .06.
+Never place a bubble, lantern or button over a face, and keep the focal light (a lantern, the moon, the big
+title bubble) clear of text.
+
+**S1 Title.**
+- L: sky with aurora in the top 60 percent (violet over rose, teal on the left), a hill and pines along the bottom
+  third, a lake glimpsed at lower right. Light: the afterglow along the horizon right of centre. **Audrey** at
+  `x .10 to .30`, feet on the hilltop at `y .94`, 0.42 H tall, wand raised right, a stream of bubbles rising from
+  the wand across the sky. Nell on a fence post at `x .31 to .40, y .62 to .82`. Focal: one big bubble
+  (radius .15 H) with a gold star at `(.70, .40)`, glowing. **Name lettering** at `x .38 to .97, y .05 to .27`:
+  "Sparkle" in Comfortaa 700, 112 px, fill gradient `#FFE08A` to `#F6B1CC`, 3 px `#FFF1D6` outline, soft glow, set as
+  though written in light; "Pop Sky" beneath at 72 px, with the "o" of "Pop" replaced by a small bubble holding a star; thin
+  thread-lines join little stars (the dot above nothing, the ends of letters) like a constellation. Buttons along the
+  bottom right in a row `x .40 to .97, y .80 to .97`: the primary (**Continue** or **Begin**) 112 px bubble with its tag
+  (Continue's tag also shows "Pine Ridge · puzzle 2" at 15 px); then New game, My Sky, Free play (96 x 92 each). Top
+  left Home; top right Grown-ups and Sound.
+- P: name lettering `y .04 to .20`, centred (92 px, 60 px); the big bubble `(.50, .34)` radius .11 H; Audrey
+  `x .03 to .40, y .50 to .96` 0.38 H; Nell on a post `x .72 to .90, y .56 to .72`; the primary button
+  `(.5, .79)`; the other three in a row at `y .90`.
+
+**S2 Chapter vignette (the opening lines).** The chapter's place at its hour, full screen; Audrey, Nell and the
+traveller in the middle ground as in the chapter's puzzle layout, so the picture does not change when play begins;
+the caption panel at the top; the speaker for the line has a small speaker chip in the panel. Each line is
+tapped to advance (the whole stage is the target, plus a visible **Next** arrow 92 x 92 at bottom right; Next also
+works with Enter). Lines advance only when she taps: no auto-advance. A **Skip** button (icon + word, bottom left,
+92 x 92) jumps to the ritual or, in a replay, to the puzzle. Opening lines are not repeated when she continues
+mid-chapter.
+
+**S3 The waking ritual.** The sleepy star's bubble floats in the middle of the open board area at radius .13 H,
+slightly larger than other bubbles. A ring of light grows round it as she holds; the star brightens; the
+bubble swells to 1.25; on waking it opens with a slow ring and Wick appears from it and flies to the wand tip.
+(Chapter 1: the bubble sits in a firefly jar on the fence, which opens; 2: floats on the water; 3: hangs frosted on a pine
+bough; 4: inside a dandelion clock; 5: in the bare apple tree.)
+
+**S4a Board, chapter 1 (bond).** Lantern Hill, dusk.
+- L: Audrey `x .03 to .20, y .62 to .96` (.30 H, on the path, wand lifted); Mia `x .80 to .95, y .56 to .94` (.34 H);
+  Nell on a lamp post `x .22 to .30, y .46 to .66`. **Lanterns** hang from a pine branch crossing the top right,
+  zone `x .46 to .97, y .12 to .44`; 1 to 4 lanterns, each r = 78 u (a row with 24 px gaps; four lanterns fill the
+  zone). **Pool** (drifting bubbles) in `x .24 to .78, y .46 to .86`, which keeps clear of the three characters. The
+  bubble fountain for p04 sits at `x .40 to .62, y .86 to .98`. Rail (Undo, Hint, Hear) bottom right.
+- P: lanterns `x .06 to .94, y .12 to .36` (two rows of two for four); pool `x .06 to .94, y .40 to .72`; Audrey
+  `x .02 to .30, y .70 to .96` (.26 H); Mia `x .70 to .98, y .66 to .95`; Nell `x .38 to .54, y .76 to .90` on a post;
+  rail bottom centre.
+
+**S4b Board, chapter 2 (light).** Mirror Lake, night.
+- L: lake across `y .55 to 1.0`; Luke and Hugh in the boat `x .66 to .94, y .50 to .84` (they sit at the right);
+  Audrey on the jetty `x .03 to .22, y .60 to .96`; Nell on a mooring post `x .24 to .32, y .52 to .72`. **Lens** (r = 110 u) at
+  `(.46, .34)` over the water; for p07 the garland of seven lanterns runs along `y .12 to .30` across `x .10 to .90`
+  with the two gap lenses (r = 62 u) among them; for p08 the three paper lanterns hang at `y .14 to .34` and the
+  paint pots (bubbles) are in the pool. **Pool** `x .26 to .62, y .52 to .88`. Aurora across the top.
+- P: lens at `(.5, .26)`; garland `y .10 to .26` (lanterns 80 px); boat `x .52 to .98, y .56 to .76`; Audrey and
+  jetty `x .00 to .30, y .70 to .96`; pool `x .06 to .56, y .40 to .66` (kept clear of the boat); Nell `x .32 to .46, y .70 to .84`.
+
+**S4c Board, chapter 3 (thread and pointer).** Pine Ridge, midnight.
+- L: chart zone `x .05 to .71, y .12 to .90` (676 x 600 px at 1024 x 768; see 6.10) over the sky; Audrey
+  `x .76 to .93, y .62 to .96` (.30 H) with the sledge behind; Olivia and Bella `x .72 to .98, y .34 to .66` (smaller, farther
+  back, leaning on the rope, clear of the chart); Nell on a pine bough `x .05 to .13, y .84 to .96`... or at the top-right
+  `x .84 to .94, y .12 to .30`. Chart stars are bubbles; the pines frame the chart's edges.
+- P: chart zone `x .03 to .97, y .14 to .76` (722 x 635); the girls and sledge `x .04 to .42, y .76 to .96`
+  (.20 H); Audrey `x .56 to .84, y .72 to .96`.
+
+**S4d Board, chapter 4 (moon).** Moon Meadow, moonrise.
+- Order (p12): the string hangs across the sky at `y .14 to .30`, five hooks over `x .10 to .90`; the
+  large dark moon sits behind, low, at `(.5, .62)` R .20 H, behind everything. Ring (p14): the ring
+  `(.40, .42)` radius .30 H centred in the open sky, slots 72 px. Lamp (p13): the moon at `(.5, .36)` R 88 u, the ring
+  radius 150 u, Audrey centred at the bottom of the stage `(.5, .90)` seen from behind (so she looks up at the moon)
+  `y .66 to .98`, .32 H; the three target thumbnails in a row at the top `y .10 to .22`.
+- L: Tristan and his bike `x .78 to .98, y .52 to .94`; Nell on a birch bough `x .05 to .16, y .50 to .70`; pool at
+  `x .06 to .40, y .50 to .90` (for p12 and p14).
+- P: Tristan `x .66 to .98, y .64 to .95`; pool `x .06 to .62, y .62 to .90`; Audrey `x .02 to .28, y .68 to .96`
+  (except p13, where she is at bottom centre).
+
+**S4e Board, chapter 5 (thread, bridge).** The valley before dawn.
+- Orion (p15, chart 700 x 900) and the Great Thread (p16, chart 1000 x 900): chart zone as chapter 3
+  (L `x .05 to .71, y .12 to .90`; P `x .03 to .97, y .14 to .76`), Mommy and Daddy as two small far figures walking
+  on the snow path at `x .78 to .94, y .30 to .44` (L) or `x .06 to .30, y .78 to .90` (P), with a lantern, getting
+  nearer after each puzzle (p15: far, p16: middle, p17: at the bridge).
+- Bridge (p17): the dark stone bridge arcs across the lower middle `x .08 to .92, y .50 to .70`; three lanterns hang
+  from it at `(.28, .44)`, `(.50, .40)`, `(.72, .44)` (r = 86 u); pool `x .08 to .92, y .72 to .94` (bubbles drifting
+  over the snow, clear of Audrey) in L; in P lanterns `y .24 to .46` over the bridge `y .46 to .62` and pool `y .64 to .84`.
+  Audrey on the near bank `x .02 to .22, y .62 to .96` (L).
+
+**S5 The choice.** The resting-scene background of the chapter, dimmed 20 percent. The left-over bubble floats in
+the middle at radius .13 H. Two equal bubble buttons (112 px bubbles, labels "Give it to Mia" and "Send it up",
+tags up to 220 px wide) to its left and right, 40 px from it. The traveller and Audrey look at the bubble.
+
+**S6 Resting scene.** The chapter place at its quietest, her made things lit; Audrey `x .08 to .28` `.32 H` glad;
+Nell near; the traveller glad; the three buttons in a row `y .84 to .97` centred (landscape: `x .22 to .78`).
+
+**S7 My Sky.** The scene of 5.1. Top left Home (as everywhere), top right Sound; **Back** (icon + word)
+bottom left; **Chapters** and **Free play** buttons bottom right. Audrey and Nell tiny at the hill foot
+(`x .02 to .10`), 0.20 H.
+
+**S8 Free play and S15 (her own picture).** The Mirror Lake night with the aurora, no characters except Wick and a
+small Nell on a branch at the top-left. Tool rail L: left edge `x .01 to .11, y .16 to .90` (four tools + Undo +
+Keep + Gallery + New sky; if H is too short the rail becomes two columns); P: bottom edge `y .84 to .98`
+(two rows of four). Colour chips for bubbles: a row at the bottom of the stage (L `y .90 to .98, x .16 to .70`; P
+above the rail).
+
+**S9 Gallery.** A deep indigo "sky chest" panel; thumbnails in a grid: L three rows of four (each 200 x 150
+framed in a small lantern-wire frame), P six rows of two (each 300 x 170); a small delete bubble in each thumbnail's
+corner; Back bottom left.
+
+**S10 Naming.** The sky as background; the picture she made above the keys (L left half, keys right half; P picture
+top, keys below). The name large in Comfortaa under the picture.
+
+**S11 Chapter list.** Five large "windows" (each a framed little scene of the chapter's place, with its traveller,
+its title in Comfortaa, and small dots for its puzzles: a lit dot for done, an empty ring for not yet): L a
+row of five 180 x 300 panels, P a column of five 300 x 150 strips. Tapping a chapter goes to its opening (or to its
+resting scene if finished). **All chapters are always enterable**; chapters she has not reached are shown in
+colour and can be played too. (Nothing is locked; progress continues from the furthest she reached.)
+
+**S12 Grown-ups note.** Opened by the small "Grown-ups" button on the title (top right, 96 x 92, an "i" in
+a bubble). A dialog of a frame panel `x .08 to .92, y .10 to .92`, text in Andika 22 px (this is the one reading
+panel for adults), sections: what it teaches (five lines), a question to talk about, one thing to do away
+from the screen, how to reset, credits and the voice line, and a **Close** button. See 6.5a below for the text.
+
+**S13 New game.** A frame dialog in the middle: a small picture (the hill with a snuffed lantern) and the line
+"Start a new game? Your story will go back to the beginning." (spoken); two equal buttons **Keep my game**
+(icon: a lantern) and **Start again** (icon: a fresh star). Free-play pictures and her own star picture are not
+erased by Start again (the dialog says so in a second line: "Your free-play pictures stay."). Default focus
+is Keep.
+
+**S14 Rest offer.** The same dialog frame over the chapter-3 resting scene, `rest.offer` spoken, buttons **Rest**
+and **Keep going**.
+
+**6.5a Grown-ups note, final text.**
+- *What it teaches.* Chapter 1: counting, number bonds to 5 and 10, and that 4 + 1 and 1 + 4 are the same way.
+  Chapter 2: light adds (red + green = yellow), paint takes away, patterns of colour. Chapter 3: real
+  constellations (Cassiopeia, the Big Dipper, the Pole Star), and tracing every line once. Chapter 4: why the moon
+  changes shape, and the order of its phases. Chapter 5: all of it together.
+- *A question to talk about.* "Which star would you give to someone near you, and which would you send up for
+  everyone? Why?"
+- *Away from the screen.* "After dark, find the Big Dipper's two pointer stars and follow them to the Pole Star. Look
+  at the moon each night for a week and draw its shape."
+- *Good to know.* The moon is drawn for the northern hemisphere: a growing moon shines on its right. In the
+  southern hemisphere it is the other way round. The game never uses a timer, a score or a reward; progress is saved
+  after every move on this device only.
+- *Credits.* Words, pictures and music made for Audrey. Fonts: Comfortaa and Andika (SIL Open Font Licence). Star
+  positions are catalogue values, drawn for small fingers. `VOICE_CREDIT` from `src/sound.js`
+  ("The voices are made by a computer (Supertonic 3).").
+
+### 6.6 Heads-up controls (every screen)
+
+| Control | Place | Size | Notes |
+|---|---|---|---|
+| **Home** (house icon + "Home") | top left, `left/top = max(16, safe inset)` | 96 x 92 | always visible, always the same corner; calls `onHome` |
+| **Sound** (speaker icon + "Sound") | top right | 96 x 92 | opens a small sheet with two 120 x 84 toggles: **Voice** (on/off) and **Sound** (on/off, covers ambient bed and effects) |
+| **Caption panel** | top centre between the two | L: width `W - 2 x (16 + 96) - 24`, up to 3 lines at 26 px; P: width the same; phone: a second row under the top buttons | with the speaker chip, the line, and a speaker button (icon + "Hear", 64 x 64) that repeats it; tapping the text also repeats it |
+| **Rail**: Undo, Hint, Hear | puzzle screens, bottom right (L) or bottom centre (P) | 96 x 92 each, 14 px gaps | Hint shows Wick's face; Hear repeats the instruction; Undo is a hand taking a bubble back |
+| **Next** | takes the rail's place after a solved puzzle | 120 x 104 | icon + "Next" |
+| **Spools** | thread puzzles with more than one spool, top of the chart zone | 64 high | icon + "Threads: 2 left" |
+
+Everything is at least 64 px; nothing touches the screen edge (16 px margin plus safe-area); no two labels
+touch (12 px minimum between tags). Home is never covered by the caption panel.
+
+### 6.7 Buttons and frames
+
+**Bubble button.** A circle (68 px diameter; primary actions 112 px) drawn with the bubble recipe (R8, simplified:
+body, film ring, two highlights), the icon in the middle (an inline SVG 36 px, stroke 3.2 px, round caps, `#FFF7E6`, with a
+darker inner shadow so it reads on any bubble), and below it a **paper tag**: a rounded rectangle (radius 10) in
+panel `#171244` at alpha .88 with a 1.5 px `#E3C8FF` line at alpha .5, text Andika 700 16 px cream, padding 5 x 12,
+width = measured text + 24, minimum 96. The tag overlaps the bottom of the bubble by 10 px. The whole thing is one
+`<button>` (hit area at least 96 x 92). Pressed: scale .94 for 90 ms and a ring of light. Focus-visible: a 3 px
+`#FFE08A` ring around the bubble. Disabled: bubble alpha .45, no glow.
+Primary (Begin, Continue, Next, Done): 112 px bubble, tag text 20 px, a slow breathing glow (a 3.5 s cycle).
+**Toggle:** a 120 x 84 pill in the same style with a bubble thumb that slides; text "Voice" with a small "on" or "off" word in the tag, plus an icon (speaker or speaker with a slash) so colour is not the only cue.
+**Choice and resting buttons:** the same bubble button, 112 px, wide tags.
+
+**Frames.** The **caption panel**: rounded rectangle (radius 26) in panel `#171244` at alpha .84, a hairline of
+`#E3C8FF` at alpha .35 inset 6 px, four small four-point stars at the corners joined by thin arcs, a soft outer glow
+(sprite) of `#6B4FB5`. Padding 14 x 22. The **dialog panel** is the same, 1.4 times the padding, with a title in Comfortaa
+40 px. The **chart zone** has no frame (the scene is the frame). **Lantern tags** are paper (6.4, R10). The **choice
+tray** has none.
+
+**Icons** (all drawn as inline SVG strokes, 36 px, in `art/icons.js`): home, speaker, speaker-off, hint (Wick's face:
+a star with two eye dots and a smile), undo (a hand taking a bubble), hear (a speaker with sound arcs), next (an arrow
+in a path), skip (double arrow), eye (stay and look), path (next chapter), star-brush (free play), give (a hand giving a
+bubble), up (a bubble rising), lantern (keep), star (fresh), i (grown-ups), tool icons (bubble, thread, light drop,
+moon), keep (a star with a tick), gallery (a frame), new sky (a star in a circle), delete (a bubble drifting away).
