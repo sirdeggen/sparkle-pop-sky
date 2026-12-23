@@ -119,6 +119,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     const end = threadEnd(s);
     if (star === end) { live = { from: star, x: p.x, y: p.y, stretch: 1 }; pend = null; }
     else if (s.trails.length < def.spools) { live = { from: star, x: p.x, y: p.y, stretch: 1 }; pend = star; fx.openAt.set(star, performance.now()); sfx.pick(); }
+    else if (tapSel && tapSel !== star && canLine(def, s, tapSel, star).ok) { /* tap-tap: this tap is the second star of a thread she has started */ }
     else { fx.shiver.set(star, performance.now()); sfx.softNo(); const u = undoPoint?.(); if (u) fx.wick = { x: u.x, y: u.y - 50, until: performance.now() + 2200, hop: true }; downAt.blocked = true; }
     tapFrom = star;
     S.wake();
