@@ -24,7 +24,7 @@ const mysky = {
   key: 'mysky',
   slow(ctx, W, H, t, o) {
     const rb = o.ribbons || [];
-    if (rb.length) drawAurora(ctx, W, H, rb, o.reduced ? 0 : t, { step: 6 });
+    if (rb.length) drawAurora(ctx, W, H, rb, o.reduced ? 0 : t, { step: 3 });
     const sf = o._smy || (o._smy = starfield(W, H, 219, { top: 0.01, bottom: 0.55, density: 1.2 }));
     drawTwinkle(ctx, [...sf.B, ...sf.C], t, { still: o.reduced });
   },

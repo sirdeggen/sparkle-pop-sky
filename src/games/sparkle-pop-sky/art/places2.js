@@ -321,6 +321,8 @@ export const valley = makePlace({
     const slide = (o.rest ? 3 : prog) * 0.08 * W;
     if (!o._cl) { const r = rng(8); o._cl = Array.from({ length: 6 }, () => ({ x: r() * 1.2, y: 0.08 + r() * 0.25, w: 0.3 + r() * 0.3 })); }
     for (const c of o._cl) { ctx.save(); ctx.globalAlpha = 0.5 * (o.rest ? 0.2 : 1); const x = c.x * W + slide * (0.6 + c.w) + (o.reduced ? 0 : t * 3); const g = ctx.createRadialGradient(x, c.y * H, 0, x, c.y * H, c.w * W * 0.5); g.addColorStop(0, 'rgba(70,50,130,0.5)'); g.addColorStop(1, 'rgba(70,50,130,0)'); ctx.fillStyle = g; ctx.save(); ctx.translate(x, c.y * H); ctx.scale(1, 0.25); ctx.translate(-x, -c.y * H); ctx.beginPath(); ctx.arc(x, c.y * H, c.w * W * 0.5, 0, TAU); ctx.fill(); ctx.restore(); ctx.restore(); }
+    // the resting scene is the dawn itself: the rose and gold of the horizon rise behind the bridge
+    if (o.rest) { ctx.save(); ctx.translate(W * 0.5, H * 0.64); ctx.scale(1, 0.42); glow(ctx, 0, 0, W * 0.62, '#FFB08A', 0.55); glow(ctx, 0, 0, W * 0.3, '#FFE2B0', 0.5); ctx.restore(); }
     const fx = W * (o.port ? 0.8 : 0.9); const fy = H * (o.port ? 0.62 : 0.64);
     glow(ctx, fx, fy - 12, 40, '#FFC857', 0.7); ctx.fillStyle = '#FFE08A'; ctx.fillRect(fx - 6, fy - 20, 12, 10);
     if (o.lanternsLit) for (let i = 0; i < 3; i += 1) glow(ctx, W * (0.28 + i * 0.22), H * 0.5, 80, '#FFC857', 0.2);

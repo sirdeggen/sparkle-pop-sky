@@ -23,7 +23,10 @@ export function createActors(S) {
   const R = (name) => {
     const sc = SCENES[A.scene]?.[O()];
     const fr = sc?.[name];
-    return fr ? rectOf(fr, S.W, S.H) : null;
+    const r = fr ? rectOf(fr, S.W, S.H) : null;
+    // on the valley's resting scene Nell sits right of the first bridge lamp, so no lamp is hidden behind her
+    if (r && name === 'nell' && A.chapter === 5 && A.mode === 'rest' && O() === 'L') return { ...r, x: r.x + S.W * 0.13 };
+    return r;
   };
   A.rect = R;
 
@@ -79,7 +82,7 @@ export function createActors(S) {
     const tr = A.showTraveller ? travellerRect() : null;
     if (tr) {
       // the boat, the sledge and the parents are drawn from the width of their place, so on story and resting pages they are given more
-      const vs = A.mode === 'vignette' && A.chapter !== 4 ? 1.22 : (A.mode === 'rest' || A.mode === 'choice') && A.chapter !== 4 && !S.port ? 1.35 : 1;
+      const vs = A.mode === 'vignette' && A.chapter !== 4 ? 1.22 : (A.mode === 'rest' || A.mode === 'choice') && A.chapter !== 4 && A.chapter !== 5 && !S.port ? 1.35 : 1;
       const h = hp(tr) * vs;
       const cx = tr.x + tr.w / 2 - (A.chapter === 5 && !S.port ? S.W * 0.025 : 0); const fy = tr.y + tr.h;
       const bob = S.reduced ? 0 : Math.sin(t * 1.7) * 0.004;

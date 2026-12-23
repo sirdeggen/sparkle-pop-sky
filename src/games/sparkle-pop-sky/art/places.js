@@ -38,7 +38,7 @@ export function hillGeometry(W, H, port, phone = false) {
   return { far, mid, near, fore, path, posts, perch };
 }
 
-function lampPost(ctx, x, y, h, { lit = false, color = '#2A1F58' } = {}) {
+export function lampPost(ctx, x, y, h, { lit = false, color = '#2A1F58' } = {}) {
   ctx.save();
   ctx.fillStyle = color;
   ctx.strokeStyle = color;

@@ -13,15 +13,16 @@ import { oriOf, rect as rectOf } from '../layout.js';
 import { tell } from '../story.js';
 import { TAU, rng } from '../art/util.js';
 import { litSide } from '../moon.js';
+import { drawGift, drawHillLamps, drawLakeLanterns, drawStoneBridge, hillCache } from './myskyart.js';
 
 const R = {
-  hill: { L: [0.02, 0.52, 0.3, 0.92], P: [0.0, 0.7, 0.46, 0.94] },
-  jetty: { L: [0.28, 0.68, 0.6, 0.9], P: [0.0, 0.76, 1.0, 0.9] },
+  hill: { L: [0.01, 0.5, 0.32, 0.93], P: [0.0, 0.7, 0.46, 0.94] },
+  jetty: { L: [0.34, 0.6, 0.6, 0.84], P: [0.02, 0.6, 0.46, 0.7] },
   chart: { L: [0.32, 0.15, 0.72, 0.56], P: [0.3, 0.15, 0.98, 0.46] },
   orion: { L: [0.14, 0.16, 0.3, 0.54], P: [0.03, 0.16, 0.29, 0.44] },
-  moons: { L: [0.73, 0.15, 0.96, 0.44], P: [0.06, 0.47, 0.94, 0.59] },
-  bridge: { L: [0.55, 0.6, 0.97, 0.8], P: [0.44, 0.62, 0.98, 0.8] },
-  own: { L: [0.74, 0.45, 0.97, 0.59], P: [0.03, 0.6, 0.4, 0.7] },
+  moons: { L: [0.72, 0.12, 0.97, 0.4], P: [0.06, 0.47, 0.94, 0.59] },
+  bridge: { L: [0.62, 0.6, 0.97, 0.85], P: [0.44, 0.62, 0.98, 0.8] },
+  own: { L: [0.71, 0.41, 0.98, 0.58], P: [0.47, 0.835, 0.69, 0.965] },
 };
 const CASS = ['caph', 'schedar', 'gamma', 'ruchbah', 'segin'];
 const DIP = ['alkaid', 'mizar', 'alioth', 'megrez', 'phecda', 'merak', 'dubhe'];
@@ -55,6 +56,15 @@ export function buildMySky(G, { qaSave } = {}) {
   const rr = (key) => rectOf(R[key][O()], S.W, S.H);
   const hits = [];
   const g = (id) => byId(id);
+  const done = new Set(save.story.done);
+  const horizonY = S.H * (S.port ? 0.62 : 0.6);
+  // where each gift stands: a window in the hill road, a lamp in the boat on the lake, a lamp on the far ridge, a bike lamp on the meadow
+  const giftAt = (n) => {
+    if (n === 1) { const hc = hillCache(S, rr('hill')); const q = hc.g.road[hc.g.road.length - 1]; return { x: q[0] + S.W * 0.012, y: q[1] + 4 }; }
+    if (n === 2) { const r = rr('jetty'); return { x: r.x + r.w * 0.5, y: r.y + r.h * 0.96 }; }
+    if (n === 3) return { x: S.W * (S.port ? 0.8 : 0.72), y: horizonY + 4 };
+    return { x: S.W * (S.port ? 0.62 : 0.52), y: horizonY + 8 };
+  };
 
   const chartFit = (rect, def) => fitChart(def.box, rect);
   const draw = (ctx, dt, t, now) => {
@@ -63,27 +73,24 @@ export function buildMySky(G, { qaSave } = {}) {
     for (const e of els) {
       if (e.kind === 'hill') {
         const r = rr('hill');
-        ctx.fillStyle = '#140E3C'; ctx.beginPath(); ctx.moveTo(r.x, r.y + r.h); ctx.quadraticCurveTo(r.x + r.w * 0.5, r.y + r.h * 0.05, r.x + r.w, r.y + r.h); ctx.fill();
-        ctx.strokeStyle = 'rgba(214,142,150,0.7)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(r.x + r.w * 0.1, r.y + r.h * 0.98); ctx.quadraticCurveTo(r.x + r.w * 0.6, r.y + r.h * 0.6, r.x + r.w * 0.45, r.y + r.h * 0.2); ctx.stroke();
-        for (let i = 0; i < 5; i += 1) {
-          const k = i / 4; const x = r.x + r.w * (0.22 + 0.2 * Math.sin(k * 2.4) + k * 0.28); const y = r.y + r.h * (0.88 - k * 0.64); const h = r.h * (0.17 - k * 0.09);
-          ctx.strokeStyle = '#2A1F58'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke();
-          if (i < e.lit) { glow(ctx, x, y - h, h * 1.1, '#FFC857', 0.7); ctx.fillStyle = '#FFE08A'; ctx.fillRect(x - 4, y - h - 4, 8, 8); }
-        }
+        const hc = hillCache(S, r);
+        ctx.drawImage(hc.c, 0, 0, S.W, S.H);
+        drawHillLamps(ctx, hc.g, e.lit, t, S.reduced);
         hits.push({ r, tell: tell('lantern', e.vars) });
       } else if (e.kind === 'jetty') {
         const r = rr('jetty');
-        ctx.fillStyle = '#2A2058'; ctx.fillRect(r.x + r.w * 0.2, r.y + r.h * 0.55, r.w * 0.5, 6);
-        ['#FF4D5E', '#4DE08A', '#4D7CFF'].forEach((c, i) => { const x = r.x + r.w * (0.3 + i * 0.16); const y = r.y + r.h * 0.3; glow(ctx, x, y, 44, c, 0.6); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, 11, 15, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(232,200,130,0.8)'; ctx.beginPath(); ctx.moveTo(x, r.y + r.h * 0.55); ctx.lineTo(x, y - 14); ctx.stroke(); });
-        hits.push({ r, tell: tell('ribbon.p08') });
+        const cols = ['#FF5A70', '#4DE08A', '#5A86FF'];
+        if (done.has('p05')) cols.push('#FFE45A');
+        for (const q of drawLakeLanterns(ctx, r, t, cols, S.reduced, !S.port)) hits.push({ r: q, tell: tell('ribbon.p08') });
       } else if (e.kind === 'chart') {
         const r = rr('chart'); const def = g('p16'); const fit = chartFit(r, def);
         const P = (id) => toScreen(fit, def.stars[id]);
-        const line = (a, b, bright) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,184,107,${bright ? 0.3 : 0.15})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(P(a).x, P(a).y); ctx.lineTo(P(b).x, P(b).y); ctx.stroke(); ctx.strokeStyle = `rgba(255,248,224,${bright ? 0.95 : 0.7})`; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); };
-        const star = (id, k) => { const p = P(id); drawStar(ctx, p.x, p.y, 13, { t, awake: 1 }); hits.push({ r: { x: p.x - 28, y: p.y - 28, w: 56, h: 56 }, tell: tell(k) }); };
-        if (e.parts.includes('cassiopeia')) { for (const [a, b] of g('p09').edges) line(a, b); CASS.forEach((s) => star(s, 'cassiopeia')); }
-        if (e.parts.includes('dipper')) { for (const [a, b] of g('p11').edges) line(a, b); DIP.forEach((s) => star(s, 'dipper')); }
-        if (e.parts.includes('polaris')) { star('polaris', 'polaris'); if (!e.parts.includes('greatthread')) { ctx.save(); ctx.setLineDash([2, 8]); ctx.strokeStyle = 'rgba(205,184,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P('dubhe').x, P('dubhe').y); ctx.lineTo(P('polaris').x, P('polaris').y); ctx.stroke(); ctx.restore(); } }
+        const line = (a, b, bright) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,184,107,${bright ? 0.36 : 0.24})`; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(P(a).x, P(a).y); ctx.lineTo(P(b).x, P(b).y); ctx.stroke(); ctx.strokeStyle = `rgba(255,248,224,${bright ? 0.98 : 0.9})`; ctx.lineWidth = 2.8; ctx.stroke(); ctx.restore(); };
+        const label = (ids, text, dy = 34) => { const ps = ids.map(P); const x = ps.reduce((a, q) => a + q.x, 0) / ps.length; const y = Math.max(...ps.map((q) => q.y)) + dy; pill(ctx, x, y, text, { size: 15 }); };
+        const star = (id, k) => { const p = P(id); glow(ctx, p.x, p.y, 44, '#FFC857', 0.3); drawStar(ctx, p.x, p.y, 16, { t, awake: 1 }); hits.push({ r: { x: p.x - 28, y: p.y - 28, w: 56, h: 56 }, tell: tell(k) }); };
+        if (e.parts.includes('cassiopeia')) { for (const [a, b] of g('p09').edges) line(a, b); CASS.forEach((s) => star(s, 'cassiopeia')); label(CASS, 'Cassiopeia', 40); }
+        if (e.parts.includes('dipper')) { for (const [a, b] of g('p11').edges) line(a, b); DIP.forEach((s) => star(s, 'dipper')); label(DIP, 'Big Dipper'); }
+        if (e.parts.includes('polaris')) { star('polaris', 'polaris'); { const q = P('polaris'); pill(ctx, q.x, q.y - 34, 'Pole Star', { size: 15 }); } if (!e.parts.includes('greatthread')) { ctx.save(); ctx.setLineDash([2, 8]); ctx.strokeStyle = 'rgba(205,184,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P('dubhe').x, P('dubhe').y); ctx.lineTo(P('polaris').x, P('polaris').y); ctx.stroke(); ctx.restore(); } }
         if (e.parts.includes('greatthread')) { line('dubhe', 'polaris', true); line('polaris', 'gamma', true); star('polaris', 'greatthread'); if (!e.parts.includes('cassiopeia')) CASS.forEach((s) => star(s, 'cassiopeia')); if (!e.parts.includes('dipper')) DIP.forEach((s) => star(s, 'dipper')); }
       } else if (e.kind === 'orion') {
         const r = rr('orion'); const def = g('p15'); const fit = chartFit(r, def);
@@ -91,7 +98,8 @@ export function buildMySky(G, { qaSave } = {}) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
         for (const [a, b] of def.edges) { ctx.strokeStyle = 'rgba(255,248,224,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P(a).x, P(a).y); ctx.lineTo(P(b).x, P(b).y); ctx.stroke(); }
         ctx.restore();
-        for (const id of Object.keys(def.stars)) { const p = P(id); const tint = id === 'betelgeuse' ? ['#FFD0C0', '#FF6A4D'] : id === 'rigel' ? ['#E0F0FF', '#8FB8FF'] : null; drawStar(ctx, p.x, p.y, 12, { t, awake: 1, tint }); hits.push({ r: { x: p.x - 26, y: p.y - 26, w: 52, h: 52 }, tell: tell(id === 'betelgeuse' ? 'betelgeuse' : id === 'rigel' ? 'rigel' : 'orion') }); }
+        for (const id of Object.keys(def.stars)) { const p = P(id); const tint = id === 'betelgeuse' ? ['#FFD0C0', '#FF6A4D'] : id === 'rigel' ? ['#E0F0FF', '#8FB8FF'] : null; glow(ctx, p.x, p.y, 40, tint ? tint[1] : '#FFC857', 0.28); drawStar(ctx, p.x, p.y, 15, { t, awake: 1, tint }); hits.push({ r: { x: p.x - 26, y: p.y - 26, w: 52, h: 52 }, tell: tell(id === 'betelgeuse' ? 'betelgeuse' : id === 'rigel' ? 'rigel' : 'orion') }); }
+        { const q = P('rigel'); const w = P('saiph'); pill(ctx, (q.x + w.x) / 2, q.y + 36, 'Orion', { size: 15 }); }
       } else if (e.kind === 'moons') {
         const r = rr('moons');
         const phases = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -106,23 +114,30 @@ export function buildMySky(G, { qaSave } = {}) {
         }
       } else if (e.kind === 'bridge') {
         const r = rr('bridge');
-        ctx.fillStyle = '#2B3F8A'; ctx.fillRect(r.x, r.y + r.h * 0.7, r.w, r.h * 0.25);
-        ctx.fillStyle = '#1B1650'; ctx.beginPath(); ctx.moveTo(r.x + r.w * 0.05, r.y + r.h * 0.78); ctx.quadraticCurveTo(r.x + r.w * 0.5, r.y + r.h * 0.4, r.x + r.w * 0.95, r.y + r.h * 0.78); ctx.lineTo(r.x + r.w * 0.95, r.y + r.h * 0.84); ctx.lineTo(r.x + r.w * 0.05, r.y + r.h * 0.84); ctx.fill();
-        for (let i = 0; i < 3; i += 1) { const x = r.x + r.w * (0.25 + i * 0.25); const y = r.y + r.h * (0.52 - (i === 1 ? 0.06 : 0)); drawLantern(ctx, x, y, r.h * 0.13, { lit: 1, t, need: 0, tag: false, ghost: false, sway: 0 }); }
-        glow(ctx, r.x + r.w * 0.94, r.y + r.h * 0.5, 30, '#FFC857', 0.8);
+        drawStoneBridge(ctx, r, t);
         hits.push({ r, tell: tell('bridge') });
       } else if (e.kind === 'mark') {
-        const base = e.chapter === 1 ? rr('hill') : e.chapter === 2 ? rr('jetty') : e.chapter === 3 ? rr('chart') : rr('moons');
-        const x = base.x + base.w * (e.chapter === 3 ? 0.9 : 0.7); const y = base.y + base.h * (e.chapter === 2 ? 0.3 : 0.1);
-        glow(ctx, x, y, 44, '#FFC857', 0.7);
-        if (e.choice === 'a') { ctx.fillStyle = '#FFE08A'; ctx.fillRect(x - 7, y - 6, 14, 12); } else drawStar(ctx, x, y, 15, { t, awake: 1 });
-        const r = { x: x - 36, y: y - 36, w: 72, h: 72 };
-        hits.push({ r, mark: e });
+        const n = e.chapter;
+        if (e.choice === 'a') {
+          // a gift is the thing itself, small and lit, where it was given
+          const at = giftAt(n); const u = Math.max(7, S.H * 0.012);
+          drawGift(ctx, n, at.x, at.y, u, t);
+          hits.push({ r: { x: at.x - u * 3, y: at.y - u * 3.4, w: u * 6, h: u * 4.6 }, mark: e });
+        } else {
+          const base = n === 1 ? rr('hill') : n === 2 ? rr('jetty') : n === 3 ? rr('chart') : rr('moons');
+          const x = base.x + base.w * (n === 3 ? 0.9 : 0.7); const y = base.y + base.h * (n === 2 ? 0.1 : 0.06);
+          glow(ctx, x, y, 50, '#FFC857', 0.6); drawStar(ctx, x, y, 17, { t, awake: 1 });
+          hits.push({ r: { x: x - 36, y: y - 36, w: 72, h: 72 }, mark: e });
+        }
       } else if (e.kind === 'own') {
         const r = rr('own');
-        drawPicture(ctx, e.picture, r, { t, starR: 11 });
-        pill(ctx, r.x + r.w / 2, r.y - 4, e.picture.name || 'My star picture', { size: 16, font: 'Comfortaa' });
-        hits.push({ r, tell: tell('own', { name: e.picture.name }) });
+        // her own picture is the thing the whole game builds toward: a gold frame round a patch of deeper night
+        ctx.save(); ctx.fillStyle = 'rgba(14,10,52,0.45)'; ctx.strokeStyle = 'rgba(232,200,130,0.85)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12, 14); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,240,200,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2, 10); ctx.stroke(); ctx.restore();
+        drawPicture(ctx, e.picture, r, { t, starR: 14 });
+        pill(ctx, r.x + r.w / 2, S.port ? r.y - 22 : r.y + r.h + 22, e.picture.name || 'My star picture', { size: 16, font: 'Comfortaa' });
+        hits.push({ r: { x: r.x - 6, y: r.y - 6 - (S.port ? 28 : 0), w: r.w + 12, h: r.h + 28 + (S.port ? 0 : 0) }, tell: tell('own', { name: e.picture.name }) });
       } else if (e.kind === 'old') {
         const rd = rng(5);
         for (let i = 0; i < e.n; i += 1) { const x = rd() * S.W; const y = S.H * (0.55 + rd() * 0.35) - ((S.reduced ? 0 : t * 4 + i * 13) % 40); drawBubbleShell(ctx, x, y, 7 + rd() * 6, { t, seed: i, alpha: 0.7 }); }
