@@ -40,7 +40,7 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
   let live = null; let sel = null; let moonDrag = false; let downAt = null; let holdTimer = null; let holdName = null;
   const undoStack = [];
   const limit = mode === 'own' ? 7 : 40;
-  const save = () => { if (mode === 'free') G.update((s) => { s.free.current = JSON.parse(JSON.stringify(pic)); }, false); };
+  const save = () => { G.update((s) => { if (mode === 'free') s.free.current = JSON.parse(JSON.stringify(pic)); else s.sky.draft = JSON.parse(JSON.stringify(pic)); }, false); };
   const snap = () => undoStack.push(JSON.stringify(pic));
   const P = (x, y) => ({ x: x * S.W, y: y * S.H });
   const nearStar = (p, r = 44) => { let b = -1; let bd = r; pic.stars.forEach((s, i) => { const d = Math.hypot(s.x * S.W - p.x, s.y * S.H - p.y); if (d < bd) { bd = d; b = i; } }); return b; };
@@ -94,15 +94,20 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
   }
   function undo() { const j = undoStack.pop(); if (!j) return false; const o = JSON.parse(j); Object.assign(pic, o); save(); sfx.bell(659.25, { dur: 0.3, gain: 0.03, soft: true }); return true; }
   function finishOwn() {
-    if (pic.stars.length < 3 || pic.edges.length < 2) return;
+    if (pic.stars.length < 3 || pic.edges.length < 2) { sfx.softNo(); G.say('own.need'); return; }
     G.showNaming({ picture: pic, own: true, onDone: (name) => onDone?.(name) });
   }
   function keep() {
     if (isEmptyPicture(pic)) return;
+    if (G.save.free.gallery.length >= MAX_GALLERY) { galleryFull(G); return; }
     G.showNaming({ picture: pic, onDone: (name) => { addToGallery(G, sanitizeKeep(G, pic, name)); G.showStudio({ keepCurrent: true }); } });
   }
   function newSky() {
-    if (!isEmptyPicture(pic)) addToGallery(G, sanitizeKeep(G, pic, ''), { silentFull: true });
+    if (!isEmptyPicture(pic)) {
+      // a full gallery never loses a picture quietly: she is asked which one may drift away first
+      if (G.save.free.gallery.length >= MAX_GALLERY) { galleryFull(G); return; }
+      addToGallery(G, sanitizeKeep(G, pic, ''));
+    }
     G.update((s) => { s.free.current = null; });
     G.showStudio({ fresh: true });
   }
@@ -192,7 +197,7 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
     }
     if (pic.moon) { const m = P(pic.moon.x, pic.moon.y); if (tool === 'moon') { const R = 150 * S.u; ctx.strokeStyle = 'rgba(205,184,255,0.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, R, 0, TAU); ctx.stroke(); const th = pic.moon.phase * 45; const lp = { x: m.x + Math.sin((th * Math.PI) / 180) * R, y: m.y - Math.cos((th * Math.PI) / 180) * R }; glow(ctx, lp.x, lp.y, 40, '#FFC857', 0.7); ctx.fillStyle = '#FFD98A'; ctx.beginPath(); ctx.arc(lp.x, lp.y, 9, 0, TAU); ctx.fill(); } }
     if (holdName) pill(ctx, holdName.x, holdName.y - 50, holdName.text);
-    if (mode === 'own') { pill(ctx, S.W / 2, S.H - 24 - S.insets.bottom, `Stars: ${limit - pic.stars.length} left`, { size: 16 }); }
+    if (mode === 'own') { ui.done?.classList.toggle('wait', pic.stars.length < 3 || pic.edges.length < 2); pill(ctx, S.W / 2, S.H - 24 - S.insets.bottom, `Stars: ${limit - pic.stars.length} left`, { size: 16 }); }
     return true;
   }
   build();
@@ -213,11 +218,13 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
   return own;
 }
 
-export function addToGallery(G, p, { silentFull = false } = {}) {
-  if (G.save.free.gallery.length >= MAX_GALLERY) {
-    if (silentFull) G.update((s) => { s.free.gallery.shift(); });
-    else return false;
-  }
+export function galleryFull(G) {
+  G.say('gallery.full');
+  G.showGallery();
+}
+
+export function addToGallery(G, p) {
+  if (G.save.free.gallery.length >= MAX_GALLERY) return false;
   G.update((s) => { s.free.gallery.push(p); });
   return true;
 }

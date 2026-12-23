@@ -16,7 +16,7 @@ export const fresh = () => ({
   v: 2,
   story: { at: { chapter: 1, scene: 'opening', item: 0, puzzle: null }, done: [], woke: [], rested: [], choices: { c1: null, c2: null, c3: null, c4: null }, furthest: 1 },
   cur: null,
-  sky: { own: null },
+  sky: { own: null, draft: null },
   free: { current: null, gallery: [] },
   opts: { voice: true, sound: true },
   legacy: { skies: 0 },
@@ -123,7 +123,7 @@ export function sanitize(raw) {
     furthest: int(st.furthest) ? clamp(Math.max(st.furthest, chapter), 1, 5) : chapter,
   };
   f.cur = cur;
-  f.sky = { own: sanitizePicture(r.sky?.own) };
+  f.sky = { own: sanitizePicture(r.sky?.own), draft: sanitizePicture(r.sky?.draft) };
   f.free = { current: sanitizePicture(r.free?.current), gallery: sanitizeGallery(r.free?.gallery) };
   f.opts = { voice: r.opts?.voice !== false, sound: r.opts?.sound !== false };
   f.legacy = legacy;

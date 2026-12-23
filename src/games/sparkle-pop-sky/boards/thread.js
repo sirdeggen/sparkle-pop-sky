@@ -208,8 +208,10 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
   function undoLast() {
     if (locked) return false;
     if (isPointer) { if (solvedFired) return false; ray = null; return false; }
-    const r = undo(def, s);
+    let r = undo(def, s);
     if (!r) return false;
+    // when the thread is stuck, one press takes back every line back to the last place from which it could still be finished
+    for (let k = 0; k < 24 && !canFinish(def, r.s); k += 1) { const q = undo(def, r.s); if (!q) break; r = q; }
     s = r.s; solvedFired = false; live = null; pend = null; tapSel = null; bloom = 0;
     if (solveTimer) { clearTimeout(solveTimer); solveTimer = null; }
     sfx.bell(659.25, { dur: 0.3, gain: 0.03, soft: true });
