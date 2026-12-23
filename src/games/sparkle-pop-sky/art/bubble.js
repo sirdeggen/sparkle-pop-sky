@@ -149,10 +149,12 @@ export function drawSparkBubble(ctx, x, y, r, n, opts = {}) {
 }
 
 /** A little pill with a word in it (colour names, chips). */
-export function pill(ctx, x, y, text, { size = 16, pad = 10, fill = 'rgba(23,18,68,0.88)', line = 'rgba(227,200,255,0.5)', color = '#FFF7E6', font = 'Andika' } = {}) {
+export function pill(ctx, x, y, text, { size = 16, pad = 10, fill = 'rgba(23,18,68,0.88)', line = 'rgba(227,200,255,0.5)', color = '#FFF7E6', font = 'Andika', dot = null } = {}) {
   ctx.save();
   ctx.font = `700 ${size}px ${font}, system-ui, sans-serif`;
-  const w = Math.max(size * 3, ctx.measureText(text).width + pad * 2 + 4);
+  // a colour dot may sit before the words (the words still say the colour)
+  const dotW = dot ? size * 0.9 + 8 : 0;
+  const w = Math.max(size * 3, ctx.measureText(text).width + pad * 2 + 4 + dotW);
   const h = size + 12;
   ctx.fillStyle = fill;
   ctx.strokeStyle = line;
@@ -167,10 +169,11 @@ export function pill(ctx, x, y, text, { size = 16, pad = 10, fill = 'rgba(23,18,
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+  if (dot) { const dx = x - w / 2 + pad + size * 0.45 + 2; glow(ctx, dx, y, size * 1.1, dot, 0.5); ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(dx, y, size * 0.45, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,247,230,0.85)'; ctx.lineWidth = 1.5; ctx.stroke(); }
   ctx.fillStyle = color;
-  ctx.textAlign = 'center';
+  ctx.textAlign = dot ? 'left' : 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y + 1);
+  ctx.fillText(text, dot ? x - w / 2 + pad + dotW + 2 : x, y + 1);
   ctx.restore();
   return { w, h };
 }

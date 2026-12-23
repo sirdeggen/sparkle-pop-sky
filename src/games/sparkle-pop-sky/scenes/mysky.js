@@ -151,6 +151,8 @@ export function buildMySky(G, { qaSave } = {}) {
   G.scene = {
     down() {},
     up(p) {
+      // a tap on Wick is a hop, not a lesson about whatever lies behind him
+      const wk = actors.wick; if (wk && Math.hypot(p.x - wk.x, p.y - wk.y) < 40) { actors.wickTo(wk.x, wk.y, 900, true); return; }
       const h = hit(p);
       if (!h) return;
       if (h.tell) G.say({ who: 'narrator', text: h.tell });

@@ -628,7 +628,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       const lights = visibleItems(0, now).map((i) => payload(def, i));
       drawLens(ctx, k.x, k.y, k.r, { lights, target: vec(def.lens.target), clasps: def.lens.clasps, glare: fx.glare && now - fx.glare < 600 ? 1 - (now - fx.glare) / 600 : 0, click: now - (fx.litAt.get(0) || -1e9) < 700 ? 1 : 0, t });
       if (open(k)) { ctx.strokeStyle = 'rgba(255,224,138,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(k.x, k.y, k.r * 1.3, 0, TAU); ctx.stroke(); }
-      pill(ctx, k.x, k.y - k.r * 1.19 - 24, `target: ${nameOf(vec(def.lens.target))}`);
+      pill(ctx, k.x, k.y - k.r * 1.19 - 24, `target: ${nameOf(vec(def.lens.target))}`, { dot: toHex(lightRgb(vec(def.lens.target))) });
     } else if (def.kind === 'light' && def.mode === 'garland') {
       // the string
       ctx.strokeStyle = 'rgba(232,200,130,0.8)'; ctx.lineWidth = 2;
@@ -665,7 +665,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
           ctx.beginPath(); ctx.arc(k.x + (c - 0.5) * k.r * 0.45, k.y + k.r * 1.38, k.r * 0.1, 0, TAU); ctx.stroke();
         }
         if (open(k)) { ctx.strokeStyle = 'rgba(255,224,138,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(k.x, k.y, k.r * 1.45, 0, TAU); ctx.stroke(); }
-        pill(ctx, k.x, k.y + k.r * 1.38 + 36, `${nameOf(target)} wanted`, { size: 16 });
+        pill(ctx, k.x, k.y + k.r * 1.38 + 36, `${nameOf(target)} wanted`, { size: 16, dot: toHex(lightRgb(target)) });
       }
     } else if (def.kind === 'bridge') {
       for (const k of L.socks) {

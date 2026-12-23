@@ -86,7 +86,8 @@ export function createActors(S) {
       const h = hp(tr) * vs;
       const cx = tr.x + tr.w / 2 - (A.chapter === 5 && !S.port ? S.W * 0.025 : 0); const fy = tr.y + tr.h;
       const bob = S.reduced ? 0 : Math.sin(t * 1.7) * 0.004;
-      const st = A.traveller.state === 'glad' ? 'glad' : 'idle';
+      // a traveller waiting while she thinks looks thoughtful too
+      const st = A.traveller.state === 'glad' ? 'glad' : A.mode === 'board' && now - A.lastAct > 14000 ? 'thinking' : 'idle';
       let sp = null;
       const d = dpr();
       switch (A.chapter) {

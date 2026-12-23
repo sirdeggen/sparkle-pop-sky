@@ -67,6 +67,17 @@ export function paintHill(ctx, W, H, pts, { top, bottom, seed = 1, rim = 'rgba(2
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y - 0.5) : ctx.moveTo(x, y - 0.5)));
   ctx.stroke();
   ctx.restore();
+  // dry brush: a fringe of short bristle strokes just over the crest and a second, slightly offset tone below it
+  ctx.save();
+  const rb = rng(seed + 11);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < pts.length; i += 1) {
+    const [x, y] = pts[i];
+    if (y >= bottomY - 4) continue;
+    if (rb() < 0.55) { ctx.strokeStyle = shade(top, -0.1, 0.5); ctx.lineWidth = 0.8 + rb() * 1.2; ctx.beginPath(); ctx.moveTo(x + rb() * 4, y + 1); ctx.lineTo(x + (rb() - 0.5) * 5, y - 1.5 - rb() * 5); ctx.stroke(); }
+    if (rb() < 0.18) { ctx.strokeStyle = rim.replace(/[\d.]+\)$/, '0.22)'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 3 + rb() * 4); ctx.lineTo(x + 10 + rb() * 22, y + 3 + rb() * 6); ctx.stroke(); }
+  }
+  ctx.restore();
 }
 
 /** One pine, drawn as stacked drooping boughs. `lit` is +1 when the light is on its left, -1 on its right, 0 for none. */
