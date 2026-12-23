@@ -808,21 +808,22 @@ solution: [["caph","schedar","gamma","ruchbah","segin"]],
 ```js
 kind: "pointer",
 name: "The Pole Star",
-box: [1000,700],
+box: [780,700],
 stars: {
-  alkaid: [257,585],
-  mizar: [375,542],
-  alioth: [447,565],
-  megrez: [539,586],
-  phecda: [572,660],
-  merak: [708,635],
-  dubhe: [708,539],
+  alkaid: [67,585],
+  mizar: [185,542],
+  alioth: [257,565],
+  megrez: [349,586],
+  phecda: [382,660],
+  merak: [518,635],
+  dubhe: [518,539],
 },
+touch: ["merak","dubhe"],
 lonely: {
-  polaris: [743,40],
-  bright: [690,300],
-  lamp: [520,90],
-  far: [900,170],
+  polaris: [553,40],
+  bright: [500,300],
+  lamp: [330,90],
+  far: [710,170],
 },
 from: "merak",
 through: "dubhe",
@@ -985,8 +986,6 @@ maxPer: 3,
 bubbles: [{"n":1,"l":"r"},{"n":5,"l":"b"},{"n":5,"l":"C"},{"n":2,"l":"R"},{"n":4,"l":"r"},{"n":2,"l":"b"},{"n":4,"l":"B"},{"n":5,"l":"W"}],
 solution: {"0":[0,2,4],"1":[3,6],"2":[1,5],"spare":7},
 ```
-
-
 
 ## 5. What she builds, how it is kept, how it is visited
 
