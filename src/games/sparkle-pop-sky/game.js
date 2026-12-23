@@ -387,7 +387,7 @@ export function mount(root, { audio, onHome }) {
       else board = createCarryBoard({ ...ctx0, actors, hudRects });
       G.board = board;
       G.say(`${id}.i`);
-      if (replay) {
+      if (replay && !G.qa) {
         // the offer is spoken once; the instruction is back in the caption the moment she moves a piece (or after a breath)
         G.say('gen.again');
         const back = () => { if (G.screen === 'puzzle' && G.board === board && G.line?.id === 'gen.again') G.say(`${id}.i`, { speak: false }); };

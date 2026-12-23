@@ -679,23 +679,28 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       }
     } else if (def.mode === 'order') {
       const links = moonLinks(def, s);
+      const bad = new Set(); links.forEach((q, i) => { if (q === false) { bad.add(i); bad.add(i + 1); } });
       ctx.lineCap = 'round';
       L.socks.forEach((k, i) => {
         if (i + 1 < L.socks.length) {
           const n = L.socks[i + 1];
-          ctx.strokeStyle = links[i] === true ? 'rgba(255,224,138,0.95)' : links[i] === false ? 'rgba(40,40,90,0.9)' : 'rgba(232,200,130,0.5)';
+          // a right link is a bright strand; a wrong one is a rose broken string (dashes), so the pair that disagrees can be seen
+          ctx.strokeStyle = links[i] === true ? 'rgba(255,224,138,0.95)' : links[i] === false ? 'rgba(255,150,176,0.95)' : 'rgba(232,200,130,0.5)';
           ctx.lineWidth = links[i] == null ? 2 : 5;
-          ctx.beginPath(); ctx.moveTo(k.x + k.r, k.y); ctx.quadraticCurveTo((k.x + n.x) / 2, (k.y + n.y) / 2 + 16, n.x - n.r, n.y); ctx.stroke();
+          ctx.setLineDash(links[i] === false ? [4, 11] : []);
+          ctx.beginPath(); ctx.moveTo(k.x + k.r, k.y); ctx.quadraticCurveTo((k.x + n.x) / 2, (k.y + n.y) / 2 + 16, n.x - n.r, n.y); ctx.stroke(); ctx.setLineDash([]);
         }
       });
       for (const k of L.socks) {
         const here = visibleItems(k.id, now);
+        const wob = bad.has(k.id) && !S.reduced ? Math.sin(now / 170) * 3 : 0;
         if (!contents(s, k.id).length) { ctx.setLineDash([5, 7]); ctx.strokeStyle = open(k) ? 'rgba(255,224,138,0.95)' : 'rgba(205,184,255,0.6)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-        else if (here.length) drawMoon(ctx, k.x, k.y, k.r, payload(def, here[0]) * 45);
+        else if (here.length) drawMoon(ctx, k.x + wob, k.y, k.r, payload(def, here[0]) * 45);
         ctx.strokeStyle = '#C9A24A'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(k.x, k.y - k.r - 9, 6, 0, TAU); ctx.stroke();
       }
     } else {
       const links = moonLinks(def, s);
+      const bad = new Set(); links.forEach((q, i) => { if (q === false) { bad.add(i); bad.add((i + 1) % 8); } });
       const R = L.ring;
       ctx.strokeStyle = 'rgba(205,184,255,0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(R.cx, R.cy, R.r, 0, TAU); ctx.stroke();
       L.socks.forEach((k, i) => {
@@ -703,19 +708,20 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
         const a0 = Math.atan2(k.y - R.cy, k.x - R.cx); let a1 = Math.atan2(n.y - R.cy, n.x - R.cx);
         if (a1 < a0) a1 += TAU;
         const pad = (k.r + 6) / R.r;
-        ctx.strokeStyle = links[i] === true ? 'rgba(255,224,138,0.95)' : links[i] === false ? 'rgba(30,34,86,0.95)' : 'rgba(205,184,255,0.25)';
+        ctx.strokeStyle = links[i] === true ? 'rgba(255,224,138,0.95)' : links[i] === false ? 'rgba(255,150,176,0.95)' : 'rgba(205,184,255,0.25)';
         ctx.lineWidth = links[i] == null ? 2 : 6; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(R.cx, R.cy, R.r, a0 + pad, a1 - pad); ctx.stroke();
+        ctx.setLineDash(links[i] === false ? [4, 12] : []);
+        ctx.beginPath(); ctx.arc(R.cx, R.cy, R.r, a0 + pad, a1 - pad); ctx.stroke(); ctx.setLineDash([]);
       });
       for (const k of L.socks) {
-        if (k.fixed) drawMoon(ctx, k.x, k.y, k.r, def.given[k.id] * 45);
+        const wob = bad.has(k.id) && !S.reduced ? Math.sin(now / 170) * 3 : 0;
+        if (k.fixed) drawMoon(ctx, k.x + wob, k.y, k.r, def.given[k.id] * 45);
         else {
           const here = visibleItems(k.id, now);
           if (!contents(s, k.id).length) { ctx.setLineDash([5, 7]); ctx.strokeStyle = open(k) ? 'rgba(255,224,138,0.95)' : 'rgba(205,184,255,0.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-          else if (here.length) drawMoon(ctx, k.x, k.y, k.r, payload(def, here[0]) * 45);
+          else if (here.length) drawMoon(ctx, k.x + wob, k.y, k.r, payload(def, here[0]) * 45);
         }
       }
-      ctx.fillStyle = 'rgba(255,247,230,0.0)';
     }
     // pulses
     fx.pulses = fx.pulses.filter((p) => now - p.t0 < p.dur);
