@@ -144,6 +144,7 @@ export function pineRow(ctx, pts, { n, hMin, hMax, color, rim, seed = 1, snow = 
 export function paintBirch(ctx, x, y, h, { color = 'rgba(232,238,255,0.6)', seed = 1 } = {}) {
   const r = rng(seed);
   ctx.save();
+  ctx.globalAlpha = 0.8; // the trees stay behind the puzzle
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const w0 = Math.max(4, h * 0.034); const w1 = Math.max(2, h * 0.012);
   const bend = (r() - 0.5) * h * 0.07;

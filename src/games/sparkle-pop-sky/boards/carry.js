@@ -92,7 +92,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       poolR = rectOf(b.pool, W, H);
       [b.l1, b.l2, b.l3].forEach((fr, i) => {
         const R = rectOf(fr, W, H);
-        const r = Math.min(R.w * 0.42, R.h / 3.3);
+        const r = Math.min(R.w * (S.phone ? 0.32 : 0.42), R.h / 3.3);
         socks.push({ id: i, x: R.x + R.w / 2, y: R.y + R.h * 0.42, r, hit: r * 1.35 + 24 });
       });
     } else if (def.mode === 'order') {
