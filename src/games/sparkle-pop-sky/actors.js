@@ -3,6 +3,7 @@
 import { SCENES, oriOf, rect as rectOf } from './layout.js';
 import { boatSprite, childSprite, drawSprite, drawWick, nellSprite, onSpriteReady, parentsSprite, sledgeSprite, tristanSprite, whenReady } from './art/characters.js';
 import { TAU } from './art/util.js';
+import { drawPerch } from './art/perch.js';
 
 const BOARD_SCENE = { 1: 'bond', 2: 'lens', 3: 'thread', 4: 'moonOrder', 5: 'bridge' };
 
@@ -98,6 +99,7 @@ export function createActors(S) {
       if (now > A.nell.blinkAt) { A.nell.blinkAt = now + 4000 + Math.random() * 3000; A.nell.blink = now + 150; }
       const st = A.nell.state !== 'idle' ? A.nell.state : now < (A.nell.blink || 0) ? 'blink' : 'idle';
       const sp = nellSprite(st, n.h * 1.02, dpr(), A.rimN);
+      if (!dry) drawPerch(ctx, n.x + n.w / 2, n.y + n.h + 4, { chapter: A.chapter, W: S.W, H: S.H, port: S.port, phone: S.phone, t });
       if (sp) draw(sp, n.x + n.w / 2, n.y + n.h + 4, {});
     }
     const a = A.showAudrey ? R('audrey') : null;

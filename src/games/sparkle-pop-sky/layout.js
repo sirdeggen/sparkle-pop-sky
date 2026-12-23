@@ -12,16 +12,22 @@ export const HUD = {
   // a phone: the caption sits under Home and Sound (its Hear button rides between them), three lines tall at 24 px
   phone: { home: px('phone', [16, 16, 112, 108]), sound: px('phone', [278, 16, 374, 108]), caption: px('phone', [16, 116, 374, 248]), rail: px('phone', [58, 736, 374, 828]) },
 };
+// Next and Skip while the story is told: Next takes the place the solved Next has, Skip sits beside or below it
+export const VIG = {
+  L: { next: px('L', [16, 124, 136, 228]), skip: px('L', [16, 236, 136, 340]) },
+  P: { next: px('P', [632, 904, 752, 1008]), skip: px('P', [504, 904, 624, 1008]) },
+  phone: { next: px('phone', [254, 732, 374, 828]), skip: px('phone', [126, 732, 246, 828]) },
+};
 export const NEXT = { L: px('L', [16, 124, 136, 228]), P: px('P', [632, 904, 752, 1008]), phone: px('phone', [254, 732, 374, 828]) };
 
 // Zones a chart is fitted into (contain), in fractions; the verifier uses their pixel sizes.
-export const CHART = { L: [0.135, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.30, 0.96, 0.68] };
+export const CHART = { L: [0.2, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.30, 0.96, 0.68] };
 
 export const SCENES = {
   // ---- chapter 1 ----
   bond: {
     L: { lanterns: [.46, .17, .97, .44], pool: [.32, .46, .78, .85], fountain: [.30, .87, .64, .98], audrey: [.02, .62, .20, .96], traveller: [.80, .55, .96, .94], nell: [.22, .46, .30, .66] },
-    P: { lanterns: [.05, .17, .95, .50], pool: [.05, .52, .66, .72], fountain: [.30, .74, .56, .88], audrey: [.02, .72, .28, .98], traveller: [.72, .54, .98, .88], nell: [.64, .74, .71, .88] },
+    P: { lanterns: [.05, .17, .95, .50], pool: [.05, .52, .66, .72], fountain: [.30, .74, .56, .88], audrey: [.02, .72, .28, .98], traveller: [.72, .54, .98, .86], nell: [.64, .74, .71, .86] },
   },
   // ---- chapter 2 ----
   lens: {
@@ -38,26 +44,26 @@ export const SCENES = {
   },
   // ---- chapter 3 and the thread puzzles of chapter 5 ----
   thread: {
-    L: { chart: CHART.L, audrey: [.80, .64, .96, .97], travellers: [.79, .36, .98, .62], nell: [.84, .17, .94, .33] },
-    P: { chart: CHART.P, audrey: [.02, .68, .28, .96], travellers: [.31, .70, .62, .88], nell: [.66, .72, .78, .88] },
+    L: { chart: CHART.L, audrey: [.80, .64, .96, .97], travellers: [.02, .62, .19, .90], nell: [.84, .17, .94, .33] },
+    P: { chart: CHART.P, audrey: [.02, .68, .28, .96], travellers: [.31, .70, .62, .86], nell: [.66, .72, .78, .86] },
   },
   // ---- chapter 4 ----
   moonOrder: {
     L: { string: [.15, .17, .80, .34], pool: [.30, .46, .70, .86], tristan: [.78, .52, .98, .94], nell: [.19, .44, .27, .62], audrey: [.02, .62, .18, .96] },
-    P: { string: [.06, .17, .94, .33], pool: [.06, .38, .66, .68], tristan: [.70, .56, .98, .88], nell: [.32, .74, .42, .88], audrey: [.02, .72, .28, .98] },
+    P: { string: [.06, .17, .94, .33], pool: [.06, .38, .66, .68], tristan: [.70, .54, .98, .86], nell: [.32, .74, .42, .86], audrey: [.02, .72, .28, .98] },
   },
   moonRing: {
     L: { ring: [.198, .23, .602, .77], pool: [.62, .17, .97, .50], tristan: [.78, .54, .98, .94], nell: [.62, .56, .70, .76], audrey: [.02, .62, .17, .96] },
-    P: { ring: [.167, .17, .833, .67], pool: [.30, .70, .72, .88], tristan: [.74, .68, .98, .88], nell: [.04, .56, .14, .70], audrey: [.02, .72, .28, .98] },
+    P: { ring: [.167, .17, .833, .67], pool: [.30, .70, .72, .88], tristan: [.74, .68, .98, .86], nell: [.04, .56, .14, .70], audrey: [.02, .72, .28, .98] },
   },
   moonLamp: {
     L: { ring: [.32, .18, .68, .66], audrey: [.38, .68, .60, .99], thumbs: [.72, .17, .97, .62], tristan: [.80, .64, .97, .96], nell: [.14, .46, .22, .66] },
-    P: { ring: [.26, .17, .74, .55], thumbs: [.06, .57, .94, .67], audrey: [.26, .70, .50, .98], tristan: [.70, .68, .98, .88], nell: [.08, .70, .18, .84] },
+    P: { ring: [.26, .17, .74, .55], thumbs: [.06, .57, .94, .67], audrey: [.26, .70, .50, .98], tristan: [.70, .68, .98, .86], nell: [.08, .70, .18, .84] },
   },
   // ---- chapter 5 ----
   bridge: {
-    L: { l1: [.19, .27, .37, .62], l2: [.41, .23, .59, .58], l3: [.63, .27, .81, .62], pool: [.24, .70, .88, .95], parents: [.84, .28, .98, .46], audrey: [.02, .62, .20, .96] },
-    P: { l1: [.07, .22, .33, .46], l2: [.37, .18, .63, .42], l3: [.67, .22, .93, .46], pool: [.30, .62, .98, .86], parents: [.04, .50, .30, .62], audrey: [.02, .72, .28, .98] },
+    L: { l1: [.19, .27, .37, .62], l2: [.41, .23, .59, .58], l3: [.63, .27, .81, .62], pool: [.24, .70, .88, .95], parents: [.84, .50, .98, .68], audrey: [.02, .62, .20, .96] },
+    P: { l1: [.07, .22, .33, .46], l2: [.37, .18, .63, .42], l3: [.67, .22, .93, .46], pool: [.30, .62, .98, .86], parents: [.04, .50, .30, .66], audrey: [.02, .72, .28, .98] },
   },
   // ---- other scenes ----
   title: {
@@ -80,7 +86,7 @@ export const SCENES = {
 // pool is the full width, and the figures stand in a band of their own so no bubble ever rests on a face.
 const PH = {
   sock: [0.02, 0.295, 0.98, 0.52], pool: [0.03, 0.535, 0.97, 0.69],
-  audrey: [0.0, 0.70, 0.27, 0.865], nell: [0.285, 0.74, 0.385, 0.865], far: [0.70, 0.67, 0.99, 0.865],
+  audrey: [0.0, 0.70, 0.27, 0.865], nell: [0.285, 0.74, 0.385, 0.865], far: [0.70, 0.70, 0.99, 0.865],
 };
 const phone = {
   bond: { lanterns: PH.sock, pool: [0.03, 0.54, 0.97, 0.69], fountain: [0.10, 0.55, 0.90, 0.68], audrey: PH.audrey, nell: PH.nell, traveller: PH.far },
@@ -89,8 +95,8 @@ const phone = {
   paint: { lanterns: [0.03, 0.295, 0.97, 0.53], pool: PH.pool, boat: PH.far, audrey: PH.audrey, nell: PH.nell },
   thread: { chart: CHART.phone, audrey: PH.audrey, travellers: [0.36, 0.70, 0.70, 0.865], nell: [0.74, 0.72, 0.84, 0.86] },
   moonOrder: { string: [0.03, 0.295, 0.97, 0.43], pool: [0.03, 0.45, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
-  moonRing: { ring: [0.05, 0.285, 0.95, 0.58], pool: [0.03, 0.585, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
-  moonLamp: { ring: [0.1, 0.29, 0.9, 0.56], thumbs: [0.03, 0.575, 0.97, 0.69], audrey: PH.audrey, tristan: PH.far, nell: PH.nell },
+  moonRing: { ring: [0.05, 0.296, 0.95, 0.58], pool: [0.03, 0.585, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
+  moonLamp: { ring: [0.1, 0.296, 0.9, 0.56], thumbs: [0.03, 0.575, 0.97, 0.69], audrey: PH.audrey, tristan: PH.far, nell: PH.nell },
   bridge: { l1: [0.02, 0.295, 0.34, 0.51], l2: [0.35, 0.295, 0.66, 0.51], l3: [0.67, 0.295, 0.98, 0.51], pool: [0.03, 0.56, 0.97, 0.69], parents: PH.far, audrey: PH.audrey },
 };
 for (const [name, set] of Object.entries(SCENES)) set.phone = phone[name] || set.P;

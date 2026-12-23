@@ -171,38 +171,24 @@ export const hill = {
       ctx.fill();
     }
     for (const p of g.posts) lampPost(ctx, p.x, p.y, p.h);
-    // the perch: a fence post for Nell, with the fence running away beside it
+    // a fence running away down the slope (Nell's own post is drawn with her)
     {
       const { x, y } = g.perch;
       const gy = y + H * (o.port ? 0.1 : 0.13);
       const pw = Math.max(8, H * 0.014);
-      ctx.fillStyle = '#1A1248';
-      ctx.strokeStyle = '#1A1248';
+      ctx.fillStyle = '#1A1248'; ctx.strokeStyle = '#1A1248';
       const posts = o.port ? [[-0.2, 0.09], [-0.1, 0.05]] : [[-0.2, 0.1], [-0.1, 0.06], [0.09, 0.05]];
       ctx.lineWidth = pw * 0.5;
       for (const k of [0.25, 0.62]) {
         ctx.beginPath();
         ctx.moveTo(x - W * 0.2, y + (gy - y) * k + H * 0.07);
-        ctx.lineTo(x, y + (gy - y) * k + H * 0.012);
-        if (!o.port) ctx.lineTo(x + W * 0.09, y + (gy - y) * k + H * 0.04);
+        ctx.lineTo(x - W * 0.02, y + (gy - y) * k + H * 0.02);
         ctx.stroke();
       }
       for (const [dx, drop] of posts) {
         const top = y + H * drop;
         ctx.fillRect(x + W * dx - pw * 0.4, top, pw * 0.8, gy + H * drop * 0.6 - top);
       }
-      ctx.fillRect(x - pw / 2, y, pw, gy - y);
-      ctx.beginPath();
-      ctx.moveTo(x - pw * 0.75, y + 1);
-      ctx.lineTo(x, y - pw * 0.9);
-      ctx.lineTo(x + pw * 0.75, y + 1);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,170,190,0.34)';
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(x + pw / 2, y);
-      ctx.lineTo(x + pw / 2, gy);
-      ctx.stroke();
     }
     grassTufts(ctx, g.fore, { n: 110, h: H * 0.04, color: 'rgba(26,60,70,0.9)', seed: 4 });
     grassTufts(ctx, g.fore, { n: 50, h: H * 0.03, color: 'rgba(120,190,170,0.28)', seed: 14 });

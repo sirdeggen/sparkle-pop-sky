@@ -95,10 +95,6 @@ function lakeExtras(ctx, W, H, o, g) {
   ctx.fillStyle = '#1B1450';
   for (let x = aud.x - 30; x < aud.x + aud.w + W * 0.1; x += 44) ctx.fillRect(x, jy + H * 0.018, 8, H * 0.05);
   ctx.fillStyle = 'rgba(255,200,220,0.25)'; ctx.fillRect(-10, jy, aud.x + aud.w + W * 0.1, 2);
-  const px = nell.x + nell.w / 2; const py = nell.y + nell.h;
-  ctx.fillStyle = '#241A5C';
-  ctx.fillRect(px - 9, py, 18, H * (port ? 0.14 : 0.2));
-  ctx.beginPath(); ctx.arc(px, py, 11, Math.PI, 0); ctx.fill();
   // a string of pale paper lanterns across the bay
   ctx.strokeStyle = 'rgba(232,200,130,0.5)'; ctx.lineWidth = 1.4;
   const ly = horizon - H * 0.03;
@@ -136,8 +132,6 @@ function ridgeExtras(ctx, W, H, o, g) {
   ctx.beginPath(); ctx.moveTo(cx - 24, cy - 16); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 24, cy - 16); ctx.fill();
   ctx.fillStyle = 'rgba(226,238,255,0.9)'; ctx.beginPath(); ctx.moveTo(cx - 24, cy - 16); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 24, cy - 16); ctx.lineTo(cx + 18, cy - 18); ctx.lineTo(cx, cy - 28); ctx.lineTo(cx - 18, cy - 18); ctx.fill();
   const aud = sceneRect('thread', 'audrey', W, H, port, o.phone); const nell = sceneRect('thread', 'nell', W, H, port, o.phone);
-  // Nell's pine bough
-  if (nell) { const bx = nell.x + nell.w / 2; const by = nell.y + nell.h; ctx.strokeStyle = '#0C1630'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx + 90, by - 8); ctx.lineTo(bx - 70, by + 6); ctx.stroke(); ctx.strokeStyle = 'rgba(226,238,255,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + 90, by - 12); ctx.lineTo(bx - 70, by + 2); ctx.stroke(); }
   pineRow(ctx, top, { n: 12, hMin: H * 0.1, hMax: H * 0.2, color: '#0A1230', rim: 'rgba(188,212,255,0.4)', seed: 31, snow: 1, from: 0, to: 1, lit: -1 });
   void aud;
   grassTufts(ctx, top, { n: 30, h: 8, color: 'rgba(220,235,255,0.5)', seed: 3 });
@@ -177,8 +171,6 @@ export const meadow = makePlace({
   ],
   mist: [{ y: 0.64, h: 0.12, speed: 0.1, phase: 0, a: 0.2, color: '#9FD1D8' }, { y: 0.78, h: 0.1, speed: 0.07, phase: 2, a: 0.16, color: '#9FD1D8' }],
   extras(ctx, W, H, o, g) {
-    const nell = sceneRect('moonOrder', 'nell', W, H, o.port, o.phone);
-    if (nell) { const bx = nell.x + nell.w / 2; const by = nell.y + nell.h; ctx.strokeStyle = '#13202C'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx + 70, by + 4); ctx.lineTo(bx - 60, by); ctx.stroke(); }
   },
   live(ctx, W, H, t, o) {
     // the big low moon that borrows its light, growing as the puzzles are done
