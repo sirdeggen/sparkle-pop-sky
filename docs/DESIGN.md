@@ -2009,11 +2009,27 @@ Where the design was wrong or was changed, and why:
 - **Item numbers for the fountain (p04).** The engine treats an item as the index of its size in `supply.sizes`; saved state still
   lists sizes (`{ lanterns: [[4, 1], ...] }`).
 - **Spare star and the old save.** A migrated v1 save keeps only `legacy.skies`; nothing else of the arcade survives.
-- **Bubble pills.** Light bubbles show their name; bridge bubbles show "count · colour"; moon bubbles carry their shape only.
+- **Bubble words.** Pool bubbles no longer carry a caption each (they piled up). The word shows on the bubble she holds, has chosen or was shown by a hint; bridge bubbles carry a numeral badge, dim light a dashed ring, so colour is never the only cue. Lantern and lens labels are unchanged.
 - **Chapter 5 `choice` scene** is the bubble opening, the editor, and naming: `story.at.scene` stays `'choice'` until she has named it.
 - **The first screen shot** of a scene is taken only when the wash has cleared; the test hook reports `transition` until then.
 - **Gate review.** `gate.mjs` skips elements with `pointer-events: none` and only warns about small or off-screen targets, so a
   pass does not prove label fit or target size; `scripts/check-layout.mjs` and the screenshots did that.
 
 Known limits: the ponytail and scarf do not swing on separate springs (the figure sways as one); Nell's pointing wing is plain;
-the valley's stone bridge is a flat arc.
+
+
+### 10.1 Review round 1 (what changed after two critics played it)
+
+- **Phone (390 x 844) has its own table** (`layout.js` `phone`, `HUD.phone`): the caption is three lines under Home and Sound with its Hear
+  button between them; sockets, pool and a figure band stack above the three buttons. `oriOf(S)` picks L, P or phone everywhere; the
+  layout test covers the phone table. The garland hangs every other lantern lower on a phone so colour words never touch.
+- **Pools** are sampled with a minimum gap and keep clear of figures and HUD; a bubble let go over a button slides out.
+- **Boards lock when solved**; the solve is rechecked when it fires, so Undo inside the glide leaves the puzzle open. Tap-tap over a
+  filled lantern places; a drag from it still takes the last piece out. One Undo clears a stuck thread.
+- **Next and Skip** while the story is told: under Home in landscape (Next in the solved-Next slot), bottom right in portrait. Layout tests check them against every figure.
+- **Nell's seat** is drawn with her (`art/perch.js`): a post in the ground or the lake, or a bough from the nearer edge. Travellers and
+  parents stand on the ground (thread L travellers moved to the snow, bridge parents to the far bank).
+- **Resting scenes** draw what she made (`art/made.js`) and each thing speaks a true sentence when tapped; chapter 5 saves as rested.
+- **Art**: lake mirrors the sky (aurora, stars, lamps); empty lens keeps its colour; unlit lanterns keep an ember; seam in chapters 4 and 5 removed (the glow gradient was filled from its own top edge); luminous hero moon clear of Nell; Tristan's helmet pushed back; filled-in bike; birches with bark; the valley has a stone bridge with three lamp posts that light as p15 to p17 are solved; the chapter list shows postcards of the real places.
+- **Disputed**: raising the lake shoreline to make water under 30 percent of the frame. The pool bubbles float on the water, so the water stays; it is filled with reflection instead.
+- **Frame rate**: still boards and decorative scenes idle at 30 frames a second (`'calm'`), moving things at full rate.
