@@ -58,7 +58,7 @@ function bough(ctx, x, y, W, H, chapter) {
     pts.push([ex + (x - ex) * k * 1.04 - dir * -0, ey + (y + 4 - ey) * (k * k * 0.6 + k * 0.4) + Math.sin(k * 3.2) * H * 0.008]);
   }
   const r = rng(chapter * 17);
-  const thick = Math.max(8, H * 0.017);
+  const thick = Math.max(11, H * 0.026);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // the limb, thick at the edge, thin at her feet; a light edge from above
   for (let i = 0; i < pts.length - 1; i += 1) {

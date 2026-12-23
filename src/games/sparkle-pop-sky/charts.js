@@ -1,8 +1,9 @@
 // Charts: stars live in a box of chart units and are fitted into a zone of the screen.
-export function fitChart(box, zone) {
+/** Fit a chart into a zone. `lift` is where spare height goes: 0.5 centres it, a small number keeps it high, in the open sky. */
+export function fitChart(box, zone, lift = 0.5) {
   const [bw, bh] = box;
   const s = Math.min(zone.w / bw, zone.h / bh);
-  return { s, ox: zone.x + (zone.w - bw * s) / 2, oy: zone.y + (zone.h - bh * s) / 2, box };
+  return { s, ox: zone.x + (zone.w - bw * s) / 2, oy: zone.y + (zone.h - bh * s) * lift, box };
 }
 export const toScreen = (fit, [x, y]) => ({ x: fit.ox + x * fit.s, y: fit.oy + y * fit.s });
 export const toChart = (fit, p) => [(p.x - fit.ox) / fit.s, (p.y - fit.oy) / fit.s];

@@ -32,7 +32,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
 
   function compute() {
     const z = S.zones().chart;
-    fit = fitChart(def.box, z);
+    fit = fitChart(def.box, z, S.phone || S.port ? 0.3 : 0.12);
     pos = {};
     for (const [id, p] of Object.entries(def.stars)) pos[id] = toScreen(fit, p);
     if (isPointer) { for (const [id, p] of Object.entries(def.lonely)) pos[id] = toScreen(fit, p); }
@@ -249,7 +249,9 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
       drawStar(ctx, x, y, r * 1.05, { t, awake: k });
       flare(ctx, x, y, r * (1.4 + bloom), 0.5 * k, '#FFF1C8', t * 0.1);
     } else {
-      drawStar(ctx, x, y, r * 0.8, { t, awake: 0.25, a: 0.5 });
+      // a sleeping star still gives off a little warm light, so it reads against trees and snow
+      glow(ctx, x, y, r * 1.9, '#FFC857', 0.3);
+      drawStar(ctx, x, y, r * 0.8, { t, awake: 0.45, a: 0.8 });
     }
     drawBubbleShell(ctx, x, y, r * (1 + (1 - k) * 0.15), { t, seed: id.length, alpha: 1 - 0.55 * k, halo: 0 });
     if (end || tapSel === id) { ctx.strokeStyle = dim ? 'rgba(160,150,200,0.7)' : 'rgba(255,224,138,0.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r * 1.5 + Math.sin(t * 4) * 2, 0, TAU); ctx.stroke(); }
@@ -259,7 +261,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     const z = S.zones().chart;
     if (!fit || Math.abs(fit.ox - fitChart(def.box, z).ox) > 0.5) compute();
     const stars = def.stars;
-    const ghost = (a, b) => { ctx.save(); ctx.setLineDash([2, 10]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(205,184,255,0.5)'; ctx.lineWidth = 3 * S.u; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); };
+    const ghost = (a, b) => { ctx.save(); ctx.setLineDash([3, 10]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(232,220,255,0.85)'; ctx.lineWidth = 3.6 * S.u; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); };
     if (isPointer) return framePointer(ctx, t, now, ghost);
     for (const [a, b] of def.edges) ghost(pos[a], pos[b]);
     const tr = traced();
