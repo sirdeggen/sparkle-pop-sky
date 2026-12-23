@@ -151,6 +151,7 @@ export function buildMySky(G, { qaSave } = {}) {
     const set = (a) => { G.dialogOpen = null; G.update((s) => { s.story.choices[`c${n}`] = a; }); G.say('gen.change'); G.showMySky(); };
   }
   const back = bubbleButton({ id: 'back', icon: 'back', label: 'Back', cls: 'pos-back', on: () => G.showTitle() });
+  back.style.bottom = 'auto'; back.style.top = 'calc(var(--mt) + 108px)'; // out of the way of the lantern path
   const ch = bubbleButton({ id: 'chapters', icon: 'chapters', label: 'Chapters', cls: 'pos-r2', on: () => G.showMyChapters() });
   const fr = bubbleButton({ id: 'free', icon: 'star-brush', label: 'Free play', cls: 'pos-r1', on: () => G.showStudio() });
   G.layer.append(back, ch, fr);

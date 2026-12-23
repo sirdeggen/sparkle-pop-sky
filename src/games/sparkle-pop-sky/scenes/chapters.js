@@ -26,7 +26,13 @@ export function buildChapters(G) {
     const card = el('div', 'chcard');
     const pic = el('button', 'chpic'); pic.type = 'button'; pic.dataset.id = `chapter-${c.n}`; pic.setAttribute('aria-label', `${PLACES[c.n]}${finished ? ', resting' : ', where you were'}`);
     pic.style.background = SKIES[c.n];
-    pic.innerHTML = `<span class="chn">${PLACES[c.n]}</span><span class="cht">${TRAVELLERS[c.n].names}</span>`;
+    // a postcard: the place itself, painted small (sky and land of that chapter), lit the way she left it
+    try {
+      const cv = document.createElement('canvas'); cv.width = 300; cv.height = 360; cv.className = 'chcv'; cv.setAttribute('aria-hidden', 'true');
+      const cx = cv.getContext('2d'); const pl = placeFor(c.n); const o = { port: true, phone: false, reduced: true, chapter: c.n, state: 'rest', postsLit: finished ? 5 : st.done.some((d) => d === 'p01') ? 3 : 0, rest: finished };
+      pl.sky(cx, 300, 360, o); pl.land(cx, 300, 360, o); pic.appendChild(cv);
+    } catch (e) { console.warn('postcard', e.message); }
+    pic.insertAdjacentHTML('beforeend', `<span class="chn">${PLACES[c.n]}</span><span class="cht">${TRAVELLERS[c.n].names}</span>`);
     bindPress(pic, () => { if (finished) G.showRest(c.n, { fromMySky: true }); else G.continueGame(); });
     const dots = el('div', 'chdots');
     c.puzzles.forEach((id, i) => {

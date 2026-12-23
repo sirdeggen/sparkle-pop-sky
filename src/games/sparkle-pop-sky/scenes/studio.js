@@ -196,6 +196,16 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
       drawBubbleShell(ctx, b.x, b.y, b.r, { t, seed: b.ph });
     }
     if (pic.moon) { const m = P(pic.moon.x, pic.moon.y); if (tool === 'moon') { const R = 150 * S.u; ctx.strokeStyle = 'rgba(205,184,255,0.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, R, 0, TAU); ctx.stroke(); const th = pic.moon.phase * 45; const lp = { x: m.x + Math.sin((th * Math.PI) / 180) * R, y: m.y - Math.cos((th * Math.PI) / 180) * R }; glow(ctx, lp.x, lp.y, 40, '#FFC857', 0.7); ctx.fillStyle = '#FFD98A'; ctx.beginPath(); ctx.arc(lp.x, lp.y, 9, 0, TAU); ctx.fill(); } }
+    // an empty sky invites her: a few ghost bubbles drift up, a faint star picture shows what a thread can do
+    if (mode === 'free' && isEmptyPicture(pic) && !bubbles.length) {
+      const cx0 = S.W * (S.port ? 0.5 : 0.56);
+      const ex = [[-0.2, 0.0], [-0.08, -0.12], [0.06, -0.04], [0.18, -0.15], [0.0, 0.14]].map(([dx, dy]) => [cx0 + dx * S.W * 0.8, S.H * 0.4 + dy * S.H]);
+      ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#FFE08A'; ctx.lineWidth = 2; ctx.setLineDash([4, 8]); ctx.beginPath(); ex.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]);
+      ex.forEach(([x, y]) => drawStar(ctx, x, y, 11, { t, awake: 0.6, a: 0.7 }));
+      for (let k = 0; k < 3; k += 1) { const gy = S.H * 0.85 - ((t * 18 + k * 120) % (S.H * 0.6)); const gx = cx0 + (k - 1) * S.W * 0.2 + Math.sin(t * 0.7 + k) * 14; drawBubbleShell(ctx, gx, gy, 30 * S.u, { t, seed: k + 5, alpha: 0.7 }); }
+      ctx.restore();
+      pill(ctx, cx0, S.H * 0.7, 'Tap the sky to blow a bubble', { size: 18 });
+    }
     if (holdName) pill(ctx, holdName.x, holdName.y - 50, holdName.text);
     if (mode === 'own') { ui.done?.classList.toggle('wait', pic.stars.length < 3 || pic.edges.length < 2); pill(ctx, S.W / 2, S.H - 24 - S.insets.bottom, `Stars: ${limit - pic.stars.length} left`, { size: 16 }); }
     return true;
