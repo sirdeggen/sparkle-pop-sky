@@ -23,7 +23,8 @@ function paintGlowSky(ctx, W, H, cfg, o) {
     const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, W * g.r);
     gr.addColorStop(0, rgbCss(hex(g.color), g.a));
     gr.addColorStop(1, rgbCss(hex(g.color), 0));
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H * 3);
+    // the squashed gradient is filled over the whole sheet: a rect that began at the glow's own top left a hard seam in the sky
+    ctx.fillStyle = gr; ctx.fillRect(-W, -H * 6, W * 3, H * 12);
     ctx.restore();
   }
   if (cfg.clouds) paintClouds(ctx, W, H, { y0: H * cfg.clouds.y0, y1: H * cfg.clouds.y1, colors: cfg.clouds.colors, n: cfg.clouds.n || 12, seed: cfg.seed + 3, alpha: cfg.clouds.a || 0.2, thick: [8, 22] });

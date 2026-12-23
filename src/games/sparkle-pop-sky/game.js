@@ -374,7 +374,7 @@ export function mount(root, { audio, onHome }) {
       if (replay) {
         // the offer is spoken once; the instruction is back in the caption the moment she moves a piece (or after a breath)
         G.say('gen.again');
-        const back = () => { if (G.screen === 'puzzle' && G.line?.id === 'gen.again') G.say(`${id}.i`, { speak: false }); };
+        const back = () => { if (G.screen === 'puzzle' && G.board === board && G.line?.id === 'gen.again') G.say(`${id}.i`, { speak: false }); };
         replayBack = back;
         later(back, 3600);
       }
