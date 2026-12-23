@@ -1269,7 +1269,7 @@ title bubble) clear of text.
   (radius .15 H) with a gold star at `(.70, .40)`, glowing. **Name lettering** at `x .38 to .97, y .05 to .27`:
   "Sparkle" in Comfortaa 700, 112 px, fill gradient `#FFE08A` to `#F6B1CC`, 3 px `#FFF1D6` outline, soft glow, set as
   though written in light; "Pop Sky" beneath at 72 px, with the "o" of "Pop" replaced by a small bubble holding a star; thin
-  thread-lines join little stars (the dot above nothing, the ends of letters) like a constellation. Buttons along the
+  thread-lines join little stars at the ends of the letters, like a constellation. Buttons along the
   bottom right in a row `x .40 to .97, y .80 to .97`: the primary (**Continue** or **Begin**) 112 px bubble with its tag
   (Continue's tag also shows "Pine Ridge · puzzle 2" at 15 px); then New game, My Sky, Free play (96 x 92 each). Top
   left Home; top right Grown-ups and Sound.
@@ -1313,7 +1313,7 @@ bough; 4: inside a dandelion clock; 5: in the bare apple tree.)
 **S4c Board, chapter 3 (thread and pointer).** Pine Ridge, midnight.
 - L: chart zone `x .05 to .71, y .12 to .90` (676 x 600 px at 1024 x 768; see 6.10) over the sky; Audrey
   `x .76 to .93, y .62 to .96` (.30 H) with the sledge behind; Olivia and Bella `x .72 to .98, y .34 to .66` (smaller, farther
-  back, leaning on the rope, clear of the chart); Nell on a pine bough `x .05 to .13, y .84 to .96`... or at the top-right
+  back, leaning on the rope, clear of the chart); Nell on a pine bough at the top right,
   `x .84 to .94, y .12 to .30`. Chart stars are bubbles; the pines frame the chart's edges.
 - P: chart zone `x .03 to .97, y .14 to .76` (722 x 635); the girls and sledge `x .04 to .42, y .76 to .96`
   (.20 H); Audrey `x .56 to .84, y .72 to .96`.
@@ -1437,3 +1437,194 @@ a star with two eye dots and a smile), undo (a hand taking a bubble), hear (a sp
 in a path), skip (double arrow), eye (stay and look), path (next chapter), star-brush (free play), give (a hand giving a
 bubble), up (a bubble rising), lantern (keep), star (fresh), i (grown-ups), tool icons (bubble, thread, light drop,
 moon), keep (a star with a tick), gallery (a frame), new sky (a star in a circle), delete (a bubble drifting away).
+
+### 6.9 Characters
+
+Drawn in code as SVG (R14), in a **storybook gouache** manner: simple big shapes, no black outlines, soft
+shade, a rim of light. Every child has a natural round face, short neck, small hands as rounded mittens or
+simple skin shapes. **Clothes are ordinary, practical and fully covering** for the place and weather
+(coats, sleeves, trousers, boots; no bare midriffs, no short skirts). Hair colours come from `CAST[id].hair`,
+skin from `SKIN` in `src/cast.js`.
+
+**Face recipe** (head radius = 1 unit; head height is 29 percent of a child's body height): head ellipse rx 1.0, ry
+.95, skin `#F2D0B1`, a shade crescent `#E2B592` lower left; round eyes: dark `#2B1E2E` ellipses rx .12, ry .16
+at (±.36, 0) with a white highlight dot r .045 at (+.04, -.06); **no eyelashes**, no eyelid lines, no lip colour;
+cheeks: circles r .17 at (±.50, .32) `#EE9C8A` at alpha .45; brows: short arcs 2.2 px in the hair colour darkened 30 percent;
+a tiny nose arc `#D9A58A` at .7; ears small, behind the hair. Mouth by state below. A face never has anything
+over it (no bubble, lantern or text may cover it).
+
+| Person | Height (Audrey = 1) | Hair | Clothes (hex) | Pose in the scenes | Silhouette note |
+|---|---|---|---|---|---|
+| **Audrey** | 1.0 | `#E2BD5F`, shade `#C79C3E`, light `#F6E39B`; **ponytail high at the back with a rose ribbon `#D45E98`** | mustard quilted coat to the knee `#E8A93B` with cream trim `#FFF1D6` and moon-shaped buttons `#8A5A1F`; scarf teal `#3E8F9A` with cream stripes; plum trousers `#4A2E6B`; brown boots `#6B4630`; red mittens `#C8454B`; copper wand `#C98A4B` with a hoop | stands three-quarter to the board, wand raised or carrying | ponytail and scarf tails swing; mustard coat is the warmest shape on every screen |
+| **Nell** | .75 | facial disc cream `#F6EBD3` rim `#CDB48A`; body cinnamon `#C98A4B` with cream speckles; wings `#A86E3A`; beak `#D8B079`; round brass spectacles `#C9A24A` | n/a | perched, leaning toward the board | tall oval, wide tail |
+| **Wick** | .22 | star `#FFE08A` with a rose core `#FFB8D0` | n/a | rides the wand tip | tiny star, bubble halo |
+| **Mia** | 1.15 | long black `#211B19` | teal duffle `#2E7F86` with toggles `#E9D8B0`; cream scarf `#F3E6C8`; navy trousers `#2B2F5E`; red wellies `#C8454B`; brass lantern | stands, lantern raised | tall, straight, coat flares |
+| **Luke** | 1.15 | dark brown swept `#4A3224` | orange life jacket `#F28B3B` over navy jumper `#27386B`; waterproof trousers `#3B4A7A`; boots `#2E2E3E` | seated rowing, arms out | sideways, oar line |
+| **Hugh** | 1.0 | auburn short `#9C5230` | yellow rain jacket `#F2C94C`, trousers `#2E4B7A`, green boots `#4F8F5A` | kneeling at the bow, pointing | low, angular |
+| **Olivia** | 1.0 | pale blonde bun `#EDCF85` | mint snowsuit `#9ED8C2`, grey earmuffs `#9AA3B5`, white mittens, boots `#5B4A63` | leaning forward on a sledge rope | forward diagonal |
+| **Bella** | .95 | chestnut plait `#6E4128` | plum puffer `#7A4A8C` with a red bobble hat `#D0454B`, trousers `#2F3A6A`, boots `#3B2E2A` | pulling, looking back | round and low |
+| **Tristan** | 1.15 | sandy `#C29A62` | mustard waxed jacket `#D4A23A`, teal helmet `#2F9A9A`, trousers `#3A4A5A`, red bike frame `#C8454B` | walking beside his bike | diagonal, long |
+| **Mommy** | 1.9 | long light brown `#A57C55` | long green coat `#4C7A5A`, cream scarf, brown boots | far figures: small, walking arm in arm | tall |
+| **Daddy** | 2.1 | short blond `#D2AE58` | grey parka `#6F7A8C`, hood down, black boots | same | tall, broad |
+
+**States.** Each child draws these with changes to brows, mouth, eyes and arms only (the body is cached):
+*idle* (small smile arc width .34, rise .08; breathing), *glad* (open smile: a half ellipse `#8E3B45`, brows up; arms
+lifted), *thinking* (small round mouth shifted left, eyes up-left, one hand at the chin), *wonder* (round mouth,
+eyes up, both hands raised), *carry* (Audrey only: tongue at the corner of her mouth, wand held out low, eyes on the
+bubble), *wave* (one arm up). Mommy and Daddy have idle and glad only. **Nell:** perched/idle (blinks every 4 to 7 s;
+a blink is two eyelid frames), glad (eyes become two upward crescents; wing lifts), thinking (head tilt 20 degrees, one
+foot lifted), pointing (a wing extended to the thing she means), sleepy (eyes half closed; only in the last
+resting scene). **Wick:** idle bob (±5 px, 3 s), hop, glad spin (one turn in 600 ms), dim (alpha .5; sleepy ritual
+star only), carry (a thin line of light to the bubble he is helping with). They react: Audrey is *carry* while she
+holds a bubble, *glad* for 1.6 s after a fit, *thinking* after 20 s of nothing; the traveller is *glad* after
+the chapter's last puzzle; Nell is *pointing* during hint level 1.
+
+Size check before finishing (BIBLE defects): Audrey at least .30 H (L) or .26 H (P) on every board; she reads as the
+same girl on every screen (golden blonde ponytail, mustard coat); no child has eyelash wings, make-up or lips; no
+exposed skin beyond face and hands; her ponytail is visible in every pose, including carry.
+
+### 6.10 Zones, units and phones
+
+Stage `W x H` is the visible viewport; all positions are fractions (6.5). **Chart zones** (the rectangles a chart is
+fitted into with "contain"; used by `verify-puzzles.mjs`): landscape `676 x 600` (`x .05 to .71, y .12 to .90` at
+1024 x 768), portrait `722 x 635` (`x .03 to .97, y .14 to .76` at 768 x 1024), phone `366 x 440`. At 1366 x 1024 and
+744 x 1133 the same fractions apply. Phone (390 x 844, portrait rules): captions move to a second row under the
+two top buttons and take up to four lines; the rail (3 x 96) fits in one row; board objects scale with `u` but
+keep the 64 px floor, so on a phone bubbles that would be smaller than 64 px are clamped to 64 px and the pool
+may use two rows; chart puzzles keep every star at least 43 px from its neighbour and rely on the nearest-star hit
+rule (3.5). Nothing may scroll the page: `html, body { overflow: hidden; position: fixed; inset: 0 }`, the stage
+uses `100dvh`.
+
+### 6.11 Motion list
+
+All motion is slow and physical (spring, ease, gravity-like), with a soft arrival. 60 fps targets; nothing
+exceeds two flashes a second.
+
+| What | Motion | Period or time |
+|---|---|---|
+| Bubble idle | bob ±5 u vertical, ±2 u sideways, film hue turning | 3 to 4.5 s |
+| Bubble carried | spring to the finger (k 170, ζ .8), squash ≤ 9 percent, spark shed per 40 px | live |
+| Bubble opens | ring expands to 1.4 r and fades (360 ms), sparks arc into the socket (90 ms apart) | 600 ms |
+| Lantern lit | glow rises from 0 to full, spill grows, tassel swings once | 900 ms |
+| Lantern idle | ±1.5 degree sway, flame flicker ±4 percent | 6 s, random |
+| Lens click | rim flashes once (alpha 0 to .8 to .3), the colour name pill rises 6 px | 700 ms |
+| Thread fills | light runs along the line | 200 ms per line |
+| Figure blooms | stars open one by one 90 ms apart, lines brighten, name rises 12 px and fades in | 1.2 s |
+| Moon lamp | follows finger on ring with a spring (k 120, ζ .9); tap jumps along the ring | 400 ms |
+| Wick idle, hop, spin | see 6.9 | |
+| Nell blink, tilt, wing | see 6.9 | 4 to 7 s |
+| Star twinkle | alpha .65 to 1 | 4.5 to 12 s |
+| Aurora drift | see R4 | about 2 min |
+| Mist | ±30 px | 60 s |
+| Lake ripple, glints | see R7 | continuous, 10 fps |
+| Fireflies (chapter 1, title) | slow Lissajous, glow pulse | 5 s |
+| Snow (chapter 3) | 40 flakes falling 14 to 24 px/s with sway; nothing after the chapter's third puzzle (it clears) | |
+| Cloud clearing (chapter 5) | the cloud layer slides off by 8 percent of W per puzzle done | slow, stepwise |
+| Caption text | fade in 220 ms; no typewriter | |
+| Button press | scale .94, ring | 90 ms |
+| Hint pulse | a ring of light expands twice | 2.5 s |
+
+### 6.12 Transitions
+
+- **Lantern dissolve** (scene to scene inside a chapter): 700 ms crossfade of L0 with L1 continuing, a few bubbles
+  drifting up through the dissolve.
+- **Chapter change:** a 1.2 s wash to ink `#0A0826` with a slow rain of tiny stars falling from top to bottom, the chapter
+  title card in Comfortaa 40 px (name, and the traveller's face in a bubble) held 1.4 s on tap (it also waits for a tap
+  if the voice is still reading the title), then the new place dissolves in.
+- **Title to game:** the big bubble swells and opens over 900 ms, the scene beyond it appears.
+- **Puzzle to puzzle:** the board (sockets and pool) slides out sideways 400 ms and the next slides in; the backdrop stays.
+- **Reduced motion:** every transition is a 250 ms crossfade, nothing slides, no wash of stars.
+
+### 6.13 Accessibility
+
+`aria-live="polite"` region holds the caption (so a screen reader reads each line once). Controls have
+`aria-label`s; hit-area buttons for bubbles and sockets (3.2) have labels with their state. Colour is never the only
+cue (names in pills, shapes for moons, the ghost outline of figures). Contrast: cream on `#171244` is 14:1. Focus
+rings visible. `prefers-reduced-motion`: no ambient drift (aurora, mist, ripples, snow, fireflies hold still), no
+twinkle, no bob, bubbles carried move without squash, transitions per 6.12; Wick's idle hop stays as a single 400 ms
+hop, no spin. The game plays fully silent (voice and sound toggles) and fully without a pointer
+precision beyond the 64 px rule. `lang="en"`.
+
+### 6.14 Icon, favicon, manifest, index, README, hub tile
+
+- **Hub tile** (`meta.js` `icon`, SVG 160 x 150, drawn like this): rounded rect `#14103D` to `#4E37A0` to `#D45E98`
+  at the bottom (a night-to-dusk vertical gradient), two aurora ribbons (`#5FE0A8` at .5, `#A47BDB` at .55) as curved bands across
+  the top third, six small stars, a large soap bubble at centre-left (r 40: radial body, conic film ring in
+  cyan, lilac, pink, a white crescent highlight, a gold five-point star `#FFC857` inside), two smaller bubbles, and two pine
+  silhouettes `#0C1630` at the bottom corners over a hill `#1A2550`. No text. `hue: '#6B4FB5'`, `name: 'Sparkle Pop Sky'`
+  (the hub's tile has room), and drop the `tone` key (the hub treats it as optional; check
+  `sparkle-games/src/hub.js` `tileTone` only by reading it).
+- **`public/favicon.svg`:** a 64 x 64 circle `#120E38` with one bubble r 20 with a gold star, a thin lilac ring, two tiny stars.
+- **`scripts/make-icons.mjs`:** replace the whole palette block (the wooden `PAPER`, `BIRCH`, `OAK`, `WALNUT`, `SAGE`,
+  `OCHRE` and everything which draws with them) with the new drawing: a background vertical gradient
+  `#14103D` to `#4E37A0` to `#D45E98`; two aurora bands; the big bubble with ring and star; hills and two pines. The rasteriser
+  keeps its `fillCircle`, `blend`, `fillEllipse` helpers and adds a `fillGradientRect` and `strokeCircle`. Outputs as now:
+  `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (artwork inside the safe 80 percent circle),
+  `public/apple-touch-icon.png` (180 x 180, full-bleed square, no transparency). Re-run `npm run icons` and view the
+  four PNGs.
+- **`public/manifest.webmanifest`:** `name` "Sparkle Pop Sky", `short_name` "Pop Sky", `description` "A gentle night-sky puzzle story for
+  little star keepers.", `background_color` and `theme_color` `#14103D`.
+- **`index.html`:** `<meta name="theme-color" content="#14103D">`, `html, body { background: #0A0826 }`, description as the
+  manifest's, `apple-mobile-web-app-title` "Sparkle Pop Sky", the status bar style stays `black-translucent`.
+- **`README.md`:** what the game is, what is in it (5 chapters, 17 puzzles, free play, My Sky), how to run and test (`npm test`,
+  `npm run build`, `node docs/verify-puzzles.mjs`), a pointer to `docs/DESIGN.md`, the licence notes for fonts and voice.
+
+## 7. Sound spec
+
+All sound goes through `withMix(audio, (ctx, dest, time) => ...)` or `audio.tone({ freq, dur, type, gain, delay,
+slideTo })` (the shared mixer). Quiet, soft attacks (6 to 20 ms), no clipping, and every effect is allowed to be
+silent: the **Sound** toggle in the top-right sheet turns off the ambient bed and the effects; the **Voice** toggle turns
+off speech. Reduced loudness: no effect above gain .08 per tone; at most four tones at once (a `Voices` limiter
+drops the oldest). The first pointer event calls `audio.unlockFromGesture()`.
+
+### 7.1 The musical world
+
+Key of D major pentatonic, in a glockenspiel and celesta register: **D5 587.33, E5 659.25, F#5 739.99, A5 880, B5
+987.77, D6 1174.66, E6 1318.51, F#6 1479.98, A6 1760** (nine notes, `SCALE`). The timbre is a **glass bell**: a
+sine at the fundamental (gain 1), a sine at 2.76 x (gain .18, decay in half the time), and a sine at 5.4 x (gain
+.05), attack 8 ms, exponential decay 0.5 to 1.2 s depending on the note's length. A "soft" version (the tail of a
+phrase) has no upper partials.
+
+### 7.2 Effects
+
+| Event | Sound |
+|---|---|
+| Bubble picked up | A5 sine, 80 ms, gain .04, slide up 3 percent |
+| Bubble carried | nothing (silence is gentler); a very quiet airy noise burst (bandpass 2.4 kHz, gain .01, 60 ms) only when sparks shed |
+| A spark enters a lantern | the k-th spark of the lantern plays `SCALE[k - 1]` (counting by ear: ten sparks climb the scale and the ninth and tenth wrap one octave up), 140 ms, gain .05; they come 90 ms apart |
+| A lantern is exactly full | three notes `SCALE[0], SCALE[2], SCALE[4]` as bells 120 ms apart, gain .05; plus the glow swell (a quiet sine D3 beneath it, gain .03, 900 ms) |
+| A light enters a lens | each primary has its own voice: red D5, green F#5, blue A5 (all glass bells, gain .04); a mix plays its parts together as a chord, so yellow is D5 + F#5 and white is the full triad |
+| Lens click | the chord of the target, then a rising shimmer (sine 1760 to 2093 Hz, 250 ms, gain .02) |
+| A bubble does not fit | `softNo`: sine 196 sliding to 180 Hz, 200 ms, gain .03 |
+| Thread to a star | star k of the figure plays `SCALE[(k * 2) % 9]` as a bowed-glass tone (sine plus a slow vibrato, 5 Hz, ±6 cents, attack 40 ms, 320 ms long, gain .04) |
+| Thread stuck | `E5` then `C5` as soft bells, 120 ms apart, gain .025 |
+| A figure blooms | the figure's stars play in order as a quick arpeggio (60 ms apart), then a sustained triad D5 F#5 A5, 1.2 s, gain .03 |
+| Moon lamp moving | a soft sustained sine whose frequency follows the lit fraction, 196 to 392 Hz, gain .02, faded in and out with the drag |
+| Moon match | a single bell `SCALE[(index of target) % 9]` |
+| Hint | three tiny twinkle notes (E6, A6, B6), 40 ms apart, gain .02 |
+| Puzzle solved | the chapter's solved chime: `SCALE[0, 2, 4, 5, 7]` ascending 110 ms apart, gain .05, then a pause and the line |
+| Choice made | D4 sine, 600 ms, gain .04 (one low warm note) |
+| Free play bubble opens | `SCALE[floor(height * 8.99)]`, height 0 (bottom) to 1 (top); a tap within 140 ms of the last note adds nothing; a tap within 48 ms is silent |
+| Home and button presses | none, except the first button of a screen plays A5, 60 ms, gain .02 |
+
+### 7.3 Ambient bed
+
+A quiet pad, off with Sound: two detuned sines (root and fifth, ±4 cents) through a low-pass filter at 900 Hz whose
+cutoff drifts slowly (LFO .03 Hz, ±250 Hz); gain .018. Per chapter: 1 root D3 (warm, a faint cricket texture: filtered
+noise bursts at 4.6 kHz, gain .004, 4 per second); 2 root A2, a high airy shimmer (sine 2093 Hz with 0.2 Hz tremolo, gain
+.006); 3 root B2, sparse high celesta notes every 7 to 15 s (`SCALE[3..8]`, gain .02) and a faint wind (pink noise low-passed
+at 500 Hz, gain .006); 4 root G2, a distant owl once every 20 to 30 s (sine 330 sliding to 290 Hz over 450 ms, twice,
+gain .015), only while the scene is in view; 5 root D3 brightening each puzzle (a third sine at A4, gain rising .004 per
+puzzle done). The title and My Sky use the chapter 1 bed. Everything crossfades over 2 s on scene change. The bed
+stops with the page (`visibilitychange`).
+
+### 7.4 Voice
+
+Narrator: add one entry to `src/voice/speakers.js`, `NARRATORS['sparkle-pop-sky'] = { voice: 'F4', speed: 0.76,
+pitch: 1 }` (F4 is not used by any cast member and has not been taken by another game's narrator; speed 0.76 is a
+little slower than the others for night). Everyone else comes from `CAST_VOICES` (`audrey`, `mia`, `luke`, `hugh`,
+`olivia`, `bella`, `tristan`, `mommy`, `daddy`). Use `createVoice({ audio, game: 'sparkle-pop-sky' })`,
+`voice.prepare([...])` with the title line, the first chapter's opening lines and every instruction line
+(`i`) so they are cached on first run; `voice.cancel()` before each new line; `voice.destroy()` in `destroy()`. When
+a line's text contains the player's own name for a picture the voice reads the name alone first. The voice is
+never required: every line is also text.
