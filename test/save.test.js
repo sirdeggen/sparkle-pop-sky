@@ -188,3 +188,33 @@ test('a finished game saves its last resting scene (chapter 5 is rested)', () =>
   raw.story.rested = [1, 2, 3, 4];
   assert.equal(loadSave({ getItem: () => JSON.stringify(raw), setItem() {} }).story.at.scene, 'choice');
 });
+
+test('every puzzle keeps its placed pieces through a save, a load and a restore', async () => {
+  const { PUZZLES } = await import('../src/games/sparkle-pop-sky/puzzles/data.js');
+  const E = await import('../src/games/sparkle-pop-sky/puzzles/engines.js');
+  const { SOLUTIONS } = await import('../src/games/sparkle-pop-sky/puzzles/solve.js').catch(() => ({}));
+  void SOLUTIONS;
+  for (const def of PUZZLES) {
+    if (def.kind === 'pointer' || E.isLamp(def)) continue;
+    let s = E.newState(def);
+    if (E.isThread(def)) {
+      const [a, b] = def.edges[0];
+      s = { trails: [[a, b]] };
+    } else {
+      outer: for (const [item] of E.items(def).map((x, i) => [i])) for (const [socket] of E.sockets(def).map((x, i) => [i])) {
+        if (E.canPlace(def, s, item, socket).ok) { s = E.place(def, s, item, socket); break outer; }
+      }
+    }
+    const raw = E.serialize(def, s);
+    const st = withSave(JSON.stringify({ v: 2, story: { at: { chapter: def.ch, scene: 'puzzle', puzzle: def.id }, done: [], rested: [], woke: [] }, cur: { id: def.id, s: raw } }));
+    // earlier chapters must be finished for the chapter to be reachable
+    const sv = JSON.parse(st.data[STORAGE_KEY]);
+    sv.story.done = PUZZLES.filter((p) => p.ch < def.ch).map((p) => p.id);
+    sv.story.rested = [...Array(def.ch - 1).keys()].map((i) => i + 1);
+    st.data[STORAGE_KEY] = JSON.stringify(sv);
+    const loaded = loadSave(st);
+    assert.ok(loaded.cur, def.id);
+    const again = E.restore(def, loaded.cur.s);
+    assert.deepEqual(E.serialize(def, again), raw, def.id);
+  }
+});

@@ -2,7 +2,7 @@
 // fresh game, anything half-right is mended field by field. Storage may be missing or may throw; the
 // game then keeps its state in memory and plays on.
 import { CHAPTERS, PUZZLES, byId } from './puzzles/data.js';
-import { newState, restore } from './puzzles/engines.js';
+import { newState, restore, serialize } from './puzzles/engines.js';
 import { opening, PLACES } from './story.js';
 
 export const STORAGE_KEY = 'sparkle-games:pop-sky';
@@ -114,7 +114,7 @@ export function sanitize(raw) {
   let cur = null;
   if (r.cur && typeof r.cur === 'object' && typeof r.cur.id === 'string' && KNOWN.has(r.cur.id)) {
     const def = byId(r.cur.id);
-    if (def.ch === chapter && !done.includes(def.id) && scene === 'puzzle') cur = { id: def.id, s: restore(def, r.cur.s) };
+    if (def.ch === chapter && !done.includes(def.id) && scene === 'puzzle') cur = { id: def.id, s: serialize(def, restore(def, r.cur.s)) };
   }
   if (cur && puzzle !== cur.id) { puzzle = cur.id; }
   f.story = {
