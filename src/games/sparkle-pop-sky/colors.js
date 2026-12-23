@@ -22,9 +22,9 @@ export const nameOf = (v) => LIGHT_NAMES[Number(`${v[0]}${v[1]}${v[2]}`)] || 'mi
 export const paintOver = (coats) => coats.map(vec).reduce((v, c) => v.map((x, k) => Math.min(x, c[k])), [2, 2, 2]);
 
 /** Display colours of the three light primaries at full strength, and of the paint pots. */
-export const PRIMARY_RGB = [[255, 50, 70], [40, 235, 110], [60, 100, 255]];
+export const PRIMARY_RGB = [[255, 24, 40], [24, 255, 60], [40, 70, 255]];
 export const PAINT_RGB = { Y: '#FFD84A', C: '#2FC4E0', M: '#E8509A' };
-export const LEVEL = [0, 0.55, 1];
+export const LEVEL = [0, 0.5, 1];
 
 /** The colour a light vector shows as, additive on black: [r, g, b] 0..255. */
 export function lightRgb(v) {

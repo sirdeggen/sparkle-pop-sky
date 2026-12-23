@@ -33,3 +33,17 @@ test('additive display colours land on the secondaries', () => {
   const [r, g, b] = lightRgb(LIGHT.Y);
   assert.ok(r > 200 && g > 200 && b < 200);
 });
+
+test('named lights show their own hue: rose is rose, not lavender-white', () => {
+  const hsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b); const mn = Math.min(r, g, b); const d = mx - mn; let h = 0; if (d) { if (mx === r) h = ((g - b) / d + 6) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; } return { h: h * 60, s: mx ? d / mx : 0 }; };
+  const rose = hsl(lightRgb([2, 1, 1]));
+  assert.ok(rose.h >= 340 || rose.h <= 10, `rose hue ${rose.h}`);
+  assert.ok(rose.s > 0.25, `rose saturation ${rose.s}`);
+  const want = { red: [2, 0, 0], green: [0, 2, 0], blue: [0, 0, 2], yellow: [2, 2, 0], cyan: [0, 2, 2], magenta: [2, 0, 2] };
+  const hue = { red: [350, 10], green: [100, 150], blue: [215, 245], yellow: [50, 70], cyan: [170, 190], magenta: [290, 320] };
+  for (const [n, v] of Object.entries(want)) {
+    const { h } = hsl(lightRgb(v));
+    const [a, b] = hue[n];
+    assert.ok(n === 'red' ? h >= a || h <= b : h >= a && h <= b, `${n} hue ${h}`);
+  }
+});
