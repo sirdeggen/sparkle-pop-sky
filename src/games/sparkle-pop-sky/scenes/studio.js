@@ -1,5 +1,5 @@
 // Free play (Sky Studio), the gallery, naming, and the editor her own star picture uses.
-import { bubbleButton, el, openDialog } from '../hud.js';
+import { bubbleButton, dragScroll, el, openDialog } from '../hud.js';
 import { bindPress } from '../../../press.js';
 import { COLOURS, drawPicture, emptyPicture, isEmptyPicture, today } from '../art/pictureart.js';
 import { drawBubbleShell, drawStar, pill } from '../art/bubble.js';
@@ -268,6 +268,7 @@ export function buildGallery(G, opts = {}) {
   if (opts.say) G.say(opts.say);
   const shade = el('div', 'chest');
   const grid = el('div', 'ggrid');
+  dragScroll(grid);
   shade.appendChild(grid);
   G.layer.appendChild(shade);
   const items = G.save.free.gallery;

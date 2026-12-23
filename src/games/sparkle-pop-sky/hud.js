@@ -90,3 +90,24 @@ export function openDialog(parent, { title, lines = [], pic = null, buttons = []
   parent.appendChild(shade);
   return { close, root: shade, row, dlg };
 }
+
+/**
+ * Drag-to-scroll for a scroller. The app blocks native touch scrolling (src/guards.js stops every touchmove), so a finger
+ * that moves up or down on a list scrolls it here. A press that does not move stays a click; one that moves never is.
+ */
+export function dragScroll(el) {
+  let y0 = null; let top0 = 0; let moved = false; let id = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    y0 = e.clientY; top0 = el.scrollTop; moved = false; id = e.pointerId;
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (y0 == null || e.pointerId !== id) return;
+    const dy = e.clientY - y0;
+    if (!moved && Math.abs(dy) > 9) { moved = true; try { el.setPointerCapture(id); } catch { /* the press is simply not captured */ } }
+    if (moved) el.scrollTop = top0 - dy;
+  });
+  const end = (e) => { if (e.pointerId === id) { y0 = null; id = null; } };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}

@@ -1,5 +1,5 @@
 // The grown-ups note: what the game teaches, a question, something to do away from the screen, and credits.
-import { openDialog } from '../hud.js';
+import { dragScroll, openDialog } from '../hud.js';
 import { VOICE_CREDIT } from '../../../sound.js';
 
 export function buildGrownups(G) {
@@ -25,6 +25,7 @@ export function buildGrownups(G) {
   G.dialogOpen = d;
   // a plain cue that there is more to read, until she reaches the end
   const sc = d.dlg.querySelector('.scroll');
+  dragScroll(sc);
   const more = document.createElement('div'); more.className = 'more'; more.setAttribute('aria-hidden', 'true'); more.textContent = 'More below \u2193';
   d.dlg.appendChild(more);
   const sync = () => { more.hidden = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6; };
