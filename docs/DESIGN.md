@@ -1591,7 +1591,7 @@ phrase) has no upper partials.
 |---|---|
 | Bubble picked up | A5 sine, 80 ms, gain .04, slide up 3 percent |
 | Bubble carried | nothing (silence is gentler); a very quiet airy noise burst (bandpass 2.4 kHz, gain .01, 60 ms) only when sparks shed |
-| A spark enters a lantern | the k-th spark of the lantern plays `SCALE[k - 1]` (counting by ear: ten sparks climb the scale and the ninth and tenth wrap one octave up), 140 ms, gain .05; they come 90 ms apart |
+| A spark enters a lantern | the k-th spark of the lantern plays `SCALE[k - 1]` (counting by ear: sparks 1 to 9 climb the scale; the tenth and eleventh repeat the top note), 140 ms, gain .05; they come 90 ms apart |
 | A lantern is exactly full | three notes `SCALE[0], SCALE[2], SCALE[4]` as bells 120 ms apart, gain .05; plus the glow swell (a quiet sine D3 beneath it, gain .03, 900 ms) |
 | A light enters a lens | each primary has its own voice: red D5, green F#5, blue A5 (all glass bells, gain .04); a mix plays its parts together as a chord, so yellow is D5 + F#5 and white is the full triad |
 | Lens click | the chord of the target, then a rising shimmer (sine 1760 to 2093 Hz, 250 ms, gain .02) |
@@ -1628,3 +1628,286 @@ little slower than the others for night). Everyone else comes from `CAST_VOICES`
 (`i`) so they are cached on first run; `voice.cancel()` before each new line; `voice.destroy()` in `destroy()`. When
 a line's text contains the player's own name for a picture the voice reads the name alone first. The voice is
 never required: every line is also text.
+
+## 8. Save schema and migration
+
+### 8.1 Storage
+
+- Key: `'sparkle-games:pop-sky'` (unchanged), written as a plain string literal in `src/games/sparkle-pop-sky/save.js`
+  (the gate finds keys by scanning this folder for `'sparkle-...'` string literals; do not build the key from pieces).
+  A backup key `'sparkle-games:pop-sky:backup'` receives the raw old string, once, before an unreadable or newer
+  payload is overwritten.
+- Access: `const storage = (() => { try { return window.localStorage; } catch { return null; } })();` Every
+  `getItem` and `setItem` is inside `try/catch`. If storage is missing or throws, the game keeps its state in memory and plays
+  normally; nothing is shown about it.
+- Write: debounced 250 ms trailing, flushed immediately on `pagehide` and `visibilitychange` (hidden), and after
+  choices, solves, scene changes and naming. Size cap: a payload over 200,000 characters is treated as broken.
+
+### 8.2 Shape (version 2)
+
+```js
+{
+  v: 2,
+  story: {
+    at: { chapter: 1, scene: 'intro', line: 0, puzzle: null },
+    //  chapter 1..5; scene 'intro' | 'ritual' | 'puzzle' | 'choice' | 'rest'; line: index while in 'intro'; puzzle: id while in 'puzzle'
+    done:  ['p01', 'p02'],           // solved ids, unique, only known ids
+    woke:  [1],                      // chapters whose waking ritual is done
+    rested:[1],                      // chapters finished (the choice was made and the resting scene reached)
+    choices: { c1: 'a', c2: null, c3: null, c4: null },   // 'a' give, 'b' send up, null not yet
+    furthest: 1                      // highest chapter she has entered (for the title's Continue label)
+  },
+  cur: null,                         // the puzzle in progress, or { id: 'p03', s: <state, see below> }
+  sky: { own: null },                // or { name: 'Kite', stars: [[x, y], ...], edges: [[i, j], ...] }, x and y in 0..1
+  free: { current: null, gallery: [] },   // pictures (8.4)
+  opts: { voice: true, sound: true },
+  legacy: { skies: 0 }               // old arcade skies finished (0..30), from migration
+}
+```
+
+`cur.s` by kind (each is validated against the puzzle's own data on load; an illegal piece is dropped, never
+trusted):
+
+| kind and mode | `s` |
+|---|---|
+| `bond` | `{ placed: [[bubbleIndex, lanternIndex], ...] }`; p04: `{ lanterns: [[size, ...], ...] }` |
+| `light` add | `{ placed: [bubbleIndex, ...] }` |
+| `light` garland | `{ placed: [[bubbleIndex, slotIndex], ...] }` |
+| `light` paint | `{ placed: [[paintIndex, lanternIndex], ...] }` |
+| `thread` | `{ trails: [[starId, ...], ...] }` |
+| `pointer` | `{}` |
+| `moon` order | `{ slots: [bubbleIndex or null, ...] }` (five) |
+| `moon` lamp | `{ target: 0, lamp: 0..359 }` |
+| `moon` ring | `{ placed: [[bubbleIndex, slot], ...] }` |
+| `bridge` | `{ placed: [[bubbleIndex, lanternIndex], ...] }` |
+
+Bubble positions are never saved: they are regenerated from `hash(puzzleId)`, so a reload puts the same bubbles in
+the same places and any placed piece is where the state says.
+
+### 8.3 Load, sanitise, migrate (`loadSave(storage) -> save`, never throws)
+
+1. `getItem` in `try/catch`; missing, not a string, over 200,000 characters, or invalid JSON: return `fresh()`
+   (and keep the raw string in the backup key when it was non-empty and unreadable).
+2. Not an object, or `v` not an integer: `fresh()`.
+3. `v === 1` (the old arcade, `{ v: 1, done: [skyIds] }`): `fresh()` with `legacy.skies = count of unique ids in
+   done matching /^(morning|sea|candy|night|snow)-[1-6]$/` (at most 30). The old progress cannot become puzzle progress:
+   the games differ. Nell's `ch1.legacy` line and the old bubbles in My Sky honour it.
+4. `v === 2`: sanitise every field independently with defaults; anything of the wrong type becomes its default.
+   `story.at.chapter` clamps to 1..5 and `scene` must be one of the five (else `'intro'`); `done` keeps strings that
+   are known puzzle ids, once each; `woke`, `rested` keep integers 1..5; `choices` keep `'a'`, `'b'` or null;
+   `cur` must name a known puzzle that is not in `done`, and its state passes `restore(kind, def, raw)` or becomes an empty
+   state; `sky.own` and every picture pass `sanitizePicture`; `opts` booleans; `legacy.skies` clamps to 0..30.
+5. `v > 2` or `v < 1`: `fresh()` and back up the raw string.
+6. Consistency pass: a chapter is "rested" only if its puzzles are all done; `story.at` points at a real place
+   (if it names a puzzle that is done, it moves to the next one).
+7. A save with no progress (nothing done, `at.scene === 'intro'` and `at.line === 0`, no `cur`) has no Continue; the title
+   shows **Begin**.
+
+Fixtures the tests and the gate rely on (must all load without throwing, give a playable state, and after loading a
+save with garbage a new move must save cleanly):
+
+| Fixture | Expected |
+|---|---|
+| `'{"v":99,"x":[1,'` (gate, invalid JSON) | fresh, backup written |
+| `'{"v":2,"chapter":"zz","done":7,"progress":null}'` (gate) | fresh-like v2 (`story` missing: defaults) |
+| `null`, `''`, `'0'`, `'[]'`, `'"x"'`, `'{}'` | fresh |
+| `'{"v":1,"done":["morning-1","sea-2","bogus",7,"morning-1"]}'` | fresh with `legacy.skies = 2` |
+| v2 with `story.done` containing `'p99'`, `3`, `null`, duplicates | cleaned |
+| v2 with `cur.s.placed` out of range or duplicated | piece dropped |
+| a 300,000 character string | fresh |
+| `getItem` or `setItem` throwing | the game plays; no exception reaches the page |
+
+### 8.4 Continue and New game
+
+- **Continue** (primary on the title when there is progress): its tag shows where she was ("Pine Ridge · puzzle 2",
+  or "Pine Ridge · resting", or "Opening of Moon Meadow"). Pressing it goes to `story.at`: intro at its line, the ritual,
+  the puzzle with `cur` restored (pieces placed, thread trails drawn, lamp where she left it), the choice, or the resting
+  scene. A reload in the middle of a puzzle therefore returns there.
+- **New game** (shown only when there is progress): the S13 dialog. **Start again** resets `story`, `cur`, `choices`,
+  `opts` stays, `legacy` stays, and **keeps** `sky.own` and `free` (her own star picture and all free-play pictures). It
+  returns to the title with **Begin**.
+- **Begin:** a new story (`at = { chapter: 1, scene: 'intro', line: 0 }`).
+- **Chapters** (list, S11) can start any chapter's opening or resting scene without touching `done`; replayed puzzles
+  do not alter `done`, `choices` or `rested`.
+
+### 8.5 Pictures (free play and her own)
+
+```js
+{ id: 'k1',                          // unique in the gallery
+  name: 'Kite',                      // up to 16 characters, [A-Za-z' -]
+  at: '2026-12-23',                  // ISO date, display only
+  stars:  [{ x: .31, y: .22, s: 1, c: 3 }, ...],   // at most 40; x, y in 0..1 (3 decimals); s size 0..2; c colour 0..5 (red, green, blue, yellow, cyan, magenta)
+  edges:  [[0, 1], [1, 2]],          // at most 60; both indexes valid and different; no duplicates
+  lights: [{ x: .7, y: .5, c: 1 }],  // at most 12
+  moon:   null }                     // or { x: .8, y: .2, phase: 0..7 }
+```
+`sanitizePicture(raw)` returns a valid picture or null. A gallery holds at most 12 (the 13th is refused with the
+dialog "The gallery is full. Let one drift away?" which opens the picker). `free.current` is one picture in progress.
+
+## 9. Module plan and test plan
+
+### 9.1 Modules (`src/games/sparkle-pop-sky/`)
+
+Vanilla JS with Vite. No new runtime dependency (remove `matter-js`). `main.js` is unchanged: `mount(root, { audio, onHome })`.
+
+| File | Responsibility (exports) |
+|---|---|
+| `meta.js` | `meta` (id, name, hue, icon) |
+| `game.js` | `mount(root, { audio, onHome })` returning `{ destroy }`; builds the stage, router, HUD; `destroy` removes listeners, stops loops, `voice.destroy()`, observers |
+| `save.js` | `STORAGE_KEY`, `fresh()`, `loadSave`, `saveSave`, `createSaver(storage)` (debounce and flush), `migrate`, `sanitizePicture`, `sanitizeName`, `hasProgress`, `continueLabel` |
+| `story.js` | `LINES` (id to `{ who, text }`), `CHAPTER_LINES(n)`, `TELLS`, `whoVoice(who)`; no logic |
+| `puzzles/data.js` | `PUZZLES`, `CHAPTERS`, `LIGHT`, `PHASES`, `byId` (moved from `docs/puzzle-data.mjs` unchanged) |
+| `puzzles/engines.js` | one pure engine per kind: `newState(def)`, `canPlace(def, s, item, socket)` (capacity, clasps), `place`, `take`, `trailAdd`, `isSolved(def, s)`, `serialize`, `restore(def, raw)`; no DOM, no time |
+| `puzzles/solve.js` | exhaustive solvers (the code of `docs/verify-puzzles.mjs`): `solutions`, `canFinish(def, s)`, `nextStep(def, s)` for hints |
+| `puzzles/hints.js` | the ladder as a state machine: `createLadder({ now })` with `press()`, `reset()`, `idleDue()` (clock injected) |
+| `colors.js` | `LIGHT`, `LIGHT_NAMES`, `fits`, `mixLight`, `paintOver`, display colours |
+| `moon.js` | `litFraction`, `litSide`, `terminator`, `phaseOfDate(date)`, `angDiff`, `matches(theta, target, tol)` |
+| `charts.js` | `fitChart(box, zone)`, `toScreen`, `nearestStar(p, stars, radius)`, `projectOnRay`, `gapsAlong` |
+| `input.js` | pointer hub: tap, drag, tap-tap, hold; built on `kit/touch.js`; emits `pick`, `carry`, `drop`, `tap`, `hold` |
+| `stage.js` | canvases, resize, device-pixel-ratio, loop (dirty flag, hidden pause), `u`, zones from 6.10, reduced-motion |
+| `hitareas.js` | accessible `<button>` overlays and the test hook's rectangles |
+| `scenes/*.js` | `title`, `vignette` (opening lines), `ritual`, `board` (with `bond`, `light`, `thread`, `moon`, `bridge` drawers), `choice`, `rest`, `mysky`, `studio` (free play and her own picture), `gallery`, `naming`, `chapters`, `grownups`, `dialogs` (new game, rest offer, delete) |
+| `skymodel.js` | `skyModel(save, today)` -> elements (pure) |
+| `art/*.js` | `grain`, `sky` (strokeField, stars, aurora, mist), `land` (hills, pines, lake, snow), `bubble`, `lantern`, `threadart`, `moonart`, `glow`, `characters` (SVG builders and cache), `icons`, `frames`, `palette` |
+| `sfx.js` | `createSfx(audio)`, `createBed(audio)`; the limiter; the pure note tables (`SCALE`, `sparkNote(k)`, `colorChord(vec)`) |
+| `testhook.js` | `installTestHook(api)` -> `window.__sparkleTest` (9.4) |
+| `style.css` (`game.css`) | HUD, buttons, frames, caption, dialogs; `src/style.css` has fonts and the base |
+
+Order of work (each bullet a commit or a few): **1** fonts, base CSS, palette, stage with `bg`/`slow`/`live` layers and
+resize; **2** `puzzles/data.js` and `engines.js` with their tests, then `solve.js` and tests (all logic before any picture);
+**3** `save.js` and tests; **4** `story.js` with its test; **5** art: grain, sky, hills and pines, one scene (chapter 1) drawn
+and looked at; **6** bubble, lantern, glow, bubble buttons, frames; **7** input hub and the `bond` board (p01 to p04
+playable) with hints and undo; **8** characters (Audrey first, all states), Nell, Wick; **9** title, vignettes, ritual, choice,
+resting scene and routing for chapter 1; **10** `light` board and chapter 2 scenes; **11** `thread` and `pointer` and chapter 3;
+**12** `moon` and chapter 4; **13** `bridge`, chapter 5, her own picture and naming; **14** My Sky and `skymodel`; **15** free play,
+gallery; **16** sound (`sfx.js`, bed); **17** the test hook, `scripts/play.mjs`; **18** icon, favicon, manifest, README,
+`sw.js`, `speakers.js` narrator entry; **19** polish rounds with screenshots (below); **20** delete the dead code and tests.
+
+**Four looks-and-improve rounds minimum** (BIBLE): after steps 5, 9, 13 and 19 take screenshots of every scene at
+1024 x 768 and 768 x 1024 (and a few at 1366 x 1024, 744 x 1133, 390 x 844), look at each with the Read tool, write down
+what is wrong (clipped text, bare areas, faces covered, flat paint, muddy glow), fix, and screenshot again. Commit
+one fix per commit.
+
+### 9.2 Commits
+
+The studio rule is one commit per real, finished step. For this game that means roughly: one per font set up, per
+art recipe, per scene, per character, per character state, per puzzle kind, per puzzle chapter, per sound group, per
+test file, per review finding. Expect 70 to 100. Messages say what changed for the player or the code. Never amend,
+squash or rebase; never push.
+
+### 9.3 Test plan (`npm test` is `node --test`; all pure logic is DOM-free)
+
+| File | What it proves |
+|---|---|
+| `test/puzzles.test.js` | for every puzzle: the stored solution plays through the engine to `isSolved`; the solver finds the documented number of solutions (p01 2, p02 2 splits and 5 arrangements, p03 3, p04 six ways, p05 1, p06 2, p07 1 (2 with swapped reds), p08 1 (8 with swapped pots), p09 2, p11 4, p12 one chain (2 with swapped moons), p14 1, p15 480, p16 1152, p17 1); `canFinish` is false for known dead ends; capacity: red + dim white is refused in p06; clasps respected; thread: only existing, untraced lines accepted; spools respected; `spools` equals half the odd stars; every chart spaces stars at least 64 px apart on landscape and portrait zones; p10 window 4.7 to 5.7 holds only Polaris; p16's pointer angle within 20 degrees |
+| `test/engines.test.js` | place, take, undo, serialize and restore round-trip for every state along each stored solution; restoring a state with an illegal piece drops the piece |
+| `test/hints.test.js` | from every state reachable in the bond and light puzzles (breadth-first, depth up to 6), `nextStep` returns a move after which a solution is still reachable (or a `take` when none is); the ladder: idle at 25 s (injected clock) fires one wiggle then at most three; levels 1 to 3 in order; a move resets; level 3 carries out the step and it can be undone |
+| `test/save.test.js` | every fixture in 8.3; 500 random garbage payloads (random JSON fragments and valid-ish objects with random fields) never throw and always give a valid save; `setItem` throwing is survived; backup key written once; migration counts; `continueLabel`; `hasProgress`; Start again keeps `sky.own` and `free`; size cap |
+| `test/story.test.js` | line ids unique; every `who` in `SPEAKERS`; every line at most 12 words except the listed exceptions; no "..." or the ellipsis character; every puzzle has `i`, `s`, `h1`; every chapter has opening lines, `ritual`, `soft`, `woke`, `c1` and `c3`, and chapters 1 to 4 `c2`, `give`, `up`; the longest line's character count is exported (used by the layout script) |
+| `test/moon.test.js` | `litFraction`, `litSide` for 0, 45, 90, 135, 180, 225, 270, 315; `matches` with wraparound (350 vs 10); `phaseOfDate` for 2000-01-06 (0) and 2024-12-15 (4, within one index) and a full 30-day sweep that returns 0 to 7 in order; ring and order rules (link rule) |
+| `test/colors.test.js` | 27 names, none blank; `fits`; mixes of the primaries; paint stacks (yellow over cyan is green, over magenta red, cyan over magenta blue; one coat shows its own colour) |
+| `test/charts.test.js` | fit, nearest star radius, ray projection onto Merak to Dubhe, gaps along ray |
+| `test/skymodel.test.js` | each puzzle done adds exactly its element; choices change marks; migrated legacy adds old bubbles (at most 30); a plain save gives plain night |
+| `test/pictures.test.js` | `sanitizePicture` limits and clamps; names sanitise; gallery of 12 refuses the 13th |
+| `test/sfx.test.js` | note tables (`sparkNote(10)` repeats the top note), the limiter drops oldest, no gain above .08, `softNo` shape, free-play note rule (140 ms and 48 ms) with a fake clock and fake audio |
+| `test/hit.test.js` | the nearest-star rule (no dead zones), carrying hit radius, and tap-tap selection (with the input hub driven by synthetic events) |
+| kept | `kit-motion`, `kit-touch`, `press`, `audio-session`, `voice-*` |
+| deleted | `pop-sky-float`, `pop-sky-journey`, `pop-sky-sound`, `kit-physics`, `kit-wood`, `physics` |
+
+### 9.4 `window.__sparkleTest`
+
+Installed by `testhook.js` always, small and read-only (nothing in it changes the game for a player; it does not
+speed up or skip anything). A second part, `__sparkleTest.qa`, exists only when the URL has `?qa=1`: `qa.show(scene,
+args)` draws any scene without touching the save (title, vignette line id, board puzzle id, rest chapter, mysky with
+a fake save, studio, naming, dialogs) and `qa.lines()` lists every line id; they are for screenshot reviews and the
+layout script.
+
+```js
+window.__sparkleTest = {
+  state() {
+    return {
+      screen,      // 'title' | 'vignette' | 'ritual' | 'puzzle' | 'solved' | 'choice' | 'rest' | 'mysky' | 'studio' | 'gallery' | 'naming' | 'chapters' | 'grownups' | 'dialog' | 'transition'
+      chapter,     // 1..5 or 0
+      puzzleId,    // 'p03' or null
+      kind,        // 'bond' | 'light' | 'thread' | 'pointer' | 'moon' | 'bridge' or null
+      done,        // ['p01', 'p02']
+      solved,      // done.length
+      hasSave,     // the title would show Continue
+      placed,      // number of pieces placed in the current puzzle (bubbles in sockets, lines traced, moons set)
+      line,        // { id, text, who } currently in the caption, or null
+      ritualMs,    // while screen === 'ritual': hold time needed
+      steps,       // the next legal actions that lead to a solution, in viewport CSS px (see below); [] when none
+      rects,       // { name: { x, y, w, h } } of every visible control: home, sound, hint, undo, hear, next, skip, begin, continue, newGame, startAgain, keepGame, choiceA, choiceB, stay, nextChapter, free, ...
+      viewport,    // { w, h }
+      reducedMotion,
+    };
+  },
+};
+```
+
+`steps` is an array of ready-to-play pointer actions for the **next correct moves** (recomputed after each move;
+if the state is a dead end the first step takes a piece back):
+
+| `type` | Fields | Meaning |
+|---|---|---|
+| `tap` | `x, y` | tap here |
+| `drag` | `from: {x, y}, to: {x, y}` | press, move in 12 steps, release (carry, take back, or turn the lamp) |
+| `hold` | `x, y, ms` | press and hold (the ritual) |
+| `path` | `points: [{x, y}, ...]` | press at the first, move through the rest, release at the last (a thread; for `pointer`, the points run from Merak through Dubhe to the fifth bead) |
+
+Because every puzzle kind produces the same four action types, `scripts/play.mjs` has no puzzle-specific code.
+
+### 9.5 `scripts/play.mjs` (the gate contract)
+
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns
+`{ solved, continued, reset }`; the gate needs `solved >= 2`, `continued` and `reset` true. Uses real pointer input
+only (`page.mouse`, through `tap` and `drag`, and `page.mouse.down/up` for holds and paths). Budget: under 60 s per cell
+(the gate runs four cells at once and has a six-minute limit overall).
+
+```text
+S = () => page.evaluate(() => window.__sparkleTest.state())
+mid = r => [r.x + r.w / 2, r.y + r.h / 2]
+act(step):  tap -> tap(x, y);  drag -> drag(from, to);  hold -> mouse move, down, wait ms + 250, up;  path -> move, down, move through points, up
+until(pred, max = 60): loop { s = S(); if pred(s) return s; do one thing; }
+
+1. title: assert screen is 'title' and !hasSave; shot('title'); tap begin.
+2. until screen is 'ritual' or 'puzzle': tap rects.next (advancing the opening lines); shot('vignette') once.
+3. if 'ritual': hold at the star for ritualMs + 250; assert screen leaves 'ritual'.
+4. until done.length >= 2: s = S(); if s.screen === 'solved' tap rects.next; else act(s.steps[0]) (one step, then re-read). shot('p01'), shot('p02') after the solves.
+5. continue: tap rects.next to open p03; act(steps[0]) once; assert placed === 1; shot('p03-half'); mid-puzzle reload():
+   assert screen 'title' and hasSave; shot('title-continue'); tap rects.continue; assert puzzleId === 'p03' and placed === 1; shot('p03-restored');
+   finish p03 (loop of 4); solved = done.length (3).
+6. New game: reload(); assert hasSave; tap rects.newGame; assert screen 'dialog'; shot('new-game'); tap rects.startAgain;
+   assert screen 'title', done.length === 0, !hasSave (Begin is back). reset = true.
+return { solved, continued: true, reset: true }
+```
+
+The script never presses Home (it would leave the origin). It does not rely on voice or timing beyond the hold.
+
+### 9.6 Gate notes
+
+`node qa/gate.mjs sparkle-pop-sky` needs a fresh `npm run build`. Things it will check that the build must satisfy: no page
+scroll at 1024 x 768 and 768 x 1024; no request to another origin (fonts and everything same-origin; the voice model
+files are blocked by the gate and must not break anything); no `pageerror`; every `<button>` at least 60 x 60 and inside the
+viewport (the hit-area buttons count; they are at least 64); broken JSON and throwing storage must still render; the
+service worker must activate (every `REQUIRED` path in `public/sw.js` must exist in `dist`: after the font swap, the three
+new font files); and the offline reload must render. **Gate review:** read in full and found sound for this game; two
+limits are worth knowing rather than faults: the broken-save test only checks that `#app` is non-empty, not that the UI is
+correct (so `test/save.test.js` carries the real check), and it does not exercise 1366 x 1024, 744 x 1133, 390 x 844 or
+reduced motion (so those are checked by hand in the polish rounds). It also writes junk to every `'sparkle-...'` literal
+it finds in the game folder (including the voice game id string `'sparkle-pop-sky'` and the backup key), which is harmless.
+
+### 9.7 Acceptance checklist (run before the last commit)
+
+- [ ] `npm test`, `npm run build`, the gate pass (all four cells), `node docs/verify-puzzles.mjs` prints ALL PUZZLES OK.
+- [ ] Every puzzle p01 to p17 played once by hand, in both orientations; each solves; each hint ladder works; undo works everywhere she builds.
+- [ ] Title, 5 openings, 5 rituals, 4 choices, 5 resting scenes, My Sky, free play, gallery, naming, chapter list, grown-ups, new-game, rest offer: each screenshot looked at in landscape and portrait; none has a bare area, a clipped or touching label, a covered face, text over art without a panel.
+- [ ] Longest line of the game (`story.test.js` exports it) shown in the caption at 1024 x 768, 768 x 1024, 1366 x 1024, 744 x 1133, 390 x 844: no ellipsis, no clip.
+- [ ] Every button label measured inside its tag (padding at least 8 px each side) at every viewport.
+- [ ] Audrey is at least .30 H (L) or .26 H (P) on boards, the same girl everywhere, ponytail visible in every pose.
+- [ ] All children in practical clothes; no eyelash wings; no make-up look.
+- [ ] No timer, score, streak, red, buzzer, lives, confetti, locked thing anywhere (search the source for `setInterval` with game meaning and `score`).
+- [ ] Reload mid-puzzle restores the pieces; broken and throwing storage play; Start again keeps free-play pictures and her own picture.
+- [ ] `prefers-reduced-motion` and hidden-page pauses verified; 60 fps on an iPad-class viewport (a frame under 8 ms in the profile on the busiest board, chapter 2 p07 with aurora).
+- [ ] Voice off and sound off: playable and nothing breaks; voice on: each line speaks once, repeat works.
+- [ ] Old code deleted (grep for each removed export), `matter-js` removed, fonts replaced and `sw.js` REQUIRED correct, icons regenerated and viewed, manifest, index, README, `meta.js` tile done.
