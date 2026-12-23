@@ -44,3 +44,14 @@ test('line ids are unique by construction and the longest line is known', () => 
   assert.ok(longest > 40 && longest < 80);
   assert.equal(tell('own', { name: 'Kite' }), 'Kite, a star picture by Audrey.');
 });
+
+test('moon boards say moons, not lanterns, when a piece is in the wrong place', () => {
+  for (const id of ['p12', 'p14']) assert.ok(LINES[`${id}.gap`] && !/lantern/i.test(LINES[`${id}.gap`].text), id);
+  assert.ok(/lantern/i.test(LINES['gen.gap'].text));
+});
+
+test('the Great Bear is told true: the Dipper is its hip and tail, not its body', () => {
+  const all = [...Object.values(LINES).map((l) => l.text), ...Object.values(TELLS)].join(' ');
+  assert.ok(!/body and tail/i.test(all));
+  assert.ok(/hip and long tail/i.test(all));
+});
