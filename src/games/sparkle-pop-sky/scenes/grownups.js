@@ -23,4 +23,11 @@ export function buildGrownups(G) {
   </div>`;
   const d = openDialog(G.ui, { title: 'For grown-ups', cls: 'grown', html, buttons: [{ id: 'close-grown', icon: 'close', label: 'Close' }], onClose: () => { G.dialogOpen = null; } });
   G.dialogOpen = d;
+  // a plain cue that there is more to read, until she reaches the end
+  const sc = d.dlg.querySelector('.scroll');
+  const more = document.createElement('div'); more.className = 'more'; more.setAttribute('aria-hidden', 'true'); more.textContent = 'More below \u2193';
+  d.dlg.appendChild(more);
+  const sync = () => { more.hidden = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6; };
+  sc.addEventListener('scroll', sync, { passive: true });
+  requestAnimationFrame(sync);
 }

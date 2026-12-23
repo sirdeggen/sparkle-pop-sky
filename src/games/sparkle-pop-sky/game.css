@@ -89,8 +89,12 @@
 .grown { text-align: left; max-width: min(92vw, 800px); }
 .grown h2 { text-align: center; }
 .grown { display: flex; flex-direction: column; max-height: calc(100% - 32px); }
-.grown .scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 8px 28px 0; touch-action: pan-y; -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
+.grown .scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 14px 12px 0; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-color: rgba(255,224,138,.7) rgba(255,255,255,.08); }
+.grown .scroll::-webkit-scrollbar { width: 10px; }
+.grown .scroll::-webkit-scrollbar-track { background: rgba(255,255,255,.08); border-radius: 6px; }
+.grown .scroll::-webkit-scrollbar-thumb { background: rgba(255,224,138,.7); border-radius: 6px; }
+.grown .more { position: absolute; right: 44px; bottom: 62px; padding: 6px 18px 7px; border-radius: 999px; background: #FFE08A; color: #2A1F58; font: 700 17px/1.1 var(--read); pointer-events: none; box-shadow: 0 4px 14px rgba(10,8,38,.55); transition: opacity .25s; }
+.grown .more[hidden] { display: block; opacity: 0; }
 .grown .row { flex: none; margin-top: 4px; }
 .grown h3 { margin: 12px 0 2px; font: 700 20px/1.2 var(--display); color: #FFE9B8; }
 .grown p, .grown li { font: 400 20px/1.35 var(--read); margin: 4px 0; }
@@ -172,9 +176,11 @@
 .cht { font: 400 18px/1.2 var(--read); color: #FFE9B8; text-shadow: 0 1px 4px rgba(10,8,38,.9); margin-top: 4px; }
 .chdots { display: flex; flex-wrap: wrap; gap: 0; justify-content: center; }
 .port .chdots { flex-direction: column; justify-content: center; }
-.chdot { min-width: 64px; width: 64px; height: 64px; flex: none; display: grid; place-items: center; }
-.chdot span { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(227,200,255,.7); display: block; }
-.chdot.on span { background: #FFE08A; border-color: #FFE08A; box-shadow: 0 0 14px #FFC857; }
+.chdot { min-width: 64px; width: 64px; height: 64px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: rgba(227,200,255,.8); }
+.chdot svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.chdot b { font: 700 15px/1 var(--read); }
+.chdot.on { color: #FFE08A; }
+.chdot.on svg { fill: rgba(255,224,138,.9); filter: drop-shadow(0 0 6px #FFC857); stroke: #FFE08A; }
 .pos-back { left: var(--ml); bottom: var(--mb); }
 
 .chpic { position: relative; overflow: hidden; }

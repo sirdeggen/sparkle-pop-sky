@@ -673,13 +673,14 @@ export function mount(root, { audio, onHome }) {
   G.showMyChapters = () => G.go(() => buildChapters(G));
 
   G.newGame = () => {
-    G.say('newgame.q');
+    // the sentence is spoken once and shown once, in the dialog; the caption bar stays quiet
+    G.say('newgame.q', { show: false });
     // the second line is only voiced (the dialog already shows it) and never outlives the dialog
     const second = later(() => { if (G.dialogOpen) G.say('newgame.keep', { show: false }); }, 2800);
     const closeUp = () => { cancelLater(second); G.dialogOpen = null; G.hideCaption(); };
     const d = openDialog(ui, {
       title: null,
-      pic: `<svg class="pic" width="160" height="110" viewBox="0 0 160 110" aria-hidden="true"><path d="M0 100 Q50 60 100 84 T160 70 V110 H0Z" fill="#241A5C"/><rect x="74" y="34" width="30" height="40" rx="9" fill="#5B4A63"/><path d="M80 34 h18 M82 28 h14" stroke="#C9A24A" stroke-width="5"/><path d="M89 74 v10" stroke="#8A7AA0" stroke-width="3"/><circle cx="40" cy="26" r="2" fill="#FFE08A"/><circle cx="130" cy="20" r="2.4" fill="#FFE08A"/></svg>`,
+      pic: `<svg class="pic" width="260" height="170" viewBox="0 0 260 170" aria-hidden="true"><defs><radialGradient id="ng1" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFC857" stop-opacity=".75"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/></radialGradient><radialGradient id="ng2" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#FFF6D0"/><stop offset=".6" stop-color="#FFC768"/><stop offset="1" stop-color="#E88A3B"/></radialGradient><linearGradient id="ng3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FE3F0"/><stop offset=".4" stop-color="#CDB8FF"/><stop offset=".7" stop-color="#FFC2E0"/><stop offset="1" stop-color="#FFF1A8"/></linearGradient></defs><path d="M0 150 Q60 104 130 130 T260 112 V170 H0Z" fill="#241A66"/><path d="M0 160 Q70 128 140 150 T260 138 V170 H0Z" fill="#150F42"/><circle cx="130" cy="78" r="96" fill="url(#ng1)"/><circle cx="130" cy="78" r="62" fill="rgba(205,184,255,.1)" stroke="url(#ng3)" stroke-width="5"/><path d="M92 50 A50 50 0 0 1 120 30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><rect x="118" y="32" width="24" height="7" rx="3" fill="#C9A24A"/><ellipse cx="130" cy="78" rx="26" ry="32" fill="url(#ng2)"/><path d="M130 46 Q114 78 130 110 M130 46 Q146 78 130 110 M108 66 Q130 60 152 66" stroke="#B8651E" stroke-width="2" fill="none" opacity=".5"/><rect x="118" y="108" width="24" height="7" rx="3" fill="#C9A24A"/><path d="M125 115 l-2 12 M130 115 v14 M135 115 l2 12" stroke="#E8B04A" stroke-width="2.4"/><path d="M62 148 C70 118 92 108 112 122 C108 134 100 146 84 156 Z" fill="#E8A93B"/><path d="M198 148 C190 118 168 108 148 122 C152 134 160 146 176 156 Z" fill="#E8A93B"/><path d="M96 112 q-6 10 -2 22 M164 112 q6 10 2 22" stroke="#C8454B" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="38" cy="30" r="2.6" fill="#FFE08A"/><circle cx="224" cy="22" r="3" fill="#FFE08A"/><circle cx="206" cy="64" r="2" fill="#FFE08A"/><circle cx="52" cy="76" r="2" fill="#FFE08A"/></svg>`,
       lines: [LINES['newgame.q'].text, LINES['newgame.keep'].text],
       buttons: [
         { id: 'keepGame', icon: 'lantern', label: 'Keep my game', on: () => { closeUp(); voice.cancel(); } },

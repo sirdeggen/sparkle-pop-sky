@@ -1,7 +1,7 @@
 // The chapter list: a window for each chapter she has reached. Chapters not yet reached are open sky.
 import { bubbleButton, el } from '../hud.js';
 import { bindPress } from '../../../press.js';
-import { CHAPTERS } from '../puzzles/data.js';
+import { CHAPTERS, byId } from '../puzzles/data.js';
 import { PLACES, TRAVELLERS } from '../story.js';
 import { placeFor } from '../art/placeset.js';
 
@@ -9,6 +9,15 @@ const SKIES = {
   1: 'linear-gradient(#1B1650, #6B3FA0 45%, #F58FA8 80%, #FFC49A)', 2: 'linear-gradient(#0A0826, #14246A 60%, #1F5C7A)',
   3: 'linear-gradient(#080A24, #12205A 60%, #DCEBFF 62%, #8FA8D8)', 4: 'linear-gradient(#101A3C, #1F3F66 60%, #4F8A9A)', 5: 'linear-gradient(#0F1240, #37267A 45%, #F4A9C4 85%, #FFCDB0)',
 };
+
+// each puzzle shows what it is about: a lantern for counting, a lens for light, a star for threads, a moon for moons
+const GLYPH = {
+  lantern: '<rect x="7" y="6" width="10" height="12" rx="5"/><path d="M12 6v12M9 3h6M10 18v3M14 18v3"/>',
+  lens: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  moon: '<path d="M16 4a8 8 0 1 0 4 12A7 7 0 0 1 16 4z"/>',
+};
+const kindOf = (id) => { const k = byId(id).kind; return k === 'bond' || k === 'bridge' ? 'lantern' : k === 'light' ? 'lens' : k === 'moon' ? 'moon' : 'star'; };
 
 export function buildChapters(G) {
   G.screen = 'chapters';
@@ -39,7 +48,7 @@ export function buildChapters(G) {
       const done = st.done.includes(id);
       const d = el('button', `chdot${done ? ' on' : ''}`); d.type = 'button'; d.dataset.id = `replay-${id}`;
       d.setAttribute('aria-label', done ? `Play puzzle ${i + 1} again` : `Puzzle ${i + 1}, not done yet`);
-      d.innerHTML = '<span></span>';
+      d.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[kindOf(id)]}</svg><b>${i + 1}</b>`;
       if (done) bindPress(d, () => G.showPuzzle(id, { replay: true }));
       dots.appendChild(d);
     });
