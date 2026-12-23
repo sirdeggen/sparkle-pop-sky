@@ -6,6 +6,7 @@ import { applyGrain, strokeField } from './grain.js';
 import { glow, flare } from './glow.js';
 import { drawAurora, drawMist, drawDots, drawTwinkle, paintClouds, paintMilkyWay, starfield } from './sky.js';
 import { SCENES } from '../layout.js';
+import { skyDress } from './skydress.js';
 import { bezierPts, grassTufts, groundShadow, paintBirch, paintHill, paintPine, paintRibbon, pineRow, ridge, ridgeY } from './land.js';
 
 const grainOn = (ctx, W, H, seed) => applyGrain(ctx, 0, 0, W, H, { overlay: 0.1, multiply: 0.05, seed });
@@ -256,6 +257,7 @@ export const hill = {
       glow(ctx, cx, cy, p.h * 0.34, '#FFF2C4', 0.9);
       glow(ctx, cx, p.y - 2, p.h * 0.6, '#FFB86B', 0.16);
     });
+    if (o.state === 'vignette' || o.rest) skyDress(ctx, W, H, t, o, { low: o.state === 'vignette' });
     drawFireflies(ctx, W, H, t, o, { y0: 0.5, y1: 0.95, n: o.port ? 14 : 20 });
   },
 };

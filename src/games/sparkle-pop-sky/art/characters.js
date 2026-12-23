@@ -18,7 +18,7 @@ export const SPECS = {
   hugh: { h: 1, hair: 'short', hairCol: CAST.hugh.hair, hairShade: '#703818', hairLight: '#C57842', coat: '#F2C94C', coatLen: 'hip', trim: '#D4A82E', button: '#2E4B7A', trousers: '#2E4B7A', boots: '#4F8F5A', mitt: '#4F8F5A', scarf: null },
   olivia: { h: 1, hair: 'bun', hairCol: CAST.olivia.hair, hairShade: '#CFAE63', hairLight: '#FFE9B0', coat: '#9ED8C2', coatLen: 'suit', trim: '#FFFFFF', button: '#FFFFFF', trousers: '#9ED8C2', boots: '#5B4A63', mitt: '#FFFFFF', scarf: null, hat: 'earmuffs' },
   bella: { h: 0.95, hair: 'plait', hairCol: CAST.bella.hair, hairShade: '#4C2A18', hairLight: '#9A6340', coat: '#7A4A8C', coatLen: 'hip', trim: '#D0454B', button: '#D0454B', trousers: '#2F3A6A', boots: '#3B2E2A', mitt: '#D0454B', scarf: null, hat: 'bobble' },
-  tristan: { h: 1.15, hair: 'short', hairCol: CAST.tristan.hair, hairShade: '#9C7A44', hairLight: '#E0BE86', coat: '#D4A23A', coatLen: 'hip', trim: '#A87A1E', button: '#8A5A1F', trousers: '#3A4A5A', boots: '#2E2E3E', mitt: '#3A4A5A', scarf: null, hat: 'helmet' },
+  tristan: { h: 1.15, hair: 'short', hairCol: CAST.tristan.hair, hairShade: '#9C7A44', hairLight: '#E0BE86', coat: '#D4A23A', coatLen: 'hip', trim: '#A87A1E', button: '#8A5A1F', trousers: '#3A4A5A', boots: '#2E2E3E', mitt: '#B8863A', scarf: null, hat: 'helmet' },
   mommy: { h: 1.9, hair: 'long', hairCol: CAST.mommy.hair, hairShade: '#7F5C3B', hairLight: '#C9A07A', coat: '#4C7A5A', coatLen: 'long', trim: '#F3E6C8', button: '#2E4A38', trousers: '#2E4A38', boots: '#5B3F2E', mitt: '#F3E6C8', scarf: '#F3E6C8', scarf2: '#F3E6C8' },
   daddy: { h: 2.1, hair: 'short', hairCol: CAST.daddy.hair, hairShade: '#A8873A', hairLight: '#F0D88A', coat: '#6F7A8C', coatLen: 'long', trim: '#4F596B', button: '#3A4252', trousers: '#2C3140', boots: '#1E1E26', mitt: '#2C3140', scarf: null },
 };
@@ -74,14 +74,25 @@ const faceFor = (s, st) => {
   ${mouth}`;
 };
 
-/** Arm: a sleeve from the shoulder to a hand, ending in a mitten. */
-const arm = (s, sx, sy, hx, hy, w = 27) => {
-  const mx = (sx + hx) / 2 + (hy - sy) * 0.08;
-  const my = (sy + hy) / 2 - (hx - sx) * 0.05;
+/** Arm: a sleeve from the shoulder to a hand (through an elbow if `ctrl` is given), ending in a mitten with a thumb and a cuff. */
+const arm = (s, sx, sy, hx, hy, w = 27, ctrl = null) => {
+  const mx = ctrl ? ctrl[0] : (sx + hx) / 2 + (hy - sy) * 0.08;
+  const my = ctrl ? ctrl[1] : (sy + hy) / 2 - (hx - sx) * 0.05;
   const mitt = s.mitt === SK ? SK : s.mitt;
-  return `<path d="M${sx} ${sy} Q${px(mx)} ${px(my)} ${hx} ${hy}" stroke="${s.coat}" stroke-width="${w}" stroke-linecap="round" fill="none"/>
-  <path d="M${sx} ${sy} Q${px(mx)} ${px(my)} ${hx} ${hy}" stroke="${dark(s.coat, 0.18)}" stroke-width="${w * 0.35}" stroke-linecap="round" fill="none" opacity=".5" transform="translate(-4 5)"/>
-  <circle cx="${hx}" cy="${hy}" r="${w * 0.58}" fill="${mitt}"/>`;
+  const d = `M${sx} ${sy} Q${px(mx)} ${px(my)} ${hx} ${hy}`;
+  // the hand points the way the forearm runs; the thumb turns in toward the body
+  const ang = Math.atan2(hy - my, hx - mx);
+  const inward = hx > 0 ? -1 : 1;
+  const r = w * 0.6;
+  const deg = (ang * 180) / Math.PI - 90;
+  const hand = `<g transform="translate(${hx} ${hy}) rotate(${px(deg)})">
+    <rect x="${px(-r * 0.78)}" y="${px(-r * 0.55)}" width="${px(r * 1.56)}" height="${px(r * 0.5)}" rx="${px(r * 0.25)}" fill="${dark(s.coat, 0.12)}"/>
+    <path d="M${px(-r * 0.72)} ${px(-r * 0.2)} Q${px(-r * 0.8)} ${px(r * 0.85)} 0 ${px(r * 1.05)} Q${px(r * 0.8)} ${px(r * 0.85)} ${px(r * 0.72)} ${px(-r * 0.2)} Z" fill="${mitt}"/>
+    <ellipse cx="${px(inward * r * 0.78)}" cy="${px(r * 0.28)}" rx="${px(r * 0.3)}" ry="${px(r * 0.5)}" transform="rotate(${inward * -26} ${px(inward * r * 0.78)} ${px(r * 0.28)})" fill="${mitt}"/>
+    <path d="M${px(-r * 0.4)} ${px(r * 0.1)} Q0 ${px(r * 0.38)} ${px(r * 0.4)} ${px(r * 0.1)}" stroke="${dark(mitt === SK ? SK_SHADE : mitt, 0.25)}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".55"/>
+  </g>`;
+  return `<path d="${d}" stroke="${s.coat}" stroke-width="${w}" stroke-linecap="round" fill="none"/>
+  <path d="${d}" stroke="${dark(s.coat, 0.18)}" stroke-width="${w * 0.35}" stroke-linecap="round" fill="none" opacity=".5" transform="translate(-4 5)"/>${hand}`;
 };
 
 const POSES = {
@@ -92,12 +103,15 @@ const POSES = {
   carry: { l: [-60, 226], r: [92, 188] },
   wave: { l: [-58, 226], r: [84, 70] },
   hold: { l: [-58, 226], r: [74, 160] },
+  holdUp: { l: [-58, 226], r: [88, 142] },
+  // the left hand rests on the wand low, the right hand is at the chin, elbow out
+  think2: { l: [-62, 214], r: [16, 122], rc: [100, 198] },
 };
 
 /** One child as a group with its feet at (0, 0), facing the viewer, in local units (about 385 tall at h = 1). */
-export function childGroup(id, state = 'idle', { props = true, pose = null } = {}) {
+export function childGroup(id, state = 'idle', { props = true, pose = null, rim = '#FFC9D8' } = {}) {
   const s = SPECS[id];
-  const P = pose || (id === 'audrey' && (state === 'idle' || state === 'thinking') ? POSES.hold : POSES[state] || POSES.idle);
+  const P = pose || (id === 'audrey' && state === 'thinking' ? POSES.think2 : id === 'audrey' && state === 'idle' ? POSES.hold : id === 'mia' && (state === 'idle' || state === 'thinking') ? POSES.holdUp : POSES[state] || POSES.idle);
   const k = ++uid;
   const coatLen = { knee: 258, hip: 232, suit: 250, long: 262 }[s.coatLen];
   const bodyTop = 134;
@@ -112,27 +126,39 @@ export function childGroup(id, state = 'idle', { props = true, pose = null } = {
   <path d="M${-w0} ${bodyTop} L${-wb} ${bottom} Q${-wb + 22} ${bottom + 6} ${-wb + 44} ${bottom + 8} L${-w0 + 28} ${bodyTop + 6}Z" fill="${dark(s.coat, 0.2)}" opacity=".55"/>
   <path d="M0 ${bodyTop + 6} L0 ${bottom + 8}" stroke="${s.trim}" stroke-width="7" opacity=".9"/>
   <path d="M${-wb} ${bottom - 2} Q0 ${bottom + 12} ${wb} ${bottom - 2}" stroke="${s.trim}" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M${w0 - 2} ${bodyTop + 4} L${wb - 2} ${bottom - 4}" stroke="${rim}" stroke-width="6" stroke-linecap="round" opacity=".5"/>
   ${[0, 1, 2].map((q) => `<circle cx="${q % 2 ? 10 : -10}" cy="${bodyTop + 36 + q * 34}" r="7" fill="${s.button}"/>`).join('')}`;
   const scarf = s.scarf ? `<path d="M-40 ${bodyTop - 4} Q0 ${bodyTop + 22} 40 ${bodyTop - 4} L36 ${bodyTop + 16} Q0 ${bodyTop + 38} -36 ${bodyTop + 16} Z" fill="${s.scarf}"/><path d="M-30 ${bodyTop + 6} l6 24 M-8 ${bodyTop + 14} l4 24 M14 ${bodyTop + 12} l-2 24" stroke="${s.scarf2}" stroke-width="6" opacity=".8"/>` : `<path d="M-30 ${bodyTop - 6} Q0 ${bodyTop + 10} 30 ${bodyTop - 6} L26 ${bodyTop + 8} Q0 ${bodyTop + 22} -26 ${bodyTop + 8}Z" fill="${s.trim}" opacity=".9"/>`;
   const sh = { x: 38, y: bodyTop + 8 };
   const armL = arm(s, -sh.x, sh.y, P.l[0], P.l[1]);
-  const armR = arm(s, sh.x, sh.y, P.r[0], P.r[1]);
+  const armR = arm(s, sh.x, sh.y, P.r[0], P.r[1], 27, P.rc || null);
   let prop = '';
   if (props && id === 'audrey') {
-    const [hx, hy] = P.r;
-    const dx = state === 'carry' ? 40 : 30;
-    prop = `<path d="M${hx} ${hy} L${hx + dx} ${hy - 150}" stroke="#C98A4B" stroke-width="7" stroke-linecap="round"/><ellipse cx="${hx + dx + 3}" cy="${hy - 166}" rx="20" ry="25" fill="none" stroke="#C98A4B" stroke-width="6"/><ellipse cx="${hx + dx + 3}" cy="${hy - 166}" rx="16" ry="21" fill="rgba(205,184,255,0.18)"/><circle cx="${hx}" cy="${hy}" r="15.5" fill="${s.mitt}"/>`;
+    const onLeft = state === 'thinking';
+    const [hx, hy] = onLeft ? P.l : P.r;
+    const dx = onLeft ? -34 : state === 'carry' ? 40 : 30;
+    prop = `<path d="M${hx} ${hy} L${hx + dx} ${hy - 150}" stroke="#C98A4B" stroke-width="7" stroke-linecap="round"/><ellipse cx="${hx + dx + 3}" cy="${hy - 166}" rx="20" ry="25" fill="none" stroke="#C98A4B" stroke-width="6"/><ellipse cx="${hx + dx + 3}" cy="${hy - 166}" rx="16" ry="21" fill="rgba(205,184,255,0.18)"/>`;
   }
   if (props && id === 'mia') {
+    // a real paper lantern on a cord, held up so that it lights her cheek
     const [hx, hy] = P.r;
-    prop = `<path d="M${hx} ${hy} L${hx} ${hy + 16}" stroke="#C9A24A" stroke-width="5"/><rect x="${hx - 18}" y="${hy + 16}" width="36" height="46" rx="6" fill="#3B2F66" stroke="#C9A24A" stroke-width="5"/><rect x="${hx - 11}" y="${hy + 24}" width="22" height="30" rx="3" fill="#6A5A9A"/><path d="M${hx - 20} ${hy + 14} h40" stroke="#C9A24A" stroke-width="6"/><circle cx="${hx}" cy="${hy}" r="15.5" fill="${SK}"/>`;
+    const ly = hy + 62;
+    prop = `<defs><radialGradient id="mg${k}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFC857" stop-opacity=".7"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/></radialGradient><radialGradient id="ml${k}" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#FFF6D0"/><stop offset=".6" stop-color="#FFC768"/><stop offset="1" stop-color="#E88A3B"/></radialGradient></defs>
+    <circle cx="${hx}" cy="${ly}" r="104" fill="url(#mg${k})"/>
+    <path d="M${hx} ${hy + 4} L${hx} ${ly - 36}" stroke="#E8C97A" stroke-width="3.5"/>
+    <rect x="${hx - 12}" y="${ly - 42}" width="24" height="9" rx="3" fill="#C9A24A"/>
+    <ellipse cx="${hx}" cy="${ly}" rx="28" ry="35" fill="url(#ml${k})"/>
+    <path d="M${hx} ${ly - 35} Q${hx - 17} ${ly} ${hx} ${ly + 35} M${hx} ${ly - 35} Q${hx + 17} ${ly} ${hx} ${ly + 35} M${hx - 24} ${ly - 14} Q${hx} ${ly - 20} ${hx + 24} ${ly - 14}" stroke="#B8651E" stroke-width="2.2" fill="none" opacity=".5"/>
+    <rect x="${hx - 12}" y="${ly + 33}" width="24" height="9" rx="3" fill="#C9A24A"/><path d="M${hx - 5} ${ly + 42} l-3 18 M${hx} ${ly + 42} v20 M${hx + 5} ${ly + 42} l3 18" stroke="#E8B04A" stroke-width="2.4"/>
+    <circle cx="${hx}" cy="${hy}" r="1" fill="none"/>`;
   }
   const ribbon = s.ribbon ? `<g transform="translate(30 -48) rotate(24)"><ellipse cx="-13" cy="0" rx="14" ry="8" fill="${s.ribbon}"/><ellipse cx="13" cy="0" rx="14" ry="8" fill="${s.ribbon}"/><circle cx="0" cy="0" r="6" fill="${dark(s.ribbon, 0.2)}"/></g>` : '';
-  const headAt = `translate(0 ${bodyTop - 66})`;
+  const headAt = `translate(0 ${bodyTop - 68}) scale(1.1)`;
   const backHair = s.hair === 'long' || s.hair === 'ponytail' || s.hair === 'plait' ? `<g transform="${headAt}">${hairBack(s, state)}</g>` : '';
-  const head = `<g transform="${headAt}">${s.hair === 'bun' ? hairBack(s, state) : ''}<g>${faceFor(s, state)}</g>${hairFront(s)}${hat(s)}${ribbon}</g>`;
+  const rimFace = `<path d="M46 -22 C58 -2 54 30 38 44" stroke="${rim}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>`;
+  const head = `<g transform="${headAt}">${s.hair === 'bun' ? hairBack(s, state) : ''}<g>${faceFor(s, state)}${rimFace}</g>${hairFront(s)}${hat(s)}${ribbon}</g>`;
   const neck = `<rect x="-14" y="${bodyTop - 24}" width="28" height="28" fill="${SK_SHADE}"/>`;
-  const body = `${backHair}${legs}${suitLegs}${boots}${neck}${coat}${scarf}${armL}${armR}${prop}${head}`;
+  const body = `${backHair}${legs}${suitLegs}${boots}${neck}${coat}${scarf}${prop}${armL}${armR}${head}`;
   return { svg: body, h: 385 * s.h, scale: s.h, key: k };
 }
 
@@ -206,7 +232,7 @@ export const FIGURE_UNITS = 380;
 /** One child as a sprite. `heightPx` is the height of the figure itself (feet to top of head). */
 export function childSprite(id, state, heightPx, dpr, rim = '#FFC9D8') {
   return sprite(`${id}|${state}|${rim}`, () => {
-    const g = childGroup(id, state);
+    const g = childGroup(id, state, { rim });
     return { inner: `<g transform="translate(0 -374)">${g.svg}</g>`, box: { left: -150, right: 150, top: -374 - 70, bottom: 16 }, rim };
   }, heightPx / FIGURE_UNITS, dpr);
 }

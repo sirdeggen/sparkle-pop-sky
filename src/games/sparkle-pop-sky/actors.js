@@ -78,7 +78,8 @@ export function createActors(S) {
     // travellers and Nell are behind Audrey in the picture
     const tr = A.showTraveller ? travellerRect() : null;
     if (tr) {
-      const h = hp(tr);
+      const vs = A.mode === 'vignette' ? 1.22 : 1;
+      const h = hp(tr) * vs;
       const cx = tr.x + tr.w / 2; const fy = tr.y + tr.h;
       const bob = S.reduced ? 0 : Math.sin(t * 1.7) * 0.004;
       const st = A.traveller.state === 'glad' ? 'glad' : 'idle';
@@ -86,10 +87,10 @@ export function createActors(S) {
       const d = dpr();
       switch (A.chapter) {
         case 1: sp = childSprite('mia', st, h, d, A.rim); break;
-        case 2: sp = boatSprite(Math.min(h, tr.w * 0.58), d, A.rim); break;
-        case 3: sp = sledgeSprite(Math.min(h, tr.w * 0.62), d, A.rim); break;
+        case 2: sp = boatSprite(Math.min(h, tr.w * 0.58 * vs), d, A.rim); break;
+        case 3: sp = sledgeSprite(Math.min(h, tr.w * 0.62 * vs), d, A.rim); break;
         case 4: sp = tristanSprite(st, h, d, A.rim); break;
-        default: sp = parentsSprite(Math.min(h, tr.w * 0.9), d, A.rim);
+        default: sp = parentsSprite(Math.min(h, tr.w * 0.9 * vs), d, A.rim);
       }
       if (sp) draw(sp, cx, fy, { scale: 1 + bob });
     }
@@ -107,7 +108,7 @@ export function createActors(S) {
     if (a) {
       if (A.audrey.until && now > A.audrey.until) { A.audrey.state = 'idle'; A.audrey.until = 0; }
       if (A.audrey.state === 'idle' && now - A.lastAct > 20000) A.audrey.state = 'thinking';
-      const h = hp(a);
+      const h = hp(a) * (A.mode === 'vignette' ? 1.22 : 1);
       const sp = childSprite('audrey', A.audrey.state, h, dpr(), rim);
       const bob = S.reduced ? 0 : Math.sin(t * 1.6) * 0.006;
       if (sp) draw(sp, a.x + a.w / 2, a.y + a.h, { scale: 1 + bob });
