@@ -6,6 +6,8 @@ import { LIGHT, PUZZLES, PHASES } from './puzzle-data.mjs';
 const vec = (c) => (typeof c === 'string' ? LIGHT[c] : c);
 const add = (list) => [0, 1, 2].map((i) => Math.min(2, list.reduce((s, v) => s + v[i], 0)));
 const same = (a, b) => a.every((x, i) => x === b[i]);
+const fits = (v) => v.every((x) => x <= 2); // capacity: nothing is clamped, a bubble that overflows does not fit
+const raw = (list) => [0, 1, 2].map((i) => list.reduce((s, v) => s + v[i], 0));
 const sum = (a) => a.reduce((s, x) => s + x, 0);
 const report = [];
 let bad = 0;
@@ -39,14 +41,28 @@ function lightSolutions(p) {
     for (let m = 1; m < 1 << n; m++) {
       const pick = [...Array(n).keys()].filter((i) => m & (1 << i));
       if (pick.length > p.lens.clasps) continue;
-      if (same(add(pick.map((i) => vec(p.bubbles[i]))), target)) out.push(pick);
+      const v = raw(pick.map((i) => vec(p.bubbles[i])));
+      if (fits(v) && same(v, target)) out.push(pick);
     }
+  } else if (p.mode === 'garland') {
+    const n = p.bubbles.length; const asg = Array(n).fill(-1);
+    (function rec(i) {
+      if (i === n) {
+        for (const g of p.gaps) {
+          const mine = p.bubbles.map((b, j) => (asg[j] === g ? vec(b) : null)).filter(Boolean);
+          if (!mine.length || mine.length > p.clasps) return;
+          const v = raw(mine); if (!fits(v) || !same(v, vec(p.row[g]))) return;
+        }
+        out.push(asg.slice()); return;
+      }
+      for (const t of [-1, ...p.gaps]) { asg[i] = t; rec(i + 1); }
+    })(0);
   } else {
-    const n = p.papers.length; const L = p.lanterns.length; const asg = Array(n).fill(-1);
+    const n = p.paints.length; const L = p.lanterns.length; const asg = Array(n).fill(-1);
     (function rec(i) {
       if (i === n) {
         for (let t = 0; t < L; t++) {
-          const mine = p.papers.filter((_, j) => asg[j] === t);
+          const mine = p.paints.filter((_, j) => asg[j] === t);
           if (mine.length > p.clasps) return;
           const lit = mine.reduce((v, c) => v.map((x, k) => Math.min(x, vec(c)[k])), [2, 2, 2]);
           if (!same(lit, vec(p.lanterns[t].target))) return;
@@ -92,6 +108,9 @@ function legalTrails(p, trails) {
   }
   return left.length === 0;
 }
+// Chart zones in CSS px (DESIGN.md, section 6). A chart is fitted to its zone ("contain").
+const ZONES = { landscape: [676, 600], portrait: [722, 635], phone: [366, 440] };
+const scaleIn = (p, z) => Math.min(ZONES[z][0] / p.box[0], ZONES[z][1] / p.box[1]);
 const minSpacing = (p) => { const v = Object.values({ ...p.stars, ...(p.lonely || {}) }); let m = 1e9; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) m = Math.min(m, Math.hypot(v[i][0] - v[j][0], v[i][1] - v[j][1])); return Math.round(m); };
 const crossings = (p) => { // do two lines of a figure cross? a drawn figure should not
   const seg = p.edges.map(([a, b]) => [p.stars[a], p.stars[b], a, b]); let x = 0;
@@ -129,8 +148,9 @@ for (const p of PUZZLES) {
     const sols = lightSolutions(p); row.solutions = sols.length;
     check(sols.length > 0, `${p.id} no solution`);
     if (p.mode === 'add') check(sols.some((s) => `${s}` === `${p.solution}`), `${p.id} stored solution`);
-    else { const asg = Array(p.papers.length).fill(-1); p.solution.forEach((ps, t) => ps.forEach((i) => { asg[i] = t; })); check(sols.some((s) => `${s}` === `${asg}`), `${p.id} stored solution`); }
-    row.sample = sols.slice(0, 4);
+    else if (p.mode === 'garland') { const asg = Array(p.bubbles.length).fill(-1); Object.entries(p.solution).forEach(([g, bs]) => bs.forEach((i) => { asg[i] = +g; })); check(sols.some((s) => `${s}` === `${asg}`), `${p.id} stored solution`); row.distinct = new Set(sols.map((a) => p.gaps.map((g) => p.bubbles.filter((_, j) => a[j] === g).sort().join('')).join('|'))).size; }
+    else { const asg = Array(p.paints.length).fill(-1); p.solution.forEach((ps, t) => ps.forEach((i) => { asg[i] = t; })); check(sols.some((s) => `${s}` === `${asg}`), `${p.id} stored solution`); row.distinct = new Set(sols.map((a) => p.lanterns.map((_, t) => p.paints.filter((__, j) => a[j] === t).sort().join('')).join('|'))).size; }
+    row.sample = sols.slice(0, 2);
   } else if (p.kind === 'thread') {
     const deg = degrees(p); const odd = Object.keys(deg).filter((s) => deg[s] % 2);
     const best = Math.max(1, odd.length / 2);
@@ -142,7 +162,9 @@ for (const p of PUZZLES) {
     if (p.solution.length) check(legalTrails(p, p.solution), `${p.id} stored solution is not legal`);
     else row.needsStored = true;
     row.minSpacing = minSpacing(p); row.crossings = crossings(p);
-    check(row.minSpacing >= 84, `${p.id} stars too close (${row.minSpacing})`); check(row.crossings === 0, `${p.id} lines cross`);
+    row.pxSpacing = Object.fromEntries(Object.keys(ZONES).map((z) => [z, Math.round(row.minSpacing * scaleIn(p, z))]));
+    check(row.pxSpacing.landscape >= 64 && row.pxSpacing.portrait >= 64, `${p.id} stars closer than 64 px (${JSON.stringify(row.pxSpacing)})`); check(row.crossings === 0, `${p.id} lines cross`);
+    if (p.stars.polaris) { const m = p.stars.merak; const d = p.stars.dubhe; const q = p.stars.polaris; const a1 = Math.atan2(d[1] - m[1], d[0] - m[0]); const a2 = Math.atan2(q[1] - d[1], q[0] - d[0]); row.pointerAngleOff = Math.round(Math.abs(((a1 - a2) * 180) / Math.PI)); check(row.pointerAngleOff <= 20, `${p.id} pointers should point at Polaris`); }
   } else if (p.kind === 'pointer') {
     const A = p.stars[p.from]; const B = p.stars[p.through]; const gap = Math.hypot(B[0] - A[0], B[1] - A[1]);
     const ux = (B[0] - A[0]) / gap; const uy = (B[1] - A[1]) / gap;
@@ -156,7 +178,7 @@ for (const p of PUZZLES) {
     row.reachableRatios = byStar; row.gap = Math.round(gap);
     const [lo, hi] = byStar[p.answer] || [0, 0]; check(lo >= 3 && hi <= 7 && lo <= p.accept[0] + 0.01 && hi >= p.accept[1] - 0.01, `${p.id} polaris window ${lo}-${hi}`);
     for (const n of Object.keys(byStar)) if (n !== p.answer) check(byStar[n][1] < p.accept[0] || byStar[n][0] > p.accept[1], `${p.id} decoy ${n} overlaps`);
-    row.minSpacing = minSpacing(p);
+    row.minSpacing = minSpacing(p); row.gapPx = Object.fromEntries(Object.keys(ZONES).map((z) => [z, Math.round(gap * scaleIn(p, z))])); check(row.gapPx.landscape >= 60 && row.gapPx.portrait >= 60, `${p.id} pointer gap too small on screen`);
   } else if (p.kind === 'moon') {
     if (p.mode === 'order') {
       const seq = p.solution.map((b) => p.moons[b]); check(`${seq}` === `${p.slots}`, `${p.id} stored solution`);
@@ -184,7 +206,7 @@ for (const p of PUZZLES) {
           const mine = p.bubbles.filter((_, j) => asg[j] === t);
           if (mine.length < 1 || mine.length > p.maxPer) return;
           if (sum(mine.map((b) => b.n)) !== p.lanterns[t].need) return;
-          if (!same(add(mine.map((b) => vec(b.l))), vec(p.lanterns[t].target))) return;
+          const v = raw(mine.map((b) => vec(b.l))); if (!fits(v) || !same(v, vec(p.lanterns[t].target))) return;
         }
         sols.push(asg.slice()); return;
       }
@@ -197,7 +219,7 @@ for (const p of PUZZLES) {
     let countOnly = 0; let colourOnly = 0;
     for (let t = 0; t < L; t++) for (let m = 1; m < 1 << n; m++) {
       const pick = [...Array(n).keys()].filter((i) => m & (1 << i)); if (pick.length > p.maxPer) continue;
-      const c = sum(pick.map((i) => p.bubbles[i].n)) === p.lanterns[t].need; const col = same(add(pick.map((i) => vec(p.bubbles[i].l))), vec(p.lanterns[t].target));
+      const c = sum(pick.map((i) => p.bubbles[i].n)) === p.lanterns[t].need; const vv = raw(pick.map((i) => vec(p.bubbles[i].l))); const col = fits(vv) && same(vv, vec(p.lanterns[t].target));
       if (c && !col) countOnly += 1; if (col && !c) colourOnly += 1;
     }
     row.nearMisses = { rightCountWrongColour: countOnly, rightColourWrongCount: colourOnly };
