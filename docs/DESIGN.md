@@ -1438,6 +1438,22 @@ in a path), skip (double arrow), eye (stay and look), path (next chapter), star-
 bubble), up (a bubble rising), lantern (keep), star (fresh), i (grown-ups), tool icons (bubble, thread, light drop,
 moon), keep (a star with a tick), gallery (a frame), new sky (a star in a circle), delete (a bubble drifting away).
 
+### 6.8 Text holders
+
+Every piece of text has a holder that grows to fit; nothing is ever cut with an ellipsis and nothing clips.
+
+- **Caption panel:** `max-width` as 6.6, `min-height` for two lines, grows to four on a phone; the text wraps on word
+  boundaries (`overflow-wrap: anywhere` only for a very long single word); `hyphens: manual`. The panel's height is
+  measured after each line is set and the board zones below it keep their fractions (the caption sits over the sky, never over a
+  character's face).
+- **Tags** (button labels) size to `measureText` plus 24 px; if a tag would pass its neighbour's tag the row switches
+  to two lines of buttons rather than shrinking type; type never goes below 16 px.
+- **Chips** (speaker name, colour-name pills, constellation name) are one line; the longest is "Great Thread" (12 characters).
+- **Numerals** on lantern tags are 34 px Comfortaa, two digits at most (10 and 11).
+- **Test:** `scripts/check-layout.mjs` (a developer tool, not part of the gate) opens `?qa=1`, shows each line from `qa.lines()` in the
+  caption and each button row at five viewports, and fails if any text element has `scrollWidth > clientWidth` or
+  `scrollHeight > clientHeight`, if a tag has less than 8 px padding either side, or if two tags are within 12 px.
+
 ### 6.9 Characters
 
 Drawn in code as SVG (R14), in a **storybook gouache** manner: simple big shapes, no black outlines, soft
