@@ -297,11 +297,11 @@ const parentsGroup = () => {
 export function parentsSprite(heightPx, dpr, rim = '#F6B1CC') {
   return sprite(`parents|${rim}`, () => ({ inner: parentsGroup(), box: { left: -200, right: 200, top: -420, bottom: 20 }, rim }), heightPx / 380, dpr);
 }
-const bikeGroup = () => `<g transform="translate(120 0)"><circle cx="0" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><circle cx="160" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><path d="M0 -60 L70 -150 L160 -60 M70 -150 L110 -150 L160 -60 M60 -150 L48 -176 M110 -150 L120 -186 L142 -186" stroke="#C8454B" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-60" r="9" fill="#C9A24A"/><circle cx="160" cy="-60" r="9" fill="#C9A24A"/></g>`;
+const bikeGroup = () => `<g transform="translate(-300 0)"><circle cx="0" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><circle cx="160" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><path d="M0 -60 L70 -150 L160 -60 M70 -150 L110 -150 L160 -60 M60 -150 L48 -176 M110 -150 L120 -186 L142 -186" stroke="#C8454B" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-60" r="9" fill="#C9A24A"/><circle cx="160" cy="-60" r="9" fill="#C9A24A"/></g>`;
 export function tristanSprite(state, heightPx, dpr, rim = '#E8EEFF') {
   return sprite(`tristan|${state}|${rim}`, () => {
-    const t = childGroup('tristan', state, { pose: { l: [-58, 226], r: [190, 130] } });
-    return { inner: `<g transform="translate(-130 0)">${bikeGroup()}</g><g transform="translate(-130 -374)">${t.svg}</g>`, box: { left: -330, right: 150, top: -420, bottom: 16 }, rim };
+    const t = childGroup('tristan', state, { pose: { l: [-120, 140], r: [58, 226] } });
+    return { inner: `<g>${bikeGroup()}</g><g transform="translate(40 -374)">${t.svg}</g>`, box: { left: -380, right: 160, top: -420, bottom: 16 }, rim };
   }, heightPx / 380, dpr);
 }
 

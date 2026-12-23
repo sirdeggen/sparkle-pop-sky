@@ -123,6 +123,8 @@ export function mount(root, { audio, onHome }) {
     G.layer = el('div', 'layer');
     ui.appendChild(G.layer);
     S.scene = null;
+    ui.querySelectorAll('.shade').forEach((n) => n.remove());
+    G.dialogOpen = null;
     voice.cancel();
   };
   G.newLayer = () => G.layer;

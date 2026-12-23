@@ -137,6 +137,7 @@ export function createActors(S) {
   function travellerRect() {
     const sc = SCENES[A.scene]?.[O()];
     if (!sc) return null;
+    if (A.scene === 'choice' && (A.chapter === 2 || A.chapter === 3 || A.chapter === 5)) return { x: S.W * 0.68, y: S.H * 0.7, w: S.W * 0.31, h: S.H * 0.22 };
     const name = sc.traveller ? 'traveller' : sc.boat ? 'boat' : sc.travellers ? 'travellers' : sc.tristan ? 'tristan' : sc.parents ? 'parents' : null;
     return name ? R(name) : null;
   }

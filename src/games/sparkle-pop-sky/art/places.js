@@ -218,6 +218,7 @@ export const hill = {
     }
     // the pine branch the lanterns hang from, a bough with needles in fans
     const br = branch(W, H, o.port);
+    if (o.state === 'puzzle' || o.state === 'vignette') {
     ctx.save();
     ctx.strokeStyle = '#090622';
     ctx.lineCap = 'round';
@@ -255,6 +256,7 @@ export const hill = {
       }
     }
     ctx.restore();
+    }
     grainOn(ctx, W, H, 4);
   },
   live(ctx, W, H, t, o) {

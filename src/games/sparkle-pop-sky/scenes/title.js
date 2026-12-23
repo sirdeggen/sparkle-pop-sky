@@ -51,7 +51,7 @@ export function buildTitle(G) {
     if (S.port) {
       const p = rectOf(t.primary, S.W, S.H);
       Object.assign(btns.style, { left: '0px', top: '0px', width: '100%', height: '100%' });
-      Object.assign(primary.style, { left: `${p.x + p.w / 2 - primary.offsetWidth / 2}px`, top: `${p.y - 10}px`, bottom: 'auto', position: 'absolute' });
+      Object.assign(primary.style, { left: `${p.x + p.w / 2 - primary.offsetWidth / 2}px`, top: `${p.y - (Math.min(S.W, S.H) < 500 ? 56 : 10)}px`, bottom: 'auto', position: 'absolute' });
       Object.assign(row.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
     } else {
       Object.assign(btns.style, { left: `${b.x}px`, top: `${b.y - 60}px`, width: `${b.w}px`, height: `${b.h + 60}px` });
