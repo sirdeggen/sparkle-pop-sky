@@ -139,8 +139,8 @@
 .chip.on { box-shadow: inset 0 0 0 3px #FFE08A; }
 .sdone { position: absolute; right: var(--mr); bottom: var(--mb); }
 .chest { position: absolute; inset: 0; background: rgba(10,8,38,.8); overflow: hidden; }
-.ggrid { position: absolute; left: 130px; right: 130px; top: 40px; bottom: 40px; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 18px; overflow-y: auto; touch-action: pan-y; }
-.port .ggrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); left: 24px; right: 24px; top: 130px; bottom: 140px; }
+.ggrid { position: absolute; left: 130px; right: 130px; top: 40px; bottom: 40px; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 18px; overflow-y: auto; touch-action: pan-y; }
+.port .ggrid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); left: 24px; right: 24px; top: 130px; bottom: 140px; }
 .gcell { position: relative; border-radius: 16px; background: rgba(23,18,68,.9); box-shadow: inset 0 0 0 2px rgba(227,200,255,.4); display: block; padding: 10px; }
 .gthumb { display: block; width: 100%; height: auto; aspect-ratio: 300 / 190; border-radius: 10px; }
 .gname { font: 700 16px/1.2 var(--read); text-align: center; padding: 4px; }

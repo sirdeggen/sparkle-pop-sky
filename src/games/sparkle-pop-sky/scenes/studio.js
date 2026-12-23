@@ -17,7 +17,7 @@ const newId = () => `k${Date.now().toString(36).slice(-6)}${Math.floor(Math.rand
 const NAMES = ['Kite', 'Dragon', 'Cupcake', 'Whale', 'Crown', 'Boat'];
 const GLYPH = {
   Kite: '<path d="M18 4 L30 16 L18 30 L6 16Z M18 30 Q14 34 18 36"/>', Dragon: '<path d="M4 24 Q10 8 18 18 T32 10 M32 10 l-4 -3 M32 10 l-1 5"/>',
-  Cupcake: '<path d="M8 18 H28 L25 31 H11Z M9 18 Q10 8 18 8 Q26 8 27 18"/>', Whale: '<path d="M4 22 Q6 10 18 12 Q30 14 32 8 Q32 22 22 28 Q10 30 4 22Z"/>',
+  Cupcake: '<path d="M9 17 L12 32 H24 L27 17Z M15 17 L16 32 M21 17 L20 32 M8 17 Q7 10 18 10 Q29 10 28 17Z M18 10 V7"/><circle cx="18" cy="5.5" r="2.4"/>', Whale: '<path d="M3 23 Q3 13 14 14 Q23 15 27 21 L34 12 M27 21 L34 29 M3 23 Q8 31 20 29 Q25 28 27 21 M11 14 V7 M11 7 Q8 5 6 7 M11 7 Q14 5 16 7"/><path d="M8 20 h.1"/>',
   Crown: '<path d="M6 28 V12 L13 20 L18 8 L23 20 L30 12 V28Z"/>', Boat: '<path d="M4 22 H32 L27 30 H9Z M18 22 V6 L28 18 H18"/>',
 };
 
@@ -118,7 +118,7 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
     if (tool === 'bubbles') {
       for (let i = bubbles.length - 1; i >= 0; i -= 1) { const b = bubbles[i]; if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + 14) { openBubble(i); downAt.used = true; return; } }
     } else if (tool === 'stars') { /* placed on release */ }
-    else if (tool === 'threads') { const i = nearStar(p); if (i >= 0) { live = { from: i, x: p.x, y: p.y }; downAt.used = true; sel = i; } }
+    else if (tool === 'threads') { const i = nearStar(p); if (i >= 0) { live = { from: i, x: p.x, y: p.y }; downAt.used = true; } }
     else if (tool === 'lights') {
       const li = pic.lights.findIndex((l) => Math.hypot(l.x * S.W - p.x, l.y * S.H - p.y) < 44);
       if (li >= 0) { holdName = null; holdTimer = setTimeout(() => { const others = pic.lights.filter((l, k) => k !== li && Math.hypot(l.x - pic.lights[li].x, l.y - pic.lights[li].y) < 0.18); const v = [0, 0, 0]; [pic.lights[li], ...others].forEach((l) => COLOURS[l.c].vec.forEach((q, k) => { v[k] += q / 2; })); holdName = { x: p.x, y: p.y, text: nameOf(v.map((q) => Math.min(2, q))) }; downAt.used = true; }, 450); }
@@ -139,8 +139,11 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
     if (!d) return;
     if (live) {
       const j = nearStar(p, 56);
-      if (j >= 0 && j !== live.from) addEdge(live.from, j);
-      else if (!d.moved) { sel = live.from; }
+      if (j >= 0 && j !== live.from) { addEdge(live.from, j); sel = null; }
+      else if (!d.moved) {
+        // tap-tap: the second star joins the first, a second tap on the same star lets go of it
+        if (sel != null && sel !== live.from && pic.stars[sel]) { addEdge(sel, live.from); sel = null; } else sel = sel === live.from ? null : live.from;
+      }
       live = null;
       return;
     }
@@ -156,7 +159,8 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
         const e = pic.edges.findIndex(([a, b]) => { const A = P(pic.stars[a].x, pic.stars[a].y); const B = P(pic.stars[b].x, pic.stars[b].y); const l2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2 || 1; const t = Math.max(0, Math.min(1, ((p.x - A.x) * (B.x - A.x) + (p.y - A.y) * (B.y - A.y)) / l2)); return Math.hypot(p.x - (A.x + t * (B.x - A.x)), p.y - (A.y + t * (B.y - A.y))) < 16; });
         if (e >= 0) { snap(); pic.edges.splice(e, 1); save(); sfx.bell(523.25, { dur: 0.3, gain: 0.03, soft: true }); } else sel = null;
       } else if (tool === 'lights') {
-        const li = pic.lights.findIndex((l) => Math.hypot(l.x * S.W - p.x, l.y * S.H - p.y) < 44);
+        // a light is taken away only by its little centre dot; anywhere else on its glow a new colour mixes in
+        const li = pic.lights.findIndex((l) => Math.hypot(l.x * S.W - p.x, l.y * S.H - p.y) < 22 * Math.max(1, S.u));
         if (li >= 0) { snap(); pic.lights.splice(li, 1); save(); return; }
         if (pic.lights.length >= 12) { sfx.softNo(); return; }
         const nl = { x: Math.round((p.x / S.W) * 1000) / 1000, y: Math.round((p.y / S.H) * 1000) / 1000, c: colour };
@@ -206,6 +210,7 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
       ctx.restore();
       pill(ctx, cx0, S.H * 0.7, 'Tap the sky to blow a bubble', { size: 18 });
     }
+    if (tool === 'lights') { ctx.save(); for (const l of pic.lights) { const q = P(l.x, l.y); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(q.x, q.y, 5, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, TAU); ctx.stroke(); } ctx.restore(); }
     if (holdName) pill(ctx, holdName.x, holdName.y - 50, holdName.text);
     if (mode === 'own') { ui.done?.classList.toggle('wait', pic.stars.length < 3 || pic.edges.length < 2); pill(ctx, S.W / 2, S.H - 24 - S.insets.bottom, `Stars: ${limit - pic.stars.length} left`, { size: 16 }); }
     return true;
@@ -229,8 +234,7 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
 }
 
 export function galleryFull(G) {
-  G.say('gallery.full');
-  G.showGallery();
+  G.showGallery({ say: 'gallery.full' });
 }
 
 export function addToGallery(G, p) {
@@ -256,11 +260,12 @@ export function buildStudio(G, opts = {}) {
   G.applyBed();
 }
 
-export function buildGallery(G) {
+export function buildGallery(G, opts = {}) {
   const { S } = G;
   G.screen = 'gallery';
   G.setPlace(placeFor('studio'), { state: 'studio' });
   G.hideCaption();
+  if (opts.say) G.say(opts.say);
   const shade = el('div', 'chest');
   const grid = el('div', 'ggrid');
   shade.appendChild(grid);
@@ -275,7 +280,16 @@ export function buildGallery(G) {
     cell.appendChild(cv);
     cell.appendChild(el('div', 'gname', p.name || 'My star picture'));
     const open = el('button', 'gopen'); open.type = 'button'; open.setAttribute('aria-label', `Open ${p.name}`);
-    bindPress(open, () => G.go(() => buildStudio(G, { fresh: true, openPicture: { ...JSON.parse(JSON.stringify(p)), id: newId() } }), { ms: 300 }));
+    // a plain click, so a swipe to see more pictures scrolls and does not open one
+    open.addEventListener('click', () => {
+      const cur = G.save.free.current ? sanitizePicture(G.save.free.current) : null;
+      if (cur && !isEmptyPicture(cur)) {
+        // the sky she was making is never thrown away: it goes into the gallery first
+        if (G.save.free.gallery.length >= MAX_GALLERY) { galleryFull(G); return; }
+        G.update((sv) => { sv.free.gallery.push(sanitizeKeep(G, cur, '')); sv.free.current = null; });
+      }
+      G.go(() => buildStudio(G, { fresh: true, openPicture: { ...JSON.parse(JSON.stringify(p)), id: newId() } }), { ms: 300 });
+    });
     cell.appendChild(open);
     const del = bubbleButton({ id: `del-${p.id}`, icon: 'delete', label: 'Let go', cls: 'gdel', on: () => askDrift(p) });
     cell.appendChild(del);
@@ -293,9 +307,8 @@ export function buildGallery(G) {
     const d = openDialog(G.ui, { title: null, lines: [LINES['gallery.drift'].text], buttons: [
       { id: 'keepit', icon: 'keep', label: 'Keep it' },
       { id: 'letgo', icon: 'delete', label: 'Let it drift', on: () => { G.update((s) => { s.free.gallery = s.free.gallery.filter((q) => q.id !== p.id); }); G.go(() => buildGallery(G), { wash: false }); } },
-    ] });
-    G.dialogOpen = d; const c = d.close; d.close = () => { c(); G.dialogOpen = null; };
-    d.root.addEventListener('pointerup', () => {}, { once: true });
+    ], onClose: () => { G.dialogOpen = null; } });
+    G.dialogOpen = d;
   }
 }
 
