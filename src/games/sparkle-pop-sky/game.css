@@ -191,3 +191,9 @@
 .chpic::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(10,8,38,.78)); z-index: 1; }
 .chpic::after { display: none; content: ''; position: absolute; left: 18%; top: 14%; width: 10px; height: 10px; background: #FFE08A; border-radius: 50%; box-shadow: 0 0 14px 4px rgba(255,224,138,.7), 60px 30px 0 -3px #FFF7E6, 90px -6px 0 -4px #FFF7E6; }
 .chpic > span { position: relative; z-index: 1; }
+
+/* narrow phones: the studio rail and colour chips wrap inside the screen instead of running off its edge */
+@media (max-width: 460px) {
+  .port .srail { grid-template-columns: repeat(auto-fit, 96px); justify-content: center; gap: 6px 8px; }
+  .port .schips { flex-wrap: wrap; gap: 8px; bottom: calc(var(--mb) + 330px); }
+}

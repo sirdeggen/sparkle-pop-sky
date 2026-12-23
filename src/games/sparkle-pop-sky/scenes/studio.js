@@ -208,7 +208,7 @@ export function createEditor(G, { mode = 'free', picture, onDone }) {
       ex.forEach(([x, y]) => drawStar(ctx, x, y, 11, { t, awake: 0.6, a: 0.7 }));
       for (let k = 0; k < 3; k += 1) { const gy = S.H * 0.85 - ((t * 18 + k * 120) % (S.H * 0.6)); const gx = cx0 + (k - 1) * S.W * 0.2 + Math.sin(t * 0.7 + k) * 14; drawBubbleShell(ctx, gx, gy, 30 * S.u, { t, seed: k + 5, alpha: 0.7 }); }
       ctx.restore();
-      pill(ctx, cx0, S.H * 0.7, 'Tap the sky to blow a bubble', { size: 18 });
+      pill(ctx, cx0, S.H * (S.W < 460 ? 0.34 : 0.7), 'Tap the sky to blow a bubble', { size: 18 });
     }
     if (tool === 'lights') { ctx.save(); for (const l of pic.lights) { const q = P(l.x, l.y); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(q.x, q.y, 5, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, TAU); ctx.stroke(); } ctx.restore(); }
     if (holdName) pill(ctx, holdName.x, holdName.y - 50, holdName.text);
