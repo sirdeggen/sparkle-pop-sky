@@ -17,6 +17,15 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
   let downAt = null;
   let bloom = 0;
   let solvedFired = false;
+  let solveTimer = null;
+  let locked = false;
+  // the solve is rechecked when the beat begins: an Undo during the bloom cancels it
+  const solveSoon = () => {
+    solveTimer = setTimeout(() => {
+      solveTimer = null;
+      if (isPointer ? s.done : isSolved(def, s)) { locked = true; onSolved?.(s); } else solvedFired = false;
+    }, 1500);
+  };
   const fx = { pulses: [], glow: null, wick: null, shiver: new Map(), openAt: new Map(), stuckSaid: false, solvedAt: 0, lines: new Map(), beadSay: null, wob: new Map() };
   let ray = null; // pointer puzzle: { t }
   const R = () => 26 * S.u;
@@ -49,7 +58,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     if (isSolved(def, s)) {
       solvedFired = true; fx.solvedAt = performance.now(); bloom = 1;
       sfx.bloom(Object.keys(def.stars).length);
-      setTimeout(() => onSolved?.(s), 1500);
+      solveSoon();
     }
   }
   function lineTo(from, to) {
@@ -88,7 +97,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
       solvedFired = true; fx.solvedAt = performance.now(); bloom = 1; s = { done: true };
       sfx.bloom(7);
       ray.locked = true;
-      setTimeout(() => onSolved?.(s), 1500);
+      solveSoon();
     } else {
       if (hit) { fx.wob.set(hit, { t0: performance.now(), gaps: t }); sfx.softNo(); }
       ray = null;
@@ -98,7 +107,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
   // ------------------------------------------------------------ input
   function down(p) {
     downAt = { x: p.x, y: p.y, moved: false };
-    if (solvedFired) return;
+    if (solvedFired || locked) return;
     const star = nearestStar(p, touchable(), radius());
     if (isPointer) {
       if (star === def.from || star === def.through) { ray = { t: ray?.t ?? 2 }; downAt.ray = true; fx.openAt.set(star, performance.now()); sfx.pick(); }
@@ -197,10 +206,12 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     fx.wick = { x: a.x, y: a.y - 50, until: performance.now() + 2400, hop: true };
   }
   function undoLast() {
-    if (isPointer) { ray = null; return false; }
+    if (locked) return false;
+    if (isPointer) { if (solvedFired) return false; ray = null; return false; }
     const r = undo(def, s);
     if (!r) return false;
-    s = r.s; solvedFired = false; live = null; pend = null; tapSel = null;
+    s = r.s; solvedFired = false; live = null; pend = null; tapSel = null; bloom = 0;
+    if (solveTimer) { clearTimeout(solveTimer); solveTimer = null; }
     sfx.bell(659.25, { dur: 0.3, gain: 0.03, soft: true });
     change();
     return true;
@@ -332,8 +343,8 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     solved: () => solvedFired,
     rects: () => ({}),
     hits: () => Object.entries(touchable()).map(([id, p]) => ({ kind: 'item', id, x: p.x, y: p.y, label: `Star ${id}` })),
-    tapItem(id) { if (!isPointer) { tapSel = id; pend = id; fx.openAt.set(id, performance.now()); } },
+    tapItem(id) { if (!isPointer && !locked && !solvedFired) { tapSel = id; pend = id; fx.openAt.set(id, performance.now()); } },
     tapSocket() {},
-    destroy() {},
+    destroy() { if (solveTimer) clearTimeout(solveTimer); solveTimer = null; locked = true; },
   };
 }

@@ -11,6 +11,8 @@ import { TAU } from '../art/util.js';
 const wrap = (a) => ((a % 360) + 360) % 360;
 
 export function createLampBoard({ S, def, state, sfx, say, onChange, onSolved }) {
+  const timers = new Set();
+  const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
   let s = state ? { ...state } : { target: 0, lamp: 0 };
   let ang = s.lamp; let vel = 0; let aim = s.lamp;
   let dragging = false; let restSince = 0; let finger = null; let solvedFired = false; let flash = 0;
@@ -47,9 +49,9 @@ export function createLampBoard({ S, def, state, sfx, say, onChange, onSolved })
     s = { target: s.target + 1, lamp: Math.round(aim) };
     restSince = 0;
     onChange?.(s);
-    if (s.target === 1 && !fx.said.has('right')) { fx.said.add('right'); setTimeout(() => say('p13.right'), 2400); }
-    else if (s.target < def.targets.length) setTimeout(say_target, 1200);
-    if (isSolved(def, s)) { solvedFired = true; setTimeout(() => onSolved?.(s), 1500); }
+    if (s.target === 1 && !fx.said.has('right')) { fx.said.add('right'); later(() => say('p13.right'), 2400); }
+    else if (s.target < def.targets.length) later(say_target, 1200);
+    if (isSolved(def, s)) { solvedFired = true; later(() => onSolved?.(s), 1500); }
   }
 
   function down(p) {
@@ -72,7 +74,7 @@ export function createLampBoard({ S, def, state, sfx, say, onChange, onSolved })
     const to = lampPos(def.solution[Math.min(s.target, 2)]);
     if (level === 1) fx.pulses.push({ x: L.cx, y: L.cy, r: L.ringR, t0: now, dur: 2500 });
     if (level === 2) { fx.glow = { x: to.x, y: to.y, until: now + 3000 }; fx.wick = { x: to.x, y: to.y - 40, until: now + 3000 }; }
-    if (level >= 3) { aim = def.solution[s.target]; s.lamp = aim; fx.wick = { x: to.x, y: to.y - 40, until: now + 1500 }; setTimeout(matchNow, 700); return 'moved'; }
+    if (level >= 3) { aim = def.solution[s.target]; s.lamp = aim; fx.wick = { x: to.x, y: to.y - 40, until: now + 1500 }; later(matchNow, 700); return 'moved'; }
     return 'shown';
   }
   function idleHint() { const to = lampPos(def.solution[Math.min(s.target, 2)]); fx.wick = { x: to.x, y: to.y - 50, until: performance.now() + 2400, hop: true }; }
@@ -117,7 +119,7 @@ export function createLampBoard({ S, def, state, sfx, say, onChange, onSolved })
     if (fx.wick && now > fx.wick.until) fx.wick = null;
     return true;
   }
-  setTimeout(say_target, 2800);
+  later(say_target, 2800);
   return {
     frame, down, move, up, compute,
     get state() { return s; },
@@ -127,6 +129,6 @@ export function createLampBoard({ S, def, state, sfx, say, onChange, onSolved })
     placedCount: () => s.target,
     rects: () => ({}),
     hits: () => { const lp = lampPos(); return [{ kind: 'item', id: 'lamp', x: lp.x, y: lp.y, label: 'Lamp on the ring round the moon' }]; },
-    tapItem() {}, tapSocket() {}, destroy() {},
+    tapItem() {}, tapSocket() {}, destroy() { for (const id of timers) clearTimeout(id); timers.clear(); },
   };
 }

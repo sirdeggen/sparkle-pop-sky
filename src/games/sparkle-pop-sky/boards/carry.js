@@ -28,6 +28,8 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
   let glowItem = null;
   let said = new Set();
   let solvedFired = false;
+  let solveTimer = null;
+  let locked = false; // once the solved beat has begun the board no longer moves
   let lastSolvedAt = 0;
   let spawnId = 0;
   let wickAt = null;
@@ -191,14 +193,30 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
 
   function afterChange() {
     onChange?.(s);
-    if (isSolved(def, s) && !solvedFired) {
+    if (isSolved(def, s)) {
+      if (solvedFired) return;
       solvedFired = true;
       lastSolvedAt = performance.now();
-      setTimeout(() => onSolved?.(s), FLY + 500);
-    } else if (!isSolved(def, s)) {
+      // the board is checked again when the timer fires: an Undo or a take-back in the glide cancels the solve
+      solveTimer = setTimeout(() => {
+        solveTimer = null;
+        if (isSolved(def, s)) { locked = true; carried = null; selected = null; onSolved?.(s); } else solvedFired = false;
+      }, FLY + 500);
+    } else {
       solvedFired = false;
-      // a full lantern with a gap in the whole: Nell may say so once
+      if (solveTimer) { clearTimeout(solveTimer); solveTimer = null; }
+      stuckCheck();
     }
+  }
+
+  /** Nothing left that can go anywhere, and the board is not finished: say so, once, kindly. */
+  function stuckCheck() {
+    if (locked) return;
+    if (def.kind === 'bond' && def.distinct && repeats(def, s).some(Boolean)) sayOnce('same', 'p04.same');
+    const free = L.socks.filter((k) => !k.fixed);
+    const pieces = isSupply ? def.supply.sizes.map((_, i) => i) : items(def).map((_, i) => i).filter((i) => !s.placed.some((q) => q[0] === i));
+    const any = pieces.some((i) => free.some((k) => canPlace(def, s, i, k.id).ok));
+    if (!any && s.placed.length) sayOnce('gap', 'gen.gap');
   }
 
   function takeBack(item, sockId, toPoint) {
@@ -219,6 +237,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     fx.flick.set(sockId, { t0: performance.now(), why });
     if (why === 'glare') { fx.glare = performance.now(); sayOnce('big', 'p06.big'); }
     if (why === 'full') sayOnce('nofit', 'gen.nofit');
+    if (why === 'clasp') sayOnce('clasp', 'gen.clasp');
     sfx.softNo();
   }
 
@@ -241,7 +260,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
   }
 
   // ---------------------------------------------------------------- pointer
-  function pick(p) {
+  function pick(p, { force = false } = {}) {
     // chips of the fountain
     if (isSupply && L.chips) {
       for (const c of L.chips) {
@@ -266,7 +285,8 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     }
     // a socket with something in it: take the last piece back
     const k = anySocketNear(p);
-    if (k && contents(s, k.id).length && Math.hypot(k.x - p.x, k.y - p.y) <= k.r * 1.2 + 20) {
+    // (a press while a bubble is chosen belongs to tap-tap: it places the chosen one, see up())
+    if ((force || selected == null) && k && contents(s, k.id).length && Math.hypot(k.x - p.x, k.y - p.y) <= k.r * 1.2 + 20) {
       const list = contents(s, k.id);
       const item = list[list.length - 1];
       if (def.kind === 'moon' && def.mode === 'ring' && k.fixed) return false;
@@ -278,7 +298,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       carried = { b, item, dx: 0, dy: 0, from: { x: home.x, y: home.y }, fromSock: k.id, fromSockPos: { x: k.x, y: k.y } };
       ringAdd(k.x, k.y, k.r * 0.7, '#CDB8FF');
       sfx.pick();
-      onChange?.(s);
+      afterChange();
       return true;
     }
     return false;
@@ -287,7 +307,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
   function down(p) {
     downAt = { x: p.x, y: p.y, moved: false };
     fx.lastFinger = p;
-    if (carried) return;
+    if (locked || carried) return;
     const picked = pick(p);
     if (!picked) {
       // tap on empty sky with a selected bubble over a socket is handled on up
@@ -297,8 +317,12 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
   }
   function move(p) {
     fx.lastFinger = p;
-    if (!downAt) return;
-    if (!downAt.moved && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 10) downAt.moved = true;
+    if (!downAt || locked) return;
+    if (!downAt.moved && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 10) {
+      downAt.moved = true;
+      // a drag that starts on a filled socket takes its last piece out even while a bubble is chosen
+      if (!carried && downAt.empty && selected != null && pick({ x: downAt.x, y: downAt.y }, { force: true })) { selected = null; downAt.empty = false; }
+    }
     if (carried) {
       carried.finger = p;
       carried.speed = Math.hypot((p.x - (carried.lx ?? p.x)), (p.y - (carried.ly ?? p.y)));
@@ -307,7 +331,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     S.wake();
   }
   function up(p) {
-    if (!downAt) return;
+    if (!downAt || locked) { downAt = null; return; }
     const wasMoved = downAt.moved;
     const dp = downAt;
     downAt = null;
@@ -380,6 +404,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
 
   // ---------------------------------------------------------------- hints, undo, steps
   function undoLast() {
+    if (locked) return false;
     const r = undo(def, s);
     if (!r) return false;
     s = r.s;
@@ -411,6 +436,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
 
   /** Hint levels: 1 pulse the place, 2 glow the piece, 3 do the step slowly. */
   function hint(level) {
+    if (locked) return null;
     const st = step();
     if (!st) return null;
     const sk = sockById(st.socket);
@@ -775,9 +801,11 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       for (const b of bubs.values()) if (!s.placed.some((q) => q[0] === b.item)) out.push({ kind: 'item', id: b.item, x: b.x, y: b.y, label: labelOf(b.item) || `bubble ${b.item + 1}` });
       return out;
     },
-    tapItem(item) { selected = item; },
-    tapSocket(id) { if (selected != null && typeof selected !== 'object') { const b = bubs.get(selected); commitPlace(selected, id, { x: b.x, y: b.y }); } },
-    destroy() { /* nothing is held */ },
+    tapItem(item) { if (!locked) selected = item; },
+    tapSocket(id) { if (locked) return; if (selected == null) return; if (typeof selected === 'object') { const c = L.chips?.find((q) => q.item === selected.chip); const r = canPlace(def, s, selected.chip, id); if (r.ok) commitPlace(selected.chip, id, { x: c?.x ?? 0, y: c?.y ?? 0 }); else reason(id, r.why); return; }
+      { const b = bubs.get(selected); const r = canPlace(def, s, selected, id); if (r.ok) commitPlace(selected, id, { x: b.x, y: b.y }); else { reason(id, r.why); b.shiver = 1; } } },
+    locked: () => locked,
+    destroy() { if (solveTimer) clearTimeout(solveTimer); solveTimer = null; locked = true; },
   };
 }
 void PHASE_NAMES; void socketOf; void sockets;

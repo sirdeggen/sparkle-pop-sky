@@ -152,6 +152,8 @@ export const LINES = {
   // generic
   'gen.nofit': N('There is not enough room for that bubble.'),
   'gen.gap': N('The lantern has a gap. Take a bubble back out.'),
+  'gen.clasp': N('This one has no more clasps. Take one back.'),
+  'own.need': N('Place three stars and join two threads first.'),
   'gen.h2': N('This one will help.'),
   'gen.h3': N('Watch. I will show you one step.'),
   'gen.stuck': N('That thread is stuck. Take it back and start elsewhere.'),

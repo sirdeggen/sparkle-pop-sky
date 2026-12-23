@@ -84,7 +84,7 @@ export const PUZZLES = [
     slots: [0, 2, 4, 6, 0], // the string wants these phases in this order
     solution: [1, 3, 0, 2, 4] }, // bubble index per slot (bubbles 1 and 4 are both 'new': either may go first)
   { id: 'p13', ch: 4, kind: 'moon', mode: 'lamp', d: 6, idea: 'the moon is always half lit; the lamp shows how much of the lit half we see',
-    targets: [90, 180, 315], tol: 25,
+    targets: [90, 180, 315], tol: 15,
     solution: [90, 180, 315] },
   { id: 'p14', ch: 4, kind: 'moon', mode: 'ring', d: 7, idea: 'eight moons in a ring: growing on the right, shrinking on the left',
     given: { 0: 0, 2: 2, 4: 4, 5: 5, 6: 6 }, // slot: phase already in place
