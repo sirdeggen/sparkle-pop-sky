@@ -9,7 +9,7 @@ import { drawMoon, drawLightDisc } from '../art/moonart.js';
 import { drawLantern } from '../art/lantern.js';
 import { drawPicture } from '../art/pictureart.js';
 import { glow, flare } from '../art/glow.js';
-import { rect as rectOf } from '../layout.js';
+import { oriOf, rect as rectOf } from '../layout.js';
 import { tell } from '../story.js';
 import { TAU, rng } from '../art/util.js';
 import { litSide } from '../moon.js';
@@ -49,7 +49,7 @@ export function buildMySky(G, { qaSave } = {}) {
   actors.showAudrey = false; actors.showTraveller = false; actors.showNell = false; actors.showWick = true;
   G.hideCaption();
   if (!els.length) G.say({ who: 'narrator', text: 'Your sky is plain night. Every star you free will shine here.' });
-  const O = () => (S.port ? 'P' : 'L');
+  const O = () => oriOf(S);
   const rr = (key) => rectOf(R[key][O()], S.W, S.H);
   const hits = [];
   const g = (id) => byId(id);

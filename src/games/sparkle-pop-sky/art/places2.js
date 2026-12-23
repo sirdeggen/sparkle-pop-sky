@@ -10,7 +10,7 @@ import { drawFireflies } from './places.js';
 import { drawMoon } from './moonart.js';
 
 const grainOn = (ctx, W, H, seed) => applyGrain(ctx, 0, 0, W, H, { overlay: 0.1, multiply: 0.05, seed });
-const sceneRect = (name, key, W, H, port) => { const fr = SCENES[name]?.[port ? 'P' : 'L']?.[key]; return fr ? rectOf(fr, W, H) : null; };
+const sceneRect = (name, key, W, H, port, phone) => { const fr = SCENES[name]?.[phone ? 'phone' : port ? 'P' : 'L']?.[key]; return fr ? rectOf(fr, W, H) : null; };
 
 function paintGlowSky(ctx, W, H, cfg, o) {
   strokeField(ctx, { x: 0, y: 0, w: W, h: H }, cfg.sky, { seed: cfg.seed });
@@ -88,7 +88,7 @@ function lakeExtras(ctx, W, H, o, g) {
   g[0].forEach(([x, y]) => ctx.lineTo(x, wy + (wy - y) * 0.8));
   ctx.lineTo(W, wy); ctx.fill();
   // jetty and mooring post
-  const aud = sceneRect('lens', 'audrey', W, H, port); const nell = sceneRect('lens', 'nell', W, H, port);
+  const aud = sceneRect('lens', 'audrey', W, H, port, o.phone); const nell = sceneRect('lens', 'nell', W, H, port, o.phone);
   const jy = aud.y + aud.h - 4;
   ctx.fillStyle = '#2A2058';
   ctx.fillRect(-10, jy, aud.x + aud.w + W * 0.1, H * 0.018);
@@ -135,7 +135,7 @@ function ridgeExtras(ctx, W, H, o, g) {
   ctx.fillStyle = '#0C1630'; ctx.fillRect(cx - 20, cy - 16, 40, 18);
   ctx.beginPath(); ctx.moveTo(cx - 24, cy - 16); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 24, cy - 16); ctx.fill();
   ctx.fillStyle = 'rgba(226,238,255,0.9)'; ctx.beginPath(); ctx.moveTo(cx - 24, cy - 16); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 24, cy - 16); ctx.lineTo(cx + 18, cy - 18); ctx.lineTo(cx, cy - 28); ctx.lineTo(cx - 18, cy - 18); ctx.fill();
-  const aud = sceneRect('thread', 'audrey', W, H, port); const nell = sceneRect('thread', 'nell', W, H, port);
+  const aud = sceneRect('thread', 'audrey', W, H, port, o.phone); const nell = sceneRect('thread', 'nell', W, H, port, o.phone);
   // Nell's pine bough
   if (nell) { const bx = nell.x + nell.w / 2; const by = nell.y + nell.h; ctx.strokeStyle = '#0C1630'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx + 90, by - 8); ctx.lineTo(bx - 70, by + 6); ctx.stroke(); ctx.strokeStyle = 'rgba(226,238,255,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + 90, by - 12); ctx.lineTo(bx - 70, by + 2); ctx.stroke(); }
   pineRow(ctx, top, { n: 12, hMin: H * 0.1, hMax: H * 0.2, color: '#0A1230', rim: 'rgba(188,212,255,0.4)', seed: 31, snow: 1, from: 0, to: 1, lit: -1 });
@@ -177,7 +177,7 @@ export const meadow = makePlace({
   ],
   mist: [{ y: 0.64, h: 0.12, speed: 0.1, phase: 0, a: 0.2, color: '#9FD1D8' }, { y: 0.78, h: 0.1, speed: 0.07, phase: 2, a: 0.16, color: '#9FD1D8' }],
   extras(ctx, W, H, o, g) {
-    const nell = sceneRect('moonOrder', 'nell', W, H, o.port);
+    const nell = sceneRect('moonOrder', 'nell', W, H, o.port, o.phone);
     if (nell) { const bx = nell.x + nell.w / 2; const by = nell.y + nell.h; ctx.strokeStyle = '#13202C'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx + 70, by + 4); ctx.lineTo(bx - 60, by); ctx.stroke(); }
   },
   live(ctx, W, H, t, o) {
@@ -192,7 +192,7 @@ export const meadow = makePlace({
 
 function valleyExtras(ctx, W, H, o, g) {
   const port = o.port;
-  const b = SCENES.bridge[port ? 'P' : 'L'];
+  const b = SCENES.bridge[o.phone ? 'phone' : port ? 'P' : 'L'];
   const l1 = rectOf(b.l1, W, H); const l3 = rectOf(b.l3, W, H);
   const by = H * (port ? 0.7 : 0.7);
   const snow = ridge(W, H * (port ? 0.62 : 0.64), H * 0.02, 1, 55, { tilt: -H * 0.02 });
@@ -212,7 +212,7 @@ function valleyExtras(ctx, W, H, o, g) {
   const fx = W * (port ? 0.8 : 0.9); const fy = ridgeY(snow, fx) + 6;
   ctx.fillStyle = '#241A5C'; ctx.fillRect(fx - 26, fy - 24, 52, 26);
   ctx.beginPath(); ctx.moveTo(fx - 32, fy - 24); ctx.lineTo(fx, fy - 46); ctx.lineTo(fx + 32, fy - 24); ctx.fill();
-  const aud = sceneRect('bridge', 'audrey', W, H, port); void aud;
+  const aud = sceneRect('bridge', 'audrey', W, H, port, o.phone); void aud;
   pineRow(ctx, snow, { n: 8, hMin: H * 0.06, hMax: H * 0.12, color: '#2C2468', rim: 'rgba(246,177,204,0.5)', seed: 18, snow: 0.5, lit: -1, from: 0, to: 0.4 });
   // a bare apple tree by the gate (the sleepy star waits in it)
   paintBirch(ctx, W * 0.07, H * 0.9, H * 0.4, { color: 'rgba(70,40,90,0.95)', seed: 4 });

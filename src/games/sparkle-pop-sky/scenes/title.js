@@ -1,5 +1,5 @@
 // The title: a living illustration, the name lettered in light, and the big picture buttons.
-import { SCENES, rect as rectOf } from '../layout.js';
+import { SCENES, oriOf, rect as rectOf } from '../layout.js';
 import { bubbleButton, el } from '../hud.js';
 import { continueLabel, hasProgress } from '../save.js';
 import { placeFor } from '../art/placeset.js';
@@ -43,7 +43,7 @@ export function buildTitle(G) {
   G.layer.appendChild(grown);
 
   const place = () => {
-    const o = S.port ? 'P' : 'L';
+    const o = oriOf(S);
     const t = SCENES.title[o];
     const n = rectOf(t.name, S.W, S.H);
     Object.assign(logo.style, { left: `${n.x}px`, top: `${n.y}px`, width: `${n.w}px`, height: `${n.h}px` });
@@ -67,7 +67,7 @@ export function buildTitle(G) {
   let nextAt = 0;
   G.sceneFrame((ctx, dt, t, now) => {
     placeFor('title').live?.(ctx, S.W, S.H, t, S.opts);
-    const tb = rectOf(SCENES.title[S.port ? 'P' : 'L'].bubble, S.W, S.H);
+    const tb = rectOf(SCENES.title[oriOf(S)].bubble, S.W, S.H);
     const cx = tb.x + tb.w / 2; const cy = tb.y + tb.h / 2 + (S.reduced ? 0 : Math.sin(t * 0.9) * 8);
     const R = Math.min(tb.w, tb.h) / 2;
     glow(ctx, cx, cy, R * 2.4, '#FFC857', 0.26);

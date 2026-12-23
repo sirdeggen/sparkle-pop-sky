@@ -1,6 +1,6 @@
 // The rectangles of DESIGN.md 6.5 and 6.6 as fractions of the stage (landscape L 1024 x 768, portrait P 768 x 1024).
 // docs/layout-rects.mjs and test/layout.test.js check that no two overlap in a scene.
-const SIZES = { L: [1024, 768], P: [768, 1024] };
+const SIZES = { L: [1024, 768], P: [768, 1024], phone: [390, 844] };
 const px = (o, [x0, y0, x1, y1]) => { const [W, H] = SIZES[o]; return [x0 / W, y0 / H, x1 / W, y1 / H]; };
 
 // Fixed controls (pixels): Home 96 x 92 top left; Sound 96 x 92 top right; caption between them;
@@ -9,11 +9,13 @@ const px = (o, [x0, y0, x1, y1]) => { const [W, H] = SIZES[o]; return [x0 / W, y
 export const HUD = {
   L: { home: px('L', [16, 16, 112, 108]), sound: px('L', [912, 16, 1008, 108]), caption: px('L', [124, 16, 900, 112]), rail: px('L', [16, 124, 112, 428]) },
   P: { home: px('P', [16, 16, 112, 108]), sound: px('P', [656, 16, 752, 108]), caption: px('P', [124, 16, 644, 146]), rail: px('P', [436, 916, 752, 1008]) },
+  // a phone: the caption sits under Home and Sound (its Hear button rides between them), three lines tall at 24 px
+  phone: { home: px('phone', [16, 16, 112, 108]), sound: px('phone', [278, 16, 374, 108]), caption: px('phone', [16, 116, 374, 248]), rail: px('phone', [58, 736, 374, 828]) },
 };
-export const NEXT = { L: px('L', [16, 124, 136, 228]), P: px('P', [632, 904, 752, 1008]) };
+export const NEXT = { L: px('L', [16, 124, 136, 228]), P: px('P', [632, 904, 752, 1008]), phone: px('phone', [254, 732, 374, 828]) };
 
 // Zones a chart is fitted into (contain), in fractions; the verifier uses their pixel sizes.
-export const CHART = { L: [0.135, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.20, 0.96, 0.66] };
+export const CHART = { L: [0.135, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.30, 0.96, 0.68] };
 
 export const SCENES = {
   // ---- chapter 1 ----
@@ -73,5 +75,29 @@ export const SCENES = {
 };
 
 
+// ---- a phone (390 x 844): the caption takes the top 248 px, the three buttons the bottom 110 px; what is left is
+// sockets, pool and figures, one above the other. Audrey is smaller here (about 16 percent of the height), the
+// pool is the full width, and the figures stand in a band of their own so no bubble ever rests on a face.
+const PH = {
+  sock: [0.02, 0.295, 0.98, 0.52], pool: [0.03, 0.535, 0.97, 0.69],
+  audrey: [0.0, 0.70, 0.27, 0.865], nell: [0.285, 0.74, 0.385, 0.865], far: [0.70, 0.67, 0.99, 0.865],
+};
+const phone = {
+  bond: { lanterns: PH.sock, pool: [0.03, 0.54, 0.97, 0.69], fountain: [0.10, 0.55, 0.90, 0.68], audrey: PH.audrey, nell: PH.nell, traveller: PH.far },
+  lens: { lens: [0.2, 0.295, 0.8, 0.53], pool: PH.pool, boat: PH.far, audrey: PH.audrey, nell: PH.nell },
+  garland: { garland: [0.02, 0.295, 0.98, 0.50], pool: [0.03, 0.52, 0.97, 0.69], boat: PH.far, audrey: PH.audrey, nell: PH.nell },
+  paint: { lanterns: [0.03, 0.295, 0.97, 0.53], pool: PH.pool, boat: PH.far, audrey: PH.audrey, nell: PH.nell },
+  thread: { chart: CHART.phone, audrey: PH.audrey, travellers: [0.36, 0.70, 0.70, 0.865], nell: [0.74, 0.72, 0.84, 0.86] },
+  moonOrder: { string: [0.03, 0.295, 0.97, 0.43], pool: [0.03, 0.45, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
+  moonRing: { ring: [0.05, 0.285, 0.95, 0.58], pool: [0.03, 0.585, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
+  moonLamp: { ring: [0.1, 0.29, 0.9, 0.56], thumbs: [0.03, 0.575, 0.97, 0.69], audrey: PH.audrey, tristan: PH.far, nell: PH.nell },
+  bridge: { l1: [0.02, 0.295, 0.34, 0.51], l2: [0.35, 0.295, 0.66, 0.51], l3: [0.67, 0.295, 0.98, 0.51], pool: [0.03, 0.56, 0.97, 0.69], parents: PH.far, audrey: PH.audrey },
+};
+for (const [name, set] of Object.entries(SCENES)) set.phone = phone[name] || set.P;
+
 export const rect = (fr, W, H) => ({ x: fr[0] * W, y: fr[1] * H, w: (fr[2] - fr[0]) * W, h: (fr[3] - fr[1]) * H });
 export const orient = (W, H) => (W >= H ? 'L' : 'P');
+/** The layout key for the stage: L, P, or phone (a narrow portrait screen has its own table). */
+/** The layout key for plain options with port and phone flags (the places get these in their options). */
+export const oriOfOpts = (o) => (o.phone ? 'phone' : o.port ? 'P' : 'L');
+export const oriOf = (S) => (S.phone ? 'phone' : S.port ? 'P' : 'L');

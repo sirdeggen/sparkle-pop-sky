@@ -1,5 +1,5 @@
 // The lamp and the moon: a lamp rides a ring round the moon, and the moon is lit as the lamp lights it.
-import { SCENES, rect as rectOf } from '../layout.js';
+import { SCENES, oriOf, rect as rectOf } from '../layout.js';
 import { drawMoon } from '../art/moonart.js';
 import { drawLantern } from '../art/lantern.js';
 import { glow } from '../art/glow.js';
@@ -18,7 +18,7 @@ export function createLampBoard({ S, def, state, sfx, say, onChange, onSolved })
   let dragging = false; let restSince = 0; let finger = null; let solvedFired = false; let flash = 0;
   const fx = { pulses: [], glow: null, wick: null, said: new Set() };
   let L = null;
-  const O = () => (S.port ? 'P' : 'L');
+  const O = () => oriOf(S);
 
   function compute() {
     const r = rectOf(SCENES.moonLamp[O()].ring, S.W, S.H);

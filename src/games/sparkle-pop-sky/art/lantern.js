@@ -58,13 +58,14 @@ export function drawLantern(ctx, x, y, r, o = {}) {
   ctx.rotate(ang);
   ctx.translate(0, r * 0.22 + r * 1.12);
   // glow and spill
+  if (lit < 0.5) glow(ctx, 0, 0, r * 1.9, '#FFB070', 0.16 * (1 - lit * 2));
   if (lit > 0) {
     glow(ctx, 0, 0, r * 2.7, tint, 0.34 * lit);
     glow(ctx, 0, 0, r * 1.3, '#FFF2C4', 0.5 * lit);
   }
   // paper
   bodyPath(ctx, r);
-  const unlit = paper || '#5B4A63';
+  const unlit = paper || '#A56F74';
   const base = ctx.createLinearGradient(0, -r * 1.1, 0, r * 1.1);
   if (lit > 0.02) {
     const [lr, lg, lb] = hex(tint);
@@ -72,9 +73,9 @@ export function drawLantern(ctx, x, y, r, o = {}) {
     base.addColorStop(0.5, '#FFE9B0');
     base.addColorStop(1, `rgb(${Math.round(lr * 0.72)},${Math.round(lg * 0.5)},${Math.round(lb * 0.45)})`);
   } else {
-    base.addColorStop(0, '#6A5A78');
+    base.addColorStop(0, '#7C5568');
     base.addColorStop(0.5, unlit);
-    base.addColorStop(1, '#41334E');
+    base.addColorStop(1, '#5A3B52');
   }
   ctx.fillStyle = base;
   ctx.fill();
@@ -82,6 +83,12 @@ export function drawLantern(ctx, x, y, r, o = {}) {
   ctx.save();
   bodyPath(ctx, r);
   ctx.clip();
+  // an unlit lantern still keeps a small ember: the ribs show against it and the empty spark slots glow gently
+  if (lit < 0.6) {
+    const e = ctx.createRadialGradient(0, r * 0.1, 0, 0, r * 0.1, r * 0.95);
+    e.addColorStop(0, `rgba(255,190,110,${0.5 * (1 - lit)})`); e.addColorStop(0.55, `rgba(255,150,90,${0.2 * (1 - lit)})`); e.addColorStop(1, 'rgba(255,140,80,0)');
+    ctx.fillStyle = e; ctx.fillRect(-r, -r * 1.2, r * 2, r * 2.4);
+  }
   // inner light
   if (lit > 0) {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.95);
@@ -119,7 +126,7 @@ export function drawLantern(ctx, x, y, r, o = {}) {
     else if (ghost) {
       ctx.save();
       ctx.setLineDash([2.5, 3]);
-      ctx.strokeStyle = lit > 0.5 ? 'rgba(120,60,20,0.55)' : 'rgba(255,247,230,0.5)';
+      ctx.strokeStyle = lit > 0.5 ? 'rgba(120,60,20,0.55)' : 'rgba(255,226,170,0.85)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(px, py, sr * 1.15, 0, TAU);

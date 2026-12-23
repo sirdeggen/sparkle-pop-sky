@@ -94,6 +94,7 @@ export function drawLens(ctx, x, y, R, o = {}) {
   ctx.save();
   glow(ctx, x, y, R * 1.9, '#A47BDB', 0.2 + 0.4 * click);
   if (target) {
+    glow(ctx, x, y, R * 1.45, `#${lightRgb(target).map((q) => q.toString(16).padStart(2, '0')).join('')}`, 0.22);
     ctx.lineWidth = R * 0.12;
     ctx.strokeStyle = lightCss(target, 0.95);
     ctx.beginPath(); ctx.arc(x, y, R * 1.12, 0, TAU); ctx.stroke();
@@ -101,10 +102,29 @@ export function drawLens(ctx, x, y, R, o = {}) {
     ctx.strokeStyle = 'rgba(255,247,230,0.5)';
     ctx.beginPath(); ctx.arc(x, y, R * 1.19, 0, TAU); ctx.stroke();
   }
-  ctx.fillStyle = tint || '#0B0F2A';
+  // dark glass that still holds the wanted colour: a faint core of it, a rim glow and a slow caustic, so an empty lens reads as glass waiting for light
+  const waiting = !lights.length;
+  const base = ctx.createRadialGradient(x - R * 0.2, y - R * 0.25, R * 0.05, x, y, R);
+  base.addColorStop(0, tint || '#1B2358'); base.addColorStop(1, tint || '#0B0F2A');
+  ctx.fillStyle = base;
   ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
   ctx.save();
   ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip();
+  if (target && waiting) {
+    const tg = ctx.createRadialGradient(x, y, 0, x, y, R);
+    tg.addColorStop(0, lightCss(target, 0.42)); tg.addColorStop(0.7, lightCss(target, 0.2)); tg.addColorStop(1, lightCss(target, 0.08));
+    ctx.fillStyle = tg; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+    ctx.setLineDash([R * 0.07, R * 0.09]); ctx.lineWidth = Math.max(2, R * 0.03); ctx.strokeStyle = lightCss(target, 0.5);
+    ctx.beginPath(); ctx.arc(x, y, R * 0.36, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (waiting) {
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i += 1) {
+      const a0 = t * (0.16 + i * 0.05) + i * 2.1;
+      ctx.strokeStyle = `rgba(255,255,255,${0.07 + 0.05 * Math.sin(t * 1.3 + i * 2)})`; ctx.lineWidth = Math.max(2, R * 0.035);
+      ctx.beginPath(); ctx.arc(x + Math.cos(a0) * R * 0.12, y + Math.sin(a0) * R * 0.12, R * (0.5 + 0.17 * i), a0, a0 + 1.1); ctx.stroke();
+    }
+  }
   lights.forEach((v, i) => {
     const a = (i / Math.max(3, lights.length)) * TAU - Math.PI / 2;
     const off = lights.length > 1 ? R * 0.18 : 0;
@@ -133,6 +153,7 @@ export function drawLens(ctx, x, y, R, o = {}) {
     const cx = x + Math.cos(a) * R * 1.0;
     const cy = y + Math.sin(a) * R * 1.0;
     ctx.lineWidth = Math.max(2, R * 0.045);
+    if (k >= lights.length) glow(ctx, cx, cy, R * 0.2, '#FFD36B', 0.3 + 0.25 * Math.sin(t * 2.2 + k));
     ctx.strokeStyle = k < lights.length ? '#FFD36B' : 'rgba(201,162,74,0.9)';
     ctx.beginPath(); ctx.arc(cx, cy, R * 0.09, 0, TAU); ctx.stroke();
     if (k < lights.length) { ctx.fillStyle = '#FFD36B'; ctx.beginPath(); ctx.arc(cx, cy, R * 0.05, 0, TAU); ctx.fill(); }

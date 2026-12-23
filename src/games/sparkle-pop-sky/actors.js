@@ -1,6 +1,6 @@
 // Audrey, Nell, Wick and the travellers in a scene. Sizes and places come from the layout rectangles; poses
 // react to what she does (carrying, a fit, a long quiet). Everything is drawn from cached sprites.
-import { SCENES, rect as rectOf } from './layout.js';
+import { SCENES, oriOf, rect as rectOf } from './layout.js';
 import { boatSprite, childSprite, drawSprite, drawWick, nellSprite, onSpriteReady, parentsSprite, sledgeSprite, tristanSprite, whenReady } from './art/characters.js';
 import { TAU } from './art/util.js';
 
@@ -18,7 +18,7 @@ export function createActors(S) {
   };
   onSpriteReady(() => S.wake());
 
-  const O = () => (S.port ? 'P' : 'L');
+  const O = () => oriOf(S);
   const R = (name) => {
     const sc = SCENES[A.scene]?.[O()];
     const fr = sc?.[name];

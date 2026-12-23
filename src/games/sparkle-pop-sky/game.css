@@ -62,7 +62,11 @@
 .cap .hear .ic { width: 30px; height: 30px; }
 .cap .txt { animation: fadein 220ms ease; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-.phone .cap { left: var(--ml); right: var(--mr); top: calc(var(--mt) + 100px); }
+.phone .cap { left: var(--ml); right: var(--mr); top: calc(var(--mt) + 100px); min-height: 0; padding: 12px 16px; border-radius: 22px; }
+.phone .cap .body { font-size: 24px; line-height: 1.28; }
+.phone .cap .who { margin-right: 8px; }
+/* the Hear button rides in the gap between Home and Sound, so the words can use the full width */
+.phone .cap .hear { position: fixed; left: 50%; top: calc(var(--mt) + 14px); transform: translateX(-50%); z-index: 6; }
 .cap.hidden { display: none; }
 
 /* ---- sheets and dialogs ---- */

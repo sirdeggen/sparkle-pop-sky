@@ -29,7 +29,7 @@ export function createStage(root) {
   const mq = globalThis.matchMedia ? globalThis.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const S = {
     el, ui, wash, canvases: { sky, slow, land, live }, ctx,
-    W: 0, H: 0, dpr: 1, u: 1, port: false, insets: { top: 0, right: 0, bottom: 0, left: 0 },
+    W: 0, H: 0, dpr: 1, u: 1, port: false, phone: false, insets: { top: 0, right: 0, bottom: 0, left: 0 },
     reduced: Boolean(mq && mq.matches),
     place: null, opts: {}, t: 0, scene: null, hidden: false,
   };
@@ -55,6 +55,7 @@ export function createStage(root) {
     if (W === S.W && H === S.H && dpr === S.dpr) return false;
     S.W = W; S.H = H; S.dpr = dpr;
     S.port = H > W;
+    S.phone = Math.min(W, H) < 500;
     S.u = clamp(Math.min(W, H) / 768, 0.62, 1.4);
     for (const [name, c] of Object.entries(S.canvases)) {
       const k = name === 'slow' ? 0.5 : 1;

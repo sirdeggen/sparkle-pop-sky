@@ -13,7 +13,7 @@ const grainOn = (ctx, W, H, seed) => applyGrain(ctx, 0, 0, W, H, { overlay: 0.1,
 // ---------------------------------------------------------------------------------------------
 // Chapter 1: Lantern Hill at dusk
 // ---------------------------------------------------------------------------------------------
-export function hillGeometry(W, H, port) {
+export function hillGeometry(W, H, port, phone = false) {
   const far = ridge(W, H * (port ? 0.585 : 0.62), H * 0.028, 0.8, 11, { tilt: H * 0.02 });
   const mid = ridge(W, H * (port ? 0.635 : 0.675), H * 0.045, 1.1, 23, { tilt: -H * 0.035 });
   const near = ridge(W, H * (port ? 0.7 : 0.745), H * 0.05, 1.2, 37, { tilt: H * 0.03 });
@@ -32,7 +32,7 @@ export function hillGeometry(W, H, port) {
     const k = 1 - t * 0.66;
     return { x: p[0] + p[2] * 0.62, y: p[1] + 2, h: H * (port ? 0.21 : 0.27) * k ** 2.0, k };
   });
-  const nell = SCENES.bond[port ? 'P' : 'L'].nell;
+  const nell = SCENES.bond[phone ? 'phone' : port ? 'P' : 'L'].nell;
   const perch = { x: ((nell[0] + nell[2]) / 2) * W, y: nell[3] * H };
   return { far, mid, near, fore, path, posts, perch };
 }
@@ -126,7 +126,7 @@ export const hill = {
     drawTwinkle(ctx, [...sf.B, ...sf.C], t, { still: o.reduced });
   },
   land(ctx, W, H, o) {
-    const g = hillGeometry(W, H, o.port);
+    const g = hillGeometry(W, H, o.port, o.phone);
     const haze = (y0, y1, color, a) => {
       const m = ctx.createLinearGradient(0, y0, 0, y1);
       m.addColorStop(0, rgbCss(hex(color), 0));
@@ -260,7 +260,7 @@ export const hill = {
     grainOn(ctx, W, H, 4);
   },
   live(ctx, W, H, t, o) {
-    const g = o._geo || (o._geo = hillGeometry(W, H, o.port));
+    const g = o._geo || (o._geo = hillGeometry(W, H, o.port, o.phone));
     const lit = o.postsLit || 0;
     g.posts.forEach((p, i) => {
       if (i >= lit) return;

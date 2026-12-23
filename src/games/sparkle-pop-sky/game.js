@@ -12,7 +12,7 @@ import { bubbleButton, createCaption, el, openDialog, toggle } from './hud.js';
 import { createBed, createSfx } from './sfx.js';
 import { continueLabel, createSaver, getStorage, hasProgress, loadSave, startAgain } from './save.js';
 import { LINES, PLACES, RITUAL, RITUAL_MS, TRAVELLERS, UP_LABEL, chapterVoiceIds, giveLabel, hintLine, opening, speakerName, tell } from './story.js';
-import { SCENES, rect as rectOf } from './layout.js';
+import { HUD, SCENES, oriOf, rect as rectOf } from './layout.js';
 import { installTestHook } from './testhook.js';
 import { placeFor } from './art/placeset.js';
 import { createCarryBoard } from './boards/carry.js';
@@ -142,7 +142,7 @@ export function mount(root, { audio, onHome }) {
   G.first = true;
 
   G.setPlace = (place, opts = {}) => {
-    S.setPlace(place, { port: S.port, reduced: S.reduced, ...opts });
+    S.setPlace(place, { port: S.port, phone: S.phone, reduced: S.reduced, ...opts });
     S.opts.reduced = S.reduced;
   };
 
@@ -185,10 +185,10 @@ export function mount(root, { audio, onHome }) {
   G.restBg = 1;
   G.chapterOf = (id) => CHAPTERS.find((c) => c.puzzles.includes(id));
   G.position = (name) => {
-    const fr = SCENES[name]?.[S.port ? 'P' : 'L'];
+    const fr = SCENES[name]?.[oriOf(S)];
     return fr;
   };
-  G.rectIn = (scene, key) => { const fr = SCENES[scene]?.[S.port ? 'P' : 'L']?.[key]; return fr ? rectOf(fr, S.W, S.H) : null; };
+  G.rectIn = (scene, key) => { const fr = SCENES[scene]?.[oriOf(S)]?.[key]; return fr ? rectOf(fr, S.W, S.H) : null; };
   G.button = (o) => { const b = bubbleButton(o); G.layer.appendChild(b); return b; };
 
   G.startOpening = (chapter, item = 0) => {
@@ -340,6 +340,12 @@ export function mount(root, { audio, onHome }) {
   G.btnRect = btnRect;
   G.center = center;
 
+  /** Where the fixed buttons and the caption sit, in pixels (from the layout table): bubbles are never homed or dropped there. */
+  const hudRects = () => {
+    const o = oriOf(S);
+    const h = HUD[o];
+    return [h.home, h.sound, h.caption, h.rail].map((fr) => rectOf(fr, S.W, S.H));
+  };
   G.showPuzzle = (id, { replay = false } = {}) => {
     const def = byId(id);
     const chapter = def.ch;
@@ -368,7 +374,7 @@ export function mount(root, { audio, onHome }) {
       let undone = false;
       if (def.kind === 'thread' || def.kind === 'pointer') board = createThreadBoard({ ...ctx0, actors });
       else if (def.kind === 'moon' && def.mode === 'lamp') board = createLampBoard({ ...ctx0, actors });
-      else board = createCarryBoard(ctx0);
+      else board = createCarryBoard({ ...ctx0, actors, hudRects });
       G.board = board;
       G.say(`${id}.i`);
       if (replay) {
@@ -628,7 +634,7 @@ export function mount(root, { audio, onHome }) {
       const card = el('div', 'card');
       card.innerHTML = `<div class="stars"></div><h1>${PLACES[chapter]}</h1><p>${TRAVELLERS[chapter].names}</p>`;
       G.layer.appendChild(card);
-      S.setPlace(placeFor(chapter), { port: S.port, reduced: S.reduced, chapter, state: 'vignette', postsLit: 0 });
+      S.setPlace(placeFor(chapter), { port: S.port, phone: S.phone, reduced: S.reduced, chapter, state: 'vignette', postsLit: 0 });
       later(() => { G.startOpening(chapter, 0); }, 1500);
     }, { ms: 900 });
   };

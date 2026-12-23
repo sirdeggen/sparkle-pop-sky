@@ -1,7 +1,7 @@
 // The carry board: bubbles drift in a pool and are carried, by drag or by tap and tap, to sockets (lanterns, a lens,
 // gap lanterns, paper lanterns, hooks on a string, slots in a ring, bridge lanterns). One board for every carry
 // kind: the rules are in puzzles/engines.js, this file only draws, moves and listens.
-import { SCENES, rect as rectOf } from '../layout.js';
+import { SCENES, oriOf, rect as rectOf } from '../layout.js';
 import { canPlace, contents, isSolved, items, moonLinks, newState, payload, place, repeats, socketOf, sockets, take, totals, undo } from '../puzzles/engines.js';
 import { nextStep } from '../puzzles/solve.js';
 import { nameOf, lightCss, lightRgb, vec } from '../colors.js';
@@ -16,10 +16,10 @@ import { PHASE_NAMES } from '../moon.js';
 const toHex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 const FLY = 420;
 
-export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, onFirstUndo }) {
+export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, onFirstUndo, actors, hudRects }) {
   let s = state || newState(def);
   let L = null;
-  const O = () => (S.port ? 'P' : 'L');
+  const O = () => oriOf(S);
   const fx = { rings: [], parts: [], pulses: [], flick: new Map(), glare: 0, click: 0, litAt: new Map() };
   const bubs = new Map(); // item -> bubble
   let carried = null;
@@ -40,7 +40,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
 
   // ---------------------------------------------------------------- layout
   function grid(r, n, port) {
-    const cols = port && n > 2 ? 2 : n;
+    const cols = port && !S.phone && n > 2 ? 2 : n;
     const rows = Math.ceil(n / cols);
     const cw = r.w / cols; const ch = r.h / rows;
     return { cols, rows, cw, ch, at: (i) => ({ x: r.x + (i % cols + 0.5) * cw, y: r.y + (Math.floor(i / cols) + 0.5) * ch }) };
@@ -76,7 +76,10 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       def.row.forEach((_, i) => {
         const x = R.x + (i + 0.5) * cell;
         const sag = Math.sin(((i + 0.5) / def.row.length) * Math.PI) * R.h * 0.22;
-        socks.push({ id: i, x, y: R.y + R.h * 0.4 + sag, r, hit: r + 40, fixed: !def.gaps.includes(i) });
+        // on a narrow phone every other lantern hangs lower on its cord, so the colour words under them never touch
+        const drop = S.phone && i % 2 ? R.h * 0.3 : 0;
+        const sy = R.y + R.h * 0.4 + sag - r * 1.2;
+        socks.push({ id: i, x, y: R.y + R.h * 0.4 + sag + drop, sy, r, hit: r + 40, fixed: !def.gaps.includes(i) });
       });
     } else if (def.kind === 'light') {
       const R = rectOf(sc.paint[o].lanterns, W, H);
@@ -123,7 +126,10 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     // homes
     const list = isSupply ? [] : items(def).map((_, i) => i).filter((i) => !(s.placed.some((p) => p[0] === i)));
     const all = isSupply ? [] : items(def).map((_, i) => i);
-    const spots = poolSpots(all.length, L.poolR, bubR, hashStr(def.id));
+    // bubbles keep clear of one another, of the figures and of the buttons that sit in the pool's corners
+    const avoid = [...(actors ? ['audrey', 'nell', 'traveller', 'travellers', 'boat', 'tristan', 'parents'].map((k) => actors.rect(k)).filter(Boolean) : []), ...(hudRects?.() || [])];
+    L.avoid = avoid;
+    const spots = poolSpots(all.length, L.poolR, bubR, hashStr(def.id), avoid);
     all.forEach((i, k) => {
       const b = bubs.get(i) || { item: i, x: spots[k][0], y: spots[k][1], vx: 0, vy: 0, ph: (k * 1.7) % TAU, shiver: 0 };
       b.hx = spots[k][0]; b.hy = spots[k][1];
@@ -133,20 +139,35 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     void list;
   }
 
-  function poolSpots(n, R, r, seed) {
+  /**
+   * Homes for the pool's bubbles: seeded, so the same board always looks the same, but never closer than a bubble
+   * and a half-width of air, and never under a figure or a button. A tidy grid takes over if the pool is too small.
+   */
+  function poolSpots(n, R, r, seed, avoid = []) {
     const rnd = rng(seed);
-    const out = [];
     const x0 = R.x + r; const y0 = R.y + r; const w = Math.max(1, R.w - 2 * r); const h = Math.max(1, R.h - 2 * r);
-    for (let i = 0; i < n; i += 1) {
-      let best = null; let bd = -1;
-      for (let k = 0; k < 60; k += 1) {
-        const p = [x0 + rnd() * w, y0 + rnd() * h];
-        const d = out.reduce((m, q) => Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])), 1e9);
-        if (d > bd) { bd = d; best = p; }
+    const blocked = (x, y) => avoid.some((a) => x > a.x - r * 0.6 && x < a.x + a.w + r * 0.6 && y > a.y - r * 0.6 && y < a.y + a.h + r * 0.6);
+    for (let gap = 22; gap >= 4; gap -= 6) {
+      const minD = 2 * r + gap;
+      const out = [];
+      for (let i = 0; i < n; i += 1) {
+        let best = null; let bd = -1;
+        for (let k = 0; k < 160; k += 1) {
+          const p = [x0 + rnd() * w, y0 + rnd() * h];
+          if (blocked(p[0], p[1])) continue;
+          const d = out.reduce((m, q) => Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])), 1e9);
+          if (d > bd) { bd = d; best = p; }
+          if (d >= minD * 1.35) break;
+        }
+        if (!best || bd < minD) break;
+        out.push(best);
       }
-      out.push(best);
+      if (out.length === n) return out;
     }
-    return out;
+    // a grid, ignoring the figures: every bubble can still be reached
+    const cols = Math.max(1, Math.floor(R.w / (2 * r + 6)));
+    const rows = Math.ceil(n / cols);
+    return Array.from({ length: n }, (_, i) => [R.x + ((i % cols) + 0.5) * (R.w / Math.min(cols, n)), R.y + (Math.floor(i / cols) + 0.5) * (R.h / rows)]);
   }
 
   // ---------------------------------------------------------------- helpers
@@ -399,7 +420,21 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     }
     if (isSupply) { return; } // a fountain bubble let go in the open drifts away
     if (c.fromSock != null) { b.hx = clamp(finger.x + c.dx, L.poolR.x, L.poolR.x + L.poolR.w); b.hy = clamp(finger.y + c.dy, L.poolR.y, L.poolR.y + L.poolR.h); }
-    else { b.hx = clamp(finger.x + c.dx, 40, S.W - 40); b.hy = clamp(finger.y + c.dy, 110, S.H - 40); }
+    else { const q = clearOfHud(clamp(finger.x + c.dx, 40, S.W - 40), clamp(finger.y + c.dy, 40, S.H - 40)); b.hx = q.x; b.hy = q.y; }
+  }
+
+  /** A bubble let go over a button (or the caption) would be lost under it: slide it out to the nearest free side. */
+  function clearOfHud(x, y) {
+    const pad = L.bubR + 10;
+    for (let pass = 0; pass < 3; pass += 1) {
+      for (const r of hudRects?.() || []) {
+        if (x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad) {
+          const d = [[x - (r.x - pad), -1, 0], [(r.x + r.w + pad) - x, 1, 0], [y - (r.y - pad), 0, -1], [(r.y + r.h + pad) - y, 0, 1]].sort((a, b) => a[0] - b[0])[0];
+          x += d[1] * d[0]; y += d[2] * d[0];
+        }
+      }
+    }
+    return { x: clamp(x, L.bubR, S.W - L.bubR), y: clamp(y, L.bubR, S.H - L.bubR) };
   }
 
   // ---------------------------------------------------------------- hints, undo, steps
@@ -512,8 +547,18 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.12 + Math.sin(t * 5) * 2, 0, TAU); ctx.stroke();
     }
-    const lab = def.kind === 'light' || def.kind === 'bridge' ? labelOf(b.item) : null;
-    if (lab) pill(ctx, b.x, b.y + r + 20, lab, { size: 16 });
+    // the word is shown for the bubble she is holding, has chosen or was shown: a pool full of captions would only pile up
+    const lab = (sel || glowOn) && (def.kind === 'light' || def.kind === 'bridge') ? labelOf(b.item) : null;
+    if (lab) pill(ctx, b.x, clamp(b.y + r + 20, 20, S.H - 20), lab, { size: 16 });
+    if (def.kind === 'bridge') {
+      const n = def.bubbles[b.item].n;
+      ctx.fillStyle = 'rgba(23,18,68,0.92)'; ctx.beginPath(); ctx.arc(b.x + r * 0.74, b.y - r * 0.74, r * 0.32, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,224,138,0.9)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#FFF7E6'; ctx.font = `700 ${Math.round(r * 0.42)}px Comfortaa, Andika, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), b.x + r * 0.74, b.y - r * 0.74 + 1);
+    }
+    // a dim light is drawn with a dashed ring as well as a paler colour: the colour is never the only cue
+    const lv = lightOf(b.item);
+    if (lv && Math.max(...lv) < 2) { ctx.save(); ctx.setLineDash([5, 6]); ctx.strokeStyle = 'rgba(255,247,230,0.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.66, 0, TAU); ctx.stroke(); ctx.restore(); }
     ctx.restore();
   }
 
@@ -571,13 +616,13 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       // the string
       ctx.strokeStyle = 'rgba(232,200,130,0.8)'; ctx.lineWidth = 2;
       ctx.beginPath();
-      L.socks.forEach((k, i) => { const y = k.y - k.r * 1.2; (i ? ctx.lineTo : ctx.moveTo).call(ctx, k.x, y); });
+      L.socks.forEach((k, i) => { (i ? ctx.lineTo : ctx.moveTo).call(ctx, k.x, k.sy); });
       ctx.stroke();
       const done = isSolved(def, s);
       L.socks.forEach((k, i) => {
         if (k.fixed) {
           const v = vec(def.row[i]);
-          drawLantern(ctx, k.x, k.y, k.r * 0.78, { lit: 1, t, tint: toHex(lightRgb(v)), tag: false, ghost: false, need: 0, anchorY: k.y - k.r * 1.3 });
+          drawLantern(ctx, k.x, k.y, k.r * 0.78, { lit: 1, t, tint: toHex(lightRgb(v)), tag: false, ghost: false, need: 0, anchorY: k.sy });
           pill(ctx, k.x, k.y + k.r * 1.3 + 18, nameOf(v), { size: 16, pad: 6 });
         } else {
           const lights = visibleItems(k.id, now).map((q) => payload(def, q));
@@ -586,7 +631,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
           pill(ctx, k.x, k.y + k.r * 1.35 + 18, lights.length ? nameOf([0, 1, 2].map((q) => Math.min(2, lights.reduce((m, v) => m + v[q], 0)))) : '?', { size: 16, pad: 6 });
         }
       });
-      if (done) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,224,138,0.8)'; ctx.lineWidth = 4; ctx.beginPath(); L.socks.forEach((k, i) => { const y = k.y - k.r * 1.2; (i ? ctx.lineTo : ctx.moveTo).call(ctx, k.x, y); }); ctx.stroke(); ctx.restore(); }
+      if (done) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,224,138,0.8)'; ctx.lineWidth = 4; ctx.beginPath(); L.socks.forEach((k, i) => { (i ? ctx.lineTo : ctx.moveTo).call(ctx, k.x, k.sy); }); ctx.stroke(); ctx.restore(); }
     } else if (def.kind === 'light') {
       for (const k of L.socks) {
         const coats = visibleItems(k.id, now).map((i) => payload(def, i));
