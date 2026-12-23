@@ -355,6 +355,7 @@ in the bare apple tree by the gate.
 | gen.again | narrator | Would you like to play this one again? | a solved puzzle is reopened |
 | gen.change | narrator | Of course. Stars can move. | she changes a spare-star choice |
 | gen.next | narrator | Ready for the next one? | after a puzzle's solved beat, with the Next button |
+| rest.offer | narrator | That was a long walk. The stars will wait for you. | the pause offer (2.6, S14) |
 | gen.wait | narrator | Take your time. The stars will wait. | only if she presses Hint twice in a row |
 
 ### 2.9 Resting scenes and what is said in them
