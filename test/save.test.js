@@ -176,3 +176,15 @@ test('continue labels', () => {
   x.story.at = { chapter: 3, scene: 'rest', item: 0, puzzle: null };
   assert.equal(continueLabel(x), 'Pine Ridge · resting');
 });
+
+test('a finished game saves its last resting scene (chapter 5 is rested)', () => {
+  const done = ['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17'];
+  const raw = { v: 2, story: { at: { chapter: 5, scene: 'rest', item: 0, puzzle: null }, done, woke: [1, 2, 3, 4, 5], rested: [1, 2, 3, 4, 5], choices: { c1: 'a', c2: 'a', c3: 'b', c4: 'a' }, furthest: 5 } };
+  const s = loadSave({ getItem: () => JSON.stringify(raw), setItem() {} });
+  assert.deepEqual(s.story.rested, [1, 2, 3, 4, 5]);
+  assert.equal(s.story.at.scene, 'rest');
+  assert.equal(s.story.at.chapter, 5);
+  // without chapter 5 in rested the same place falls back to the choice scene (the bug the game used to cause)
+  raw.story.rested = [1, 2, 3, 4];
+  assert.equal(loadSave({ getItem: () => JSON.stringify(raw), setItem() {} }).story.at.scene, 'choice');
+});

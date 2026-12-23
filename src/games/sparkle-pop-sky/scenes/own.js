@@ -49,7 +49,7 @@ export function buildOwn(G) {
       pic.id = 'own';
       const ed = createEditor(G, { mode: 'own', picture: pic, onDone: (name) => {
         const p = sanitizePicture({ ...pic, name, at: today() });
-        G.update((s) => { s.sky.own = p; s.free.gallery = [...s.free.gallery.filter((q) => q.id !== 'own'), p].slice(-12); });
+        G.update((s) => { s.story.rested = [...new Set([...s.story.rested, 5])].sort(); s.sky.own = p; s.free.gallery = [...s.free.gallery.filter((q) => q.id !== 'own'), p].slice(-12); });
         G.later(() => G.showRest(5), 3800);
       } });
       G.scene = ed;

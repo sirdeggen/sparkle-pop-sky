@@ -200,7 +200,7 @@ export function mount(root, { audio, onHome }) {
     if (id === RITUAL) showRitual(chapter, item); else showVignette(chapter, item);
   };
 
-  function showVignette(chapter, item) {
+  function showVignette(chapter, item, opts = {}) {
     const list = opening(chapter, G.save.legacy.skies);
     const lineId = list[item];
     const go = () => {
@@ -217,22 +217,22 @@ export function mount(root, { audio, onHome }) {
         const n = item + 1;
         G.update((s) => { s.story.at.item = n; });
         if (n >= list.length) { G.startFirstPuzzle(chapter); return; }
-        G.go(() => (list[n] === RITUAL ? showRitual(chapter, n) : showVignette(chapter, n)), { wash: false });
-        if (list[n] === RITUAL) { /* handled */ }
+        // the story turns its page without washing to ink: the next scene is drawn straight away
+        if (list[n] === RITUAL) showRitual(chapter, n, { wash: false }); else showVignette(chapter, n, { wash: false });
       };
       const nextBtn = G.button({ id: 'next', icon: 'next', label: 'Next', cls: 'pos-next corner', on: next, repeat: true });
-      const skip = G.button({ id: 'skip', icon: 'skip', label: 'Skip', cls: 'pos-skip', on: () => { const r = list.indexOf(RITUAL); const target = r > item ? r : list.length; G.update((s) => { s.story.at.item = Math.min(target, list.length - 1); }); if (r > item) G.go(() => showRitual(chapter, r), { wash: false }); else G.startFirstPuzzle(chapter); }, repeat: true });
+      const skip = G.button({ id: 'skip', icon: 'skip', label: 'Skip', cls: 'pos-skip', on: () => { const r = list.indexOf(RITUAL); const target = r > item ? r : list.length; G.update((s) => { s.story.at.item = Math.min(target, list.length - 1); }); if (r > item) showRitual(chapter, r, { wash: false }); else G.startFirstPuzzle(chapter); }, repeat: true });
       void nextBtn; void skip;
       G.scene = {
         down() {}, up() { next(); },
         info: () => ({ screen: 'vignette', chapter, steps: [{ type: 'tap', ...center(btnRect('next')) }] }),
       };
     };
-    G.go(go, { wash: G.screen !== 'vignette' && G.screen !== 'ritual' });
+    G.go(go, { wash: opts.wash ?? (G.screen !== 'vignette' && G.screen !== 'ritual') });
   }
   G.showVignette = showVignette;
 
-  function showRitual(chapter, item) {
+  function showRitual(chapter, item, opts = {}) {
     const go = () => {
       G.screen = 'ritual';
       G.chapterNow = chapter;
@@ -242,7 +242,7 @@ export function mount(root, { audio, onHome }) {
       const need = RITUAL_MS[chapter];
       G.say(`ch${chapter}.ritual`);
       const star = { x: S.W * 0.5, y: S.H * (S.port ? 0.46 : 0.5), r: S.H * 0.13 };
-      let holding = null; let progress = 0; let shiver = 0; let softSaid = false; let woke = 0; let down = null;
+      let holding = null; let progress = 0; let shiver = 0; let softSaid = false; let woke = 0; const born = performance.now(); let lastTouch = born;
       G.sceneFrame((ctx, dt, t, now) => {
         placeFor(chapter).live?.(ctx, S.W, S.H, t, S.opts);
         actors.frame(ctx, dt, t, now);
@@ -259,6 +259,25 @@ export function mount(root, { audio, onHome }) {
         drawBubbleShell(ctx, sx, star.y + bob, star.r * sc, { t, seed: 2, halo: progress });
         if (progress > 0) { ctx.strokeStyle = 'rgba(255,224,138,0.9)'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(sx, star.y + bob, star.r * sc * 1.18, -Math.PI / 2, -Math.PI / 2 + TAU * progress); ctx.stroke(); }
         ctx.restore();
+        // before the first try: a slow ring breathes round the star, and after a quiet moment a soft fingertip shows the hold
+        if (!woke && !holding && progress === 0) {
+          const k = 0.5 + 0.5 * Math.sin(t * 2.2);
+          ctx.strokeStyle = `rgba(255,224,138,${0.25 + 0.35 * k})`; ctx.lineWidth = 3; ctx.setLineDash([2, 14]); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(sx, star.y + bob, star.r * (1.35 + 0.08 * k), t * 0.3, t * 0.3 + TAU); ctx.stroke(); ctx.setLineDash([]);
+          if (now - lastTouch > 4000) {
+            const c = ((now - lastTouch - 4000) % 4200) / 4200;
+            const slide = Math.min(1, c / 0.4); const e = slide * slide * (3 - 2 * slide);
+            const fx0 = star.x + star.r * 2.4; const fy0 = star.y + star.r * 2.2;
+            const fxp = fx0 + (star.x + star.r * 0.1 - fx0) * e; const fyp = fy0 + (star.y + bob + star.r * 0.2 - fy0) * e;
+            const press = c > 0.4 && c < 0.92 ? 1 : 0;
+            const a = c < 0.05 ? c / 0.05 : c > 0.92 ? Math.max(0, 1 - (c - 0.92) / 0.08) : 1;
+            ctx.save(); ctx.globalAlpha = 0.85 * a;
+            ctx.fillStyle = press ? 'rgba(255,240,200,0.55)' : 'rgba(255,250,235,0.4)';
+            ctx.beginPath(); ctx.arc(fxp, fyp, S.u * (press ? 34 : 28), 0, TAU); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,250,235,0.9)'; ctx.lineWidth = 3; ctx.setLineDash([]); ctx.beginPath(); ctx.arc(fxp, fyp, S.u * (press ? 34 : 28), 0, TAU); ctx.stroke();
+            ctx.restore();
+          }
+        }
         if (woke && now - woke > 900 && !G.ritualDone) { G.ritualDone = true; finish(); }
         return true;
       });
@@ -269,30 +288,40 @@ export function mount(root, { audio, onHome }) {
         const list = opening(chapter, G.save.legacy.skies);
         const n = item + 1;
         G.update((s) => { s.story.at.item = n; });
-        if (n >= list.length) G.startFirstPuzzle(chapter); else G.go(() => showVignette(chapter, n), { wash: false });
+        if (n >= list.length) G.startFirstPuzzle(chapter); else showVignette(chapter, n, { wash: false });
       };
       G.ritualDone = false;
+      const wake = () => {
+        if (woke) return;
+        woke = performance.now(); holding = null;
+        G.say(`ch${chapter}.woke`); sfx.bell(1174.66, { dur: 1, gain: 0.05 }); actors.react('glad');
+      };
+      const slip = (held) => {
+        holding = null; shiver = 1; sfx.softNo();
+        if (!softSaid && held < 700) { softSaid = true; G.say(`ch${chapter}.soft`); }
+      };
       G.scene = {
-        down(p) { if (Math.hypot(p.x - star.x, p.y - star.y) <= star.r * 1.5 + 30) { holding = performance.now(); down = holding; sfx.pick(); } },
+        down(p) { lastTouch = performance.now(); if (!woke && Math.hypot(p.x - star.x, p.y - star.y) <= star.r * 1.5 + 30) { holding = performance.now(); sfx.pick(); } },
         up() {
+          lastTouch = performance.now();
           if (!holding || woke) return;
-          const held = performance.now() - holding; holding = null;
-          if (held < need && progress < 1) {
-            shiver = 1; sfx.softNo();
-            if (!softSaid && held < 700) { softSaid = true; G.say(`ch${chapter}.soft`); }
-          }
+          const held = performance.now() - holding;
+          // the 50 ms tick may not have fired yet when the finger lifts at exactly the right moment
+          if (held >= need) { wake(); return; }
+          slip(held);
         },
-        move() {},
+        // the hand must stay on the star: sliding away lets it go back to sleep, gently
+        move(p) { lastTouch = performance.now(); if (holding && !woke && Math.hypot(p.x - star.x, p.y - star.y) > star.r * 1.8 + 40) slip(performance.now() - holding); },
         resize() { star.x = S.W * 0.5; star.y = S.H * (S.port ? 0.46 : 0.5); star.r = S.H * 0.13; },
         update() {},
         info: () => ({ screen: 'ritual', chapter, ritualMs: need, steps: [{ type: 'hold', x: star.x, y: star.y, ms: need + 250 }] }),
       };
       // the hold completes by itself: check each frame
-      const tick = setInterval(() => { if (!alive.v || G.screen !== 'ritual') { clearInterval(tick); return; } if (holding && !woke && performance.now() - holding >= need) { woke = performance.now(); G.say(`ch${chapter}.woke`); sfx.bell(1174.66, { dur: 1, gain: 0.05 }); holding = null; actors.react('glad'); } }, 50);
+      const tick = setInterval(() => { if (!alive.v || G.screen !== 'ritual') { clearInterval(tick); return; } if (holding && !woke && performance.now() - holding >= need) wake(); }, 50);
       timers.add(tick);
       applyBed();
     };
-    G.go(go, { wash: G.screen !== 'vignette' });
+    G.go(go, { wash: opts.wash ?? G.screen !== 'vignette' });
   }
 
   // rim light colours per chapter
@@ -327,8 +356,10 @@ export function mount(root, { audio, onHome }) {
       const saved = !replay && G.save.cur && G.save.cur.id === id ? G.save.cur.s : null;
       const ladder = createLadder();
       let board;
+      let replayBack = null;
       const onChange = (s) => {
         ladder.reset();
+        replayBack?.(); replayBack = null;
         actors.lastAct = performance.now();
         if (!replay) G.update((sv) => { sv.cur = { id, s: serialize(def, s) }; }, false);
       };
@@ -340,7 +371,13 @@ export function mount(root, { audio, onHome }) {
       else board = createCarryBoard(ctx0);
       G.board = board;
       G.say(`${id}.i`);
-      if (replay) later(() => G.say('gen.again'), 2600);
+      if (replay) {
+        // the offer is spoken once; the instruction is back in the caption the moment she moves a piece (or after a breath)
+        G.say('gen.again');
+        const back = () => { if (G.screen === 'puzzle' && G.line?.id === 'gen.again') G.say(`${id}.i`, { speak: false }); };
+        replayBack = back;
+        later(back, 3600);
+      }
       applyBed();
       G.sceneFrame((ctx, dt, t, now) => {
         const pl = placeFor(chapter);
@@ -378,7 +415,7 @@ export function mount(root, { audio, onHome }) {
       G.hintPress = hintPress;
       S.canvases.live.style.touchAction = 'none';
       G.scene = {
-        down: (p) => { ladder.touch(); board.down(p); }, move: (p) => board.move(p), up: (p) => { board.up(p); },
+        down: (p) => { if (G.solvedShown) return; ladder.touch(); board.down(p); }, move: (p) => { if (!G.solvedShown) board.move(p); }, up: (p) => { if (!G.solvedShown) board.up(p); },
         resize: () => board.compute?.(),
         destroy: () => { board.destroy?.(); G.board = null; },
         info: () => {
@@ -434,6 +471,7 @@ export function mount(root, { audio, onHome }) {
 
   function solvedBeat(def, replay, board) {
     G.solvedShown = true;
+    G.rail?.remove(); G.rail = null; // Undo, Hint and Hear go at once: nothing on the board can be changed now
     G.screen = 'solved';
     sfx.solved();
     actors.react('glad', 2400);
@@ -454,7 +492,6 @@ export function mount(root, { audio, onHome }) {
       if (G.screen !== 'solved') return;
       const next = bubbleButton({ id: 'next', icon: 'next', label: 'Next', cls: 'pos-next solved', repeat: true, on: () => advance(def, replay) });
       G.layer.appendChild(next);
-      G.rail?.remove();
     }, 1700);
     G.scene.info = () => ({ screen: 'solved', chapter: def.ch, puzzleId: def.id, kind: def.kind, placed: board.placedCount?.() ?? 0, steps: btnRect('next') ? [{ type: 'tap', ...center(btnRect('next')) }] : [] });
   }
@@ -525,20 +562,23 @@ export function mount(root, { audio, onHome }) {
   };
 
   G.showRest = (chapter, { fromMySky = false } = {}) => {
+    // a visit to a chapter she has finished must not move her place in the story
+    const here = G.at();
+    const visit = fromMySky && !(here.scene === 'rest' && here.chapter === chapter);
     G.go(() => {
       G.screen = 'rest';
       G.chapterNow = chapter;
       G.setPlace(placeFor(chapter), { chapter, state: 'rest', postsLit: 5, rest: true });
       actors.setup({ chapter, scene: 'rest', mode: 'rest', rim: rimOf(chapter) });
       actors.showNell = true;
-      G.setAt({ chapter, scene: 'rest', puzzle: null });
+      if (!visit) G.setAt({ chapter, scene: 'rest', puzzle: null });
       G.say(`ch${chapter}.c3`);
-      if (chapter === 5) { later(() => { if (G.screen === 'rest') G.say('ch5.c6'); }, 3600); }
+      if (chapter === 5) for (const [id, ms] of [['ch5.c5', 3400], ['ch5.c6', 6600], ['ch5.c7', 9800]]) later(() => { if (G.screen === 'rest' && !G.dialogOpen) G.say(id); }, ms);
       let folded = false;
       const bar = el('div', 'restbar');
       const rb = [
         bubbleButton({ id: 'stay', icon: 'eye', label: 'Stay and look', cls: 'primary', on: () => stay() }),
-        bubbleButton({ id: 'nextChapter', icon: chapter >= 5 ? 'chapters' : 'path', label: chapter >= 5 ? 'Chapters' : 'Next chapter', cls: 'primary', on: () => { if (chapter >= 5) G.showMyChapters(); else G.startChapter(chapter + 1); } }),
+        bubbleButton({ id: 'nextChapter', icon: chapter >= 5 ? 'chapters' : 'path', label: chapter >= 5 ? 'Chapters' : 'Next chapter', cls: 'primary', on: () => { if (chapter >= 5) G.showMyChapters(); else if (visit) { if (G.save.story.rested.includes(chapter + 1)) G.showRest(chapter + 1, { fromMySky: true }); else G.continueGame(); } else G.startChapter(chapter + 1); } }),
         bubbleButton({ id: 'free', icon: 'star-brush', label: 'Free play', cls: 'primary', on: () => G.showStudio() }),
       ];
       bar.append(...rb);
@@ -617,14 +657,16 @@ export function mount(root, { audio, onHome }) {
 
   G.newGame = () => {
     G.say('newgame.q');
-    later(() => G.say('newgame.keep'), 2800);
+    // the second line is only voiced (the dialog already shows it) and never outlives the dialog
+    const second = later(() => { if (G.dialogOpen) G.say('newgame.keep', { show: false }); }, 2800);
+    const closeUp = () => { cancelLater(second); G.dialogOpen = null; G.hideCaption(); };
     const d = openDialog(ui, {
       title: null,
       pic: `<svg class="pic" width="160" height="110" viewBox="0 0 160 110" aria-hidden="true"><path d="M0 100 Q50 60 100 84 T160 70 V110 H0Z" fill="#241A5C"/><rect x="74" y="34" width="30" height="40" rx="9" fill="#5B4A63"/><path d="M80 34 h18 M82 28 h14" stroke="#C9A24A" stroke-width="5"/><path d="M89 74 v10" stroke="#8A7AA0" stroke-width="3"/><circle cx="40" cy="26" r="2" fill="#FFE08A"/><circle cx="130" cy="20" r="2.4" fill="#FFE08A"/></svg>`,
       lines: [LINES['newgame.q'].text, LINES['newgame.keep'].text],
       buttons: [
-        { id: 'keepGame', icon: 'lantern', label: 'Keep my game', on: () => { G.dialogOpen = null; } },
-        { id: 'startAgain', icon: 'star', label: 'Start again', on: () => { G.dialogOpen = null; G.replaceSave(startAgain(G.save)); G.sitting = 0; touch(true); G.showTitle(); } },
+        { id: 'keepGame', icon: 'lantern', label: 'Keep my game', on: () => { closeUp(); voice.cancel(); } },
+        { id: 'startAgain', icon: 'star', label: 'Start again', on: () => { closeUp(); G.replaceSave(startAgain(G.save)); G.sitting = 0; touch(true); G.showTitle(); } },
       ],
     });
     G.dialogOpen = d;
