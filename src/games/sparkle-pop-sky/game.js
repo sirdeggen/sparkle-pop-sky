@@ -98,7 +98,7 @@ export function mount(root, { audio, onHome }) {
   const soundBtn = bubbleButton({ id: 'sound', icon: 'speaker', label: 'Sound', cls: 'pos-sound', on: () => openSoundSheet() });
   ui.append(homeBtn, soundBtn);
   function openSoundSheet() {
-    const h = openDialog(ui, { title: 'Sound', cls: 'sheet', buttons: [{ id: 'close-sound', icon: 'check', label: 'Done' }], closeOnShade: true });
+    const h = openDialog(ui, { title: 'Sound', cls: 'sheet', buttons: [{ id: 'close-sound', icon: 'check', label: 'Done' }], closeOnShade: true, onClose: () => { G.dialogOpen = null; } });
     const row = el('div', 'toggles');
     row.append(
       toggle({ id: 'voice', label: 'Voice', iconOn: 'voice', iconOff: 'speaker-off', on: G.save.opts.voice, set: (on) => { G.update((s) => { s.opts.voice = on; }); if (!on) voice.cancel(); } }),
@@ -106,8 +106,6 @@ export function mount(root, { audio, onHome }) {
     );
     h.dlg.insertBefore(row, h.row);
     G.dialogOpen = h;
-    const old = h.close;
-    h.close = () => { old(); G.dialogOpen = null; };
   }
   const applyBed = () => bed.set(G.save.opts.sound && !document.hidden, G.chapterNow || 1);
   document.addEventListener('visibilitychange', applyBed);
@@ -216,6 +214,7 @@ export function mount(root, { audio, onHome }) {
       G.sceneFrame((ctx, dt, t, now) => { placeFor(chapter).live?.(ctx, S.W, S.H, t, S.opts); actors.frame(ctx, dt, t, now); return 'calm'; });
       G.say(lineId);
       applyBed();
+      const shownAt = performance.now();
       const next = () => {
         const n = item + 1;
         G.update((s) => { s.story.at.item = n; });
@@ -227,7 +226,15 @@ export function mount(root, { audio, onHome }) {
       const skip = G.button({ id: 'skip', icon: 'skip', label: 'Skip', cls: 'pos-skip', on: () => { const r = list.indexOf(RITUAL); const target = r > item ? r : list.length; G.update((s) => { s.story.at.item = Math.min(target, list.length - 1); }); if (r > item) showRitual(chapter, r, { wash: false }); else G.startFirstPuzzle(chapter); }, repeat: true });
       void nextBtn; void skip;
       G.scene = {
-        down() {}, up() { next(); },
+        down() {},
+        // a poke at a figure makes her glad; a tap in the open sky turns the page, but not in the first breath of a line
+        up(p) {
+          const inR = (q) => q && p.x >= q.x && p.x <= q.x + q.w && p.y >= q.y && p.y <= q.y + q.h;
+          if (inR(actors.rect('audrey'))) { actors.react('glad'); return; }
+          if (inR(actors.rect('nell'))) { actors.react('nellGlad'); return; }
+          if (inR(actors.travellerRect())) return;
+          if (performance.now() - shownAt > 1400) next();
+        },
         info: () => ({ screen: 'vignette', chapter, steps: [{ type: 'tap', ...center(btnRect('next')) }] }),
       };
     };
@@ -615,14 +622,14 @@ export function mount(root, { audio, onHome }) {
       if (chapter >= 1 && !fromMySky) {
         G.sitting += 1;
         if (G.sitting === 3 && !G.restOffered) {
-          G.restOffered = true;
           later(() => {
             if (G.screen !== 'rest') return;
+            G.restOffered = true;
             G.say('rest.offer');
             const d = openDialog(ui, { title: null, lines: [LINES['rest.offer'].text], buttons: [
               { id: 'rest', icon: 'rest', label: 'Rest', on: () => { saver.flush(); G.showTitle(); } },
               { id: 'keepgoing', icon: 'going', label: 'Keep going' },
-            ] });
+            ], onClose: () => { G.dialogOpen = null; } });
             G.dialogOpen = d;
           }, 3200);
         }
@@ -660,7 +667,7 @@ export function mount(root, { audio, onHome }) {
   G.showGrownups = () => buildGrownups(G);
   G.showMySky = () => G.go(() => buildMySky(G));
   G.showStudio = (o) => G.go(() => buildStudio(G, o || {}));
-  G.showGallery = () => G.go(() => buildGallery(G), { wash: false });
+  G.showGallery = (o) => G.go(() => buildGallery(G, o || {}), { wash: false });
   G.showNaming = (o) => G.go(() => buildNaming(G, o), { wash: false });
   G.voiceSay = (t) => { try { voice.cancel(); voice.speak(t, { who: 'narrator' }); } catch { /* quiet */ } };
   G.showMyChapters = () => G.go(() => buildChapters(G));
@@ -678,6 +685,7 @@ export function mount(root, { audio, onHome }) {
         { id: 'keepGame', icon: 'lantern', label: 'Keep my game', on: () => { closeUp(); voice.cancel(); } },
         { id: 'startAgain', icon: 'star', label: 'Start again', on: () => { closeUp(); G.replaceSave(startAgain(G.save)); G.sitting = 0; touch(true); G.showTitle(); } },
       ],
+      onClose: () => { G.dialogOpen = null; },
     });
     G.dialogOpen = d;
   };

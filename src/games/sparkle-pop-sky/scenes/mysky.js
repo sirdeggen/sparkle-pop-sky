@@ -146,8 +146,8 @@ export function buildMySky(G, { qaSave } = {}) {
     const d = openDialog(G.ui, { title: 'Choose again', buttons: [
       { id: 'choose-a', icon: 'give', label: 'Give it', on: () => set('a') },
       { id: 'choose-b', icon: 'up', label: 'Send it up', on: () => set('b') },
-    ], closeOnShade: true });
-    G.dialogOpen = d; const c = d.close; d.close = () => { c(); G.dialogOpen = null; };
+    ], closeOnShade: true, onClose: () => { G.dialogOpen = null; } });
+    G.dialogOpen = d;
     const set = (a) => { G.dialogOpen = null; G.update((s) => { s.story.choices[`c${n}`] = a; }); G.say('gen.change'); G.showMySky(); };
   }
   const back = bubbleButton({ id: 'back', icon: 'back', label: 'Back', cls: 'pos-back', on: () => G.showTitle() });

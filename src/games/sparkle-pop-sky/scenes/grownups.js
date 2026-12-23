@@ -21,7 +21,6 @@ export function buildGrownups(G) {
   <h3>Credits</h3>
   <p>Words, pictures and music made for Audrey. Fonts: Comfortaa and Andika (SIL Open Font Licence). Star positions are catalogue values, drawn for small fingers. ${VOICE_CREDIT}</p>
   </div>`;
-  const d = openDialog(G.ui, { title: 'For grown-ups', cls: 'grown', html, buttons: [{ id: 'close-grown', icon: 'close', label: 'Close' }] });
+  const d = openDialog(G.ui, { title: 'For grown-ups', cls: 'grown', html, buttons: [{ id: 'close-grown', icon: 'close', label: 'Close' }], onClose: () => { G.dialogOpen = null; } });
   G.dialogOpen = d;
-  const c = d.close; d.close = () => { c(); G.dialogOpen = null; };
 }
