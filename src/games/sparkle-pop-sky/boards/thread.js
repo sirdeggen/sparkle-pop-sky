@@ -30,9 +30,10 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
   let ray = null; // pointer puzzle: { t }
   const R = () => 26 * S.u;
 
+  // boards with several threads keep a line above the chart for the 'Threads: n left' tag, clear of the top star
+  const zoneFor = () => { const z = S.zones().chart; return def.spools > 1 && !isPointer ? { ...z, y: z.y + 40, h: z.h - 40 } : z; };
   function compute() {
-    const z = S.zones().chart;
-    fit = fitChart(def.box, z, S.phone || S.port ? 0.3 : 0.12);
+    fit = fitChart(def.box, zoneFor(), S.phone || S.port ? 0.3 : 0.12);
     pos = {};
     for (const [id, p] of Object.entries(def.stars)) pos[id] = toScreen(fit, p);
     if (isPointer) { for (const [id, p] of Object.entries(def.lonely)) pos[id] = toScreen(fit, p); }
@@ -265,7 +266,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
 
   function frame(ctx, dt, t, now) {
     const z = S.zones().chart;
-    if (!fit || Math.abs(fit.ox - fitChart(def.box, z).ox) > 0.5) compute();
+    if (!fit || Math.abs(fit.ox - fitChart(def.box, zoneFor(), S.phone || S.port ? 0.3 : 0.12).ox) > 0.5) compute();
     const stars = def.stars;
     const ghost = (a, b) => { ctx.save(); ctx.setLineDash([3, 10]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(232,220,255,0.85)'; ctx.lineWidth = 3.6 * S.u; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); };
     if (isPointer) return framePointer(ctx, t, now, ghost);

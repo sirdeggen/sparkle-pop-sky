@@ -573,6 +573,12 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     ctx.restore();
   }
 
+  /** A cord is tied no higher than the foot of the caption, so it never runs behind the text bar. */
+  function capClear(y) {
+    const cap = (hudRects?.() || [])[2];
+    return cap ? Math.max(y, cap.y + cap.h + 4) : y;
+  }
+
   function socketGlowOpen(k) {
     const item = carried ? carried.item : selected != null ? (typeof selected === 'object' ? selected.chip : selected) : null;
     if (item == null) return 0;
@@ -600,7 +606,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
         const vis = visibleItems(k.id, now);
         const filled = vis.reduce((n, i) => n + payload(def, i), 0);
         const free = need - filled;
-        drawLantern(ctx, k.x, k.y, k.r, { lit: k.lit, t, need, filled, anchorY: k.anchorY, dim: Boolean(rep[k.id]), sway: S.reduced ? 0 : 1 });
+        drawLantern(ctx, k.x, k.y, k.r, { lit: k.lit, t, need, filled, anchorY: capClear(k.anchorY), dim: Boolean(rep[k.id]), sway: S.reduced ? 0 : 1 });
         if (open(k)) { ctx.strokeStyle = 'rgba(255,224,138,0.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(k.x, k.y, k.r * 1.22, 0, TAU); ctx.stroke(); }
         if (fl(k) > 0) {
           const slots = slotLayout(need);
@@ -653,7 +659,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
         k.lit = (k.lit ?? 0.75) + (1 - (k.lit ?? 0.75)) * 0.1;
         ctx.strokeStyle = lightCss(target, 0.95); ctx.lineWidth = k.r * 0.11;
         ctx.beginPath(); ctx.arc(k.x, k.y, k.r * 1.28, 0, TAU); ctx.stroke();
-        drawLantern(ctx, k.x, k.y, k.r, { lit: ok ? 1 : 0.85, t, tint: toHex(rgb.map((q) => q * 0.9 + 20)), need: 0, tag: false, ghost: false, anchorY: k.y - k.r * 2.4, paper: '#EEE6F4' });
+        drawLantern(ctx, k.x, k.y, k.r, { lit: ok ? 1 : 0.85, t, tint: toHex(rgb.map((q) => q * 0.9 + 20)), need: 0, tag: false, ghost: false, anchorY: capClear(k.y - k.r * 2.4), paper: '#EEE6F4' });
         for (let c = 0; c < def.clasps; c += 1) {
           ctx.strokeStyle = c < coats.length ? '#FFD36B' : 'rgba(201,162,74,0.9)'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(k.x + (c - 0.5) * k.r * 0.45, k.y + k.r * 1.38, k.r * 0.1, 0, TAU); ctx.stroke();
@@ -672,7 +678,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
         k.lit = (k.lit ?? 0.1) + ((ok ? 1 : 0.25 + (open(k) ? 0.15 : 0)) - (k.lit ?? 0.1)) * 0.08;
         ctx.strokeStyle = lightCss(target, 0.95); ctx.lineWidth = k.r * 0.12;
         ctx.beginPath(); ctx.arc(k.x, k.y, k.r * 1.3, 0, TAU); ctx.stroke();
-        drawLantern(ctx, k.x, k.y, k.r, { lit: k.lit, t, need, filled, tint: vis.length ? toHex(lightRgb(tot.v).map((q) => q * 0.9 + 20)) : '#F59E3B', anchorY: k.y - k.r * 2.9 });
+        drawLantern(ctx, k.x, k.y, k.r, { lit: k.lit, t, need, filled, tint: vis.length ? toHex(lightRgb(tot.v).map((q) => q * 0.9 + 20)) : '#F59E3B', anchorY: capClear(k.y - k.r * 2.9) });
         pill(ctx, k.x, k.y + k.r * 1.12 + k.r * 0.95 + 24, `${nameOf(target)}`, { size: 16 });
         if (open(k)) { ctx.strokeStyle = 'rgba(255,224,138,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(k.x, k.y, k.r * 1.45, 0, TAU); ctx.stroke(); }
         if (fl(k) > 0) glow(ctx, k.x, k.y, k.r * 1.2, fx.flick.get(k.id)?.why === 'glare' ? '#FFFFFF' : '#FFE08A', fl(k) * 0.5);
@@ -799,6 +805,8 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       const sq = S.reduced ? null : { s: Math.min(0.09, sp / 2400), ang: Math.atan2(b.vy, b.vx) };
       const slow = sp < 160;
       if (!S.reduced && sp > 400 && Math.random() < 0.35) fx.parts.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 30, vy: 20 + Math.random() * 30, t0: now, life: 700 });
+      // a soft shadow lifts the carried bubble clear of the labels it passes over
+      ctx.save(); ctx.translate(b.x + 6, b.y + 14 * u()); ctx.scale(1, 0.55); ctx.fillStyle = 'rgba(8,6,36,0.3)'; ctx.beginPath(); ctx.arc(0, 0, L.bubR * 1.05, 0, TAU); ctx.fill(); ctx.restore();
       drawBubble(ctx, b, now, t, { scale: 1.08, halo: slow ? 1 : 0.5, squash: sq, clear: slow ? 1 : 0 });
     }
     // gliding bubbles
