@@ -7,8 +7,12 @@ current build and reading its source. It follows `sparkle-studio/docs/BIBLE.md` 
 Companions in this folder (both verified, `node docs/verify-puzzles.mjs` prints ALL PUZZLES OK):
 
 - `docs/puzzle-data.mjs`: the 17 puzzles, exact data and stored solutions. Move it unchanged to
-  `src/games/sparkle-pop-sky/puzzles/data.js`.
-- `docs/verify-puzzles.mjs`: solvers and checks. It becomes `test/puzzles.test.js`.
+  `src/games/sparkle-pop-sky/puzzles/data.js`, and leave a one-line re-export in `docs/puzzle-data.mjs`
+  (`export * from '../src/games/sparkle-pop-sky/puzzles/data.js'`) so the verifier keeps running.
+- `docs/verify-puzzles.mjs`: solvers and checks. Its logic becomes `puzzles/solve.js` and `test/puzzles.test.js`; the file stays as
+  a command-line report.
+- `docs/layout-rects.mjs`: the rectangles of every scene and the overlap check (`node docs/layout-rects.mjs` prints LAYOUT OK).
+  The tables move to `src/games/sparkle-pop-sky/layout.js` with a test; the docs file re-exports them.
 
 ## 0. The game in one page
 
@@ -116,17 +120,17 @@ name; nothing may remain.
 All lines are spoken with `voice.speak(text, { who })` and shown as text. `who` comes from the table.
 Nell is the narrator voice, so a speaker chip shows her name in the caption (a small owl face, the word "Nell").
 
-| Who | Id for `who` | Age and look (details in 6.9) | Where |
+| Who | Id for `who` | Look (details in 6.9) | Where |
 |---|---|---|---|
 | **Nell**, barn owl, keeper of the sky | `narrator` | old, wise, a little dry; round brass spectacles | every chapter, on a perch near Audrey |
-| **Audrey** | `audrey` | 5 to 6, golden blonde ponytail, mustard coat | the player |
+| **Audrey** | `audrey` | a girl of about five or six, golden blonde ponytail, mustard coat | the player |
 | **Wick**, a small star | silent | warm gold, rides the wand tip, the hint helper | always |
-| **Mia** | `mia` | 7, long black hair, teal duffle coat | chapter 1 |
-| **Luke** | `luke` | 7, dark brown swept hair, in a rowing boat | chapter 2 |
-| **Hugh** | `hugh` | 6, short auburn hair, yellow rain jacket | chapter 2 |
-| **Olivia** | `olivia` | 6, pale blonde bun, grey earmuffs | chapter 3 |
-| **Bella** | `bella` | 5, chestnut plait, red bobble hat | chapter 3 |
-| **Tristan** | `tristan` | 7, sandy hair, teal bike helmet | chapter 4 |
+| **Mia** | `mia` | tall, long black hair, teal duffle coat | chapter 1 |
+| **Luke** | `luke` | dark brown swept hair, rows the boat | chapter 2 |
+| **Hugh** | `hugh` | a little shorter than Luke, short auburn hair, yellow rain jacket | chapter 2 |
+| **Olivia** | `olivia` | pale blonde bun, grey earmuffs | chapter 3 |
+| **Bella** | `bella` | smallest of the travellers, chestnut plait, red bobble hat | chapter 3 |
+| **Tristan** | `tristan` | sandy hair, teal bike helmet | chapter 4 |
 | **Mommy**, **Daddy** | `mommy`, `daddy` | long green coat, long light-brown hair; grey parka, short blond hair | chapter 5 |
 
 ### 2.2 How the virtue shows in play
@@ -152,6 +156,18 @@ Nell is the narrator voice, so a speaker chip shows her name in the caption (a s
 At most 12 words (the longest are marked and tested). Active, plain, a little witty. No baby talk.
 One idea a line. Ids are `chN.xxx` or `pNN.xxx`; they are used by `story.js`, by voice prefetch and by
 tests. Praise names the effect.
+
+**Openings are one ordered list per chapter**, so a save and the test hook can say exactly where she is
+(`story.at.item`): the opening lines, then one `RITUAL` item (prompt `chN.ritual`, `chN.soft`, then `chN.woke`
+after it), then any lines that follow, then the first puzzle. The lists:
+
+| Chapter | Items in order |
+|---|---|
+| 1 | `ch1.legacy` (only for a migrated save), `ch1.o1` to `ch1.o6`, `RITUAL`, `ch1.woke`, `ch1.hello`, `ch1.o7`, `ch1.o8`, `ch1.o9` |
+| 2 | `ch2.o1` to `ch2.o5`, `RITUAL`, `ch2.woke` |
+| 3 | `ch3.o1` to `ch3.o5`, `RITUAL`, `ch3.woke` |
+| 4 | `ch4.o1` to `ch4.o6`, `RITUAL`, `ch4.woke` |
+| 5 | `ch5.o1` to `ch5.o7`, `RITUAL`, `ch5.woke` |
 
 Line kinds per puzzle: `i` instruction (spoken when the puzzle opens), `s` solved, `h1` hint level 1.
 Generic lines are in 2.8.
@@ -196,8 +212,9 @@ a rose horizon. Mia stands halfway up with a dark lantern. The sleepy star is in
 | ch1.up | narrator | It rises and settles above the hill, for others to see. |
 | ch1.c3 | narrator | The hill is bright again. Look at what you made. |
 
-Choice buttons (chapter 1): "Give it to Mia" (picture: a hand giving a bubble) and "Send it up" (picture:
-a bubble rising). Chapters 2 to 4 use the same pictures with the traveller's name.
+Choice buttons: the first is "Give it to {names}" (picture: a hand giving a bubble) with `{names}` = Mia (chapter 1), Luke and Hugh
+(2), Olivia and Bella (3), Tristan (4); the second is always "Send it up" (picture: a bubble rising). Both pictures and tag
+sizes are equal.
 
 ### 2.5 Chapter 2: Mirror Lake (deep night, aurora)
 
@@ -219,8 +236,8 @@ on the water.
 | p05.h1 | narrator | What do red and green make together? |
 | p05.s | narrator | Red light plus green light makes yellow. |
 | p06.i | narrator | Make rose light. The lens holds only so much. |
-| p06.h1 | narrator | A pale colour is a bright colour with white in it. |
-| p06.s | narrator | Rose! A dim red and dim white make it. |
+| p06.h1 | narrator | Pale colours have white in them. Try the dim lights. |
+| p06.s | narrator | Rose! Those lights add up to just enough. |
 | p06.big | narrator | Too bright. That light will not fit. *(a bubble overflows the lens; once per puzzle)* |
 | p07.i | narrator | Finish the garland. Which colours are missing? |
 | p07.h1 | narrator | What comes after red? Look at the neighbours. |
@@ -355,6 +372,12 @@ in the bare apple tree by the gate.
 | gen.again | narrator | Would you like to play this one again? | a solved puzzle is reopened |
 | gen.change | narrator | Of course. Stars can move. | she changes a spare-star choice |
 | gen.next | narrator | Ready for the next one? | after a puzzle's solved beat, with the Next button |
+| title.begin | narrator | Hello, star keeper. Shall we begin? | title, no save |
+| title.back | narrator | Welcome back, star keeper. | title, with a save |
+| newgame.q | narrator | Start a new game? Your story will go back to the beginning. | S13 |
+| newgame.keep | narrator | Your free-play pictures stay. | S13, second line |
+| gallery.drift | narrator | Let this one drift away? | deleting a picture |
+| gallery.full | narrator | The gallery is full. Let one drift away? | the 13th picture |
 | rest.offer | narrator | That was a long walk. The stars will wait for you. | the pause offer (2.6, S14) |
 | gen.wait | narrator | Take your time. The stars will wait. | only if she presses Hint twice in a row |
 
@@ -456,6 +479,11 @@ One `input.js` listens on the stage root (`pointerdown`, `pointermove`, `pointer
 | Tap-tap | tap a bubble: halo pulses; every socket that can take it glows softly; tap a socket: the bubble floats there along a gentle arc | 420 ms |
 | Take back | drag or tap a placed bubble's sparks in a socket: they gather, a new bubble is blown from the socket and floats out | 400 ms |
 
+**A release is judged by the finger, not by the bubble.** The bubble trails the finger on a spring, so at the
+moment of release it may be a little behind. Socket choice, the snap radius, "over a socket" and the lamp angle all use
+the **finger point** at release (`pointerup` coordinates, or the last `pointermove` if the up event has none). The
+bubble then glides from where it is to where it goes. This also makes a quick scripted drag land correctly.
+
 The pop sound is a soft glass note (7.2). Nothing explodes. The star inside is never "destroyed".
 
 ### 3.4 Sockets by kind
@@ -497,7 +525,13 @@ at 40 percent) with a slow shimmer running along it.
   thread has no line left, the thread).
 - **Solved.** Every line traced: the figure blooms (stars open, lines brighten for 1.2 s), its name rises
   in Comfortaa as a chip, and the `s` line is spoken.
-- **Pointer puzzle** (`pointer`, p10). Touch Merak or Dubhe and drag along the line. The thread leaves
+- **Tap-tap for threads.** A thread can be made without dragging: tap a star (it opens and shows a ring: it
+  is the end star), then tap a neighbour joined by an untraced line (the thread runs there); keep tapping neighbours to
+  go on. Tapping a star that is not the end star and not a neighbour starts a new thread if a spool is left. In the
+  pointer puzzle: tap Merak or Dubhe (the line and beads appear), then tap anywhere along the line: the tip goes to that
+  point (projected onto the line), and a tap on the tip releases it. In free play and her own picture, tap a star, then tap
+  another star to join them.
+- **Pointer puzzle** (`pointer`, p10). Only Merak and Dubhe can be touched (the rest of the Dipper is picture). Touch Merak or Dubhe and drag along the line. The thread leaves
   the pointers locked to their line; the finger only chooses its length (the finger is projected onto
   the line). Small gold beads mark each gap, measured from Dubhe, numbered 1, 2, 3 in tiny circles. A tag at
   the tip says "about 3 gaps". On release the tip snaps to the nearest loose bubble within `snap` (60 chart
@@ -508,11 +542,11 @@ at 40 percent) with a slow shimmer running along it.
 ### 3.6 The lamp and the moon (kind `moon`, mode `lamp`)
 
 Audrey stands at the bottom of the stage looking up; the moon hangs above her; a ring of 150 u radius runs
-round the moon; a lamp (a lantern, 48 px hit) rides the ring. Lamp angle `theta` is 0 at the top (the lamp
+round the moon; a lamp (a lantern, 64 px hit) rides the ring. Lamp angle `theta` is 0 at the top (the lamp
 behind the moon), 90 on her right, 180 at the bottom (behind her), 270 on her left. The moon is drawn lit by
 the lamp: lit fraction `(1 - cos theta) / 2`, lit on the right for theta below 180 and on the left above 180
 (the terminator is an ellipse of half-width `|cos theta|` times the radius). Drag the lamp round the ring;
-a tap on the ring sends the lamp there in 400 ms. Three target moons wait as thumbnails at the top, one after
+a tap on the ring sends the lamp there in 400 ms (the lamp angle is taken from the finger's direction from the moon's centre, never from the lamp's own position). Three target moons wait as thumbnails at the top, one after
 another. A target is met when she releases (or rests for 1.0 s) within the tolerance (25 degrees). Eight small
 tick marks on the ring (one per 45 degrees) are drawn but not labelled.
 
@@ -563,7 +597,10 @@ start of the next line; `lamp` the ring; `ring` the first gap; `bridge` the lant
 ### 3.9 Puzzle life cycle
 
 `intro` (the puzzle slides in; its `i` line is spoken once; she can already act) then `play` then
-`solved` (the beat in 3.7, 2.4 s, then the Next button, 84 px, icon + "Next") then `done`. A puzzle she
+`solved` (the beat in 3.7, 2.4 s, then the Next button, 84 px, icon + "Next") then `done`. Bubbles left in the pool when a puzzle is solved (p01, p03, p05, p06, p07, p14) shimmer, drift up
+and are gone in 1.5 s: they go back to the sky; they are not "spare stars". In p17 the one bubble left (the full white
+star) stays, because it is hers (`ch5.c4`). The **spare star** of chapters 1 to 4 is a new bubble which rises from the
+chapter's lit things in the choice scene; it is not taken from the pool. A puzzle she
 has finished is kept in the save; replaying it later never changes progress. A reload mid-puzzle restores
 the puzzle and every piece (8.3). The speaker button beside the caption repeats the current line, and so
 does a tap on the caption.
@@ -597,7 +634,7 @@ Seventeen puzzles in five chapters. Data below is copied from `docs/puzzle-data.
 - **Capacity, never clamping.** A lantern shows its free spark slots; a lens and a gap lantern hold at most 2 in each of red, green and blue. A bubble that would overflow does not fit (it hovers, shivers and returns). Light is therefore always exact: red + dim white glares, it does not quietly become rose.
 - **Colour values.** A light is `[r, g, b]` with each 0, 1 (dim) or 2 (full). Drawn level: 0 is off, 1 is 55 percent, 2 is 100 percent of the channel, composited with `lighter` onto a dark lens (`#0B0F2A`). Paint is the opposite: each coat keeps, per channel, the smaller of the light and the paint's own value (so yellow `[2,2,0]` over cyan `[0,2,2]` keeps `[0,2,0]`, green).
 - **Names for every mix** (the tag under a lens, and in the star book). `LIGHT_NAMES`, by `rgb` digits: 200 red, 020 green, 002 blue, 220 yellow, 022 cyan, 202 magenta, 222 white, 100 dim red, 010 dim green, 001 dim blue, 110 dim yellow, 011 dim cyan, 101 dim magenta, 111 dim white, 210 orange, 120 lime, 021 mint, 012 sky blue, 102 violet, 201 raspberry, 211 rose, 121 pale green, 112 periwinkle, 221 cream, 122 ice, 212 pink, 000 dark.
-- **Charts.** A chart has a box `[w, h]` and is fitted to its zone with "contain" (zones in 6.10). Positions are real right ascension and declination projected flat, then rotated to read the familiar way up; spacing between stars is stretched so a finger can reach each one (so the shapes are true, the distances are not). p10 alone keeps the pointer geometry honest: Dubhe to Polaris is 5.2 gaps. The verifier checks, in screen pixels, that stars are at least 64 px apart on landscape and portrait (the smallest is p10's pointer gap, 65 px).
+- **Charts.** A chart has a box `[w, h]` and is fitted to its zone with "contain" (zones in 6.10). Positions are real right ascension and declination projected flat, then rotated to read the familiar way up; spacing between stars is stretched so a finger can reach each one (so the shapes are true, the distances are not). p10 alone keeps the pointer geometry honest: Dubhe to Polaris is 5.2 gaps (in p16 the Great Bear's pointers still point at the Pole Star, within 7 degrees, but the distances are stretched). The verifier checks, in screen pixels (charts fitted to the zones of 6.10), that the stars she can touch are at least 64 px apart on landscape and portrait (the smallest are p16's, 67 px in portrait; in p10 only the two pointers are touched, 70 px apart in portrait) and at least 40 px on a phone.
 - **Stars have real names**, shown in the star book only: Alkaid, Mizar, Alioth, Megrez, Phecda, Merak, Dubhe (the Big Dipper); Caph, Schedar, Gamma (the middle one, called only "the middle star"), Ruchbah, Segin (Cassiopeia); Meissa, Betelgeuse, Bellatrix, Alnitak, Alnilam, Mintaka, Saiph, Rigel (Orion).
 - **Seeds.** Starting positions of bubbles come from `hash(puzzleId)` so a reload and the test hook find the same layout.
 
@@ -961,19 +998,20 @@ It is reached from the title ("My Sky"), from every resting scene ("Stay and loo
 of that chapter), and from the chapter list. Nothing is locked: a thing she has not made is simply not there
 yet, and its place is left plain night, not a grey outline or a padlock.
 
-Elements, what makes each appear, and where (stage fractions `x0 y0 x1 y1`; L is landscape, P portrait):
+Elements, what makes each appear, and where (stage fractions `x0 y0 x1 y1`; L is landscape, P portrait; the top band under
+Home, Sound and the tell caption, `y` below .15, is kept clear of stars and figures):
 
 | Element | Appears when | L | P |
 |---|---|---|---|
-| Hill with five lamp posts; a post lights per puzzle p01 (1 post), p02 (2 and 3), p03 (4), p04 (5) | the puzzle is done | `.02 .52 .30 .92` | `.00 .62 .46 .93` |
-| Lake and its reflection (always); jetty with three painted lanterns | p08 | `.28 .68 .60 .90` | `.00 .74 1.0 .90` |
+| Hill with five lamp posts; a post lights per puzzle p01 (1 post), p02 (2 and 3), p03 (4), p04 (5) | the puzzle is done | `.02 .52 .30 .92` | `.00 .70 .46 .94` |
+| Lake and its reflection (always); jetty with three painted lanterns | p08 | `.28 .68 .60 .90` | `.00 .76 1.0 .90` |
 | Aurora ribbons: one per puzzle p05, p06, p07 (a six-colour wheel ribbon), p08 (red, green, blue strands); the colour is the colour she mixed | each puzzle done | `.00 .02 1.0 .30` | `.00 .02 1.0 .28` |
-| The Great Chart: Cassiopeia (p09), Polaris (p10), Big Dipper (p11), Great Thread (p16), drawn with the p16 coordinates | each puzzle done | `.29 .05 .71 .52` | `.30 .05 .98 .45` |
-| Orion | p15 | `.03 .06 .27 .50` | `.03 .08 .29 .42` |
-| Ring of eight moons (four moons on a string from p12, a lamp from p13, the full ring from p14); real moon of tonight at the centre once p14 is done | p12, p13, p14 | ring, `.73 .06 .97 .40` | arc garland of eight moons, `.06 .47 .94 .60` |
-| Bridge with three lit lanterns, river, farm window (home) | p17 | `.55 .60 .97 .80` | `.30 .62 .98 .80` |
+| The Great Chart: Cassiopeia (p09), Polaris (p10), Big Dipper (p11), Great Thread (p16), drawn with the p16 coordinates | each puzzle done | `.32 .15 .72 .56` | `.30 .15 .98 .46` |
+| Orion | p15 | `.14 .16 .30 .54` | `.03 .16 .29 .44` |
+| Ring of eight moons (four moons on a string from p12, a lamp from p13, the full ring from p14); real moon of tonight at the centre once p14 is done | p12, p13, p14 | ring, `.73 .15 .96 .44` | arc garland of eight moons, `.06 .47 .94 .59` |
+| Bridge with three lit lanterns, river, farm window (home) | p17 | `.55 .60 .97 .80` | `.44 .62 .98 .80` |
 | The spare-star marks, one per chapter 1 to 4 | the choice was made (5.3) | near its place | near its place |
-| Her own star picture, with its name in Comfortaa | she finished and named it | centre of the sky, over the chart: `.30 .05 .70 .26` | `.20 .02 .80 .16` |
+| Her own star picture, with its name in Comfortaa | she finished and named it | right of the sky, above the bridge: `.74 .45 .97 .59` | left, above the hill: `.03 .60 .40 .70` |
 | Old bubbles: one small drifting bubble per sky she finished in the old game, at most 30 | a migrated save with `legacy.skies` | anywhere low, drifting | |
 | Travellers' windows: a lit window per traveller, small, on the hill, lake shore, ridge, meadow and farm | the chapter is done | near their place | |
 
@@ -1250,6 +1288,11 @@ facing the scene's light (the scene's rim colour at alpha .5). Rasterised to an 
 state, size) and cached; ponytail, scarf tail, lantern tassel and owl feathers are separate bitmaps rotated on springs
 for secondary motion.
 
+**R14b. Prove the filters first.** In the first art commit rasterise Audrey (idle) through these SVG filters in a WebKit
+cell (Playwright `webkit`; on a real iPad if one is at hand), then look at it. If `feTurbulence` or `feDisplacementMap`
+renders wrongly or slowly there, the fallback keeps the same look without filters: wobble the path data itself with
+`wobblePath` (R2) before it is put in the SVG, and add the grain as a canvas `overlay` pass over the finished bitmap.
+
 **R15. Glow and bloom.** Glows are cached radial sprites. On rest scenes and My Sky only, one soft bloom pass:
 draw L2 to a quarter-size canvas with `lighter` twice, upscale, add at alpha .35.
 
@@ -1262,28 +1305,25 @@ puzzle screens, .42 / .34 on the title and in vignettes**, travellers .26 to .34
 Never place a bubble, lantern or button over a face, and keep the focal light (a lantern, the moon, the big
 title bubble) clear of text.
 
-**S1 Title.**
-- L: sky with aurora in the top 60 percent (violet over rose, teal on the left), a hill and pines along the bottom
-  third, a lake glimpsed at lower right. Light: the afterglow along the horizon right of centre. **Audrey** at
-  `x .10 to .30`, feet on the hilltop at `y .94`, 0.42 H tall, wand raised right, a stream of bubbles rising from
-  the wand across the sky. Nell on a fence post at `x .31 to .40, y .62 to .82`. Focal: one big bubble
-  (radius .15 H) with a gold star at `(.70, .40)`, glowing. **Name lettering** at `x .38 to .97, y .05 to .27`:
-  "Sparkle" in Comfortaa 700, 112 px, fill gradient `#FFE08A` to `#F6B1CC`, 3 px `#FFF1D6` outline, soft glow, set as
-  though written in light; "Pop Sky" beneath at 72 px, with the "o" of "Pop" replaced by a small bubble holding a star; thin
-  thread-lines join little stars at the ends of the letters, like a constellation. Buttons along the
-  bottom right in a row `x .40 to .97, y .80 to .97`: the primary (**Continue** or **Begin**) 112 px bubble with its tag
-  (Continue's tag also shows "Pine Ridge · puzzle 2" at 15 px); then New game, My Sky, Free play (96 x 92 each). Top
-  left Home; top right Grown-ups and Sound.
-- P: name lettering `y .04 to .20`, centred (92 px, 60 px); the big bubble `(.50, .34)` radius .11 H; Audrey
-  `x .03 to .40, y .50 to .96` 0.38 H; Nell on a post `x .72 to .90, y .56 to .72`; the primary button
-  `(.5, .79)`; the other three in a row at `y .90`.
+**S1 Title.** Rectangles in the table below ("Title"). Landscape: a sky with aurora in the top 60 percent (violet over rose,
+teal on the left), a hill and pines along the bottom third, a lake glimpsed at lower right, the afterglow along the horizon right
+of centre. **Audrey** stands on the hilltop, 0.42 H tall, wand raised, a stream of bubbles rising from it across the sky; Nell
+sits on a fence post. The focal light is one big bubble (radius .15 H) with a gold star, glowing. **Name lettering**:
+"Sparkle" in Comfortaa 700, 112 px, fill gradient `#FFE08A` to `#F6B1CC`, 3 px `#FFF1D6` outline, soft glow, set as though
+written in light; "Pop Sky" beneath at 72 px, with the "o" of "Pop" replaced by a small bubble holding a star; thin
+thread-lines join little stars at the ends of the letters, like a constellation. Buttons: the primary (**Continue** or
+**Begin**) a 112 px bubble with its tag (Continue's tag also shows "Pine Ridge · puzzle 2" at 15 px); then **New game**
+(only with a save), **My Sky**, **Free play** (96 x 92 each); top left Home; top right **Grown-ups** and **Sound**. No caption
+panel on the title; the title line (`title.begin` or `title.back`) is spoken and not shown as a panel. Portrait: the lettering
+(92 px and 60 px) is centred at the top, the big bubble below it, Audrey bottom left, Nell on a post right, the primary
+button centred, the other three in a row at the foot.
 
 **S2 Chapter vignette (the opening lines).** The chapter's place at its hour, full screen; Audrey, Nell and the
 traveller in the middle ground as in the chapter's puzzle layout, so the picture does not change when play begins;
 the caption panel at the top; the speaker for the line has a small speaker chip in the panel. Each line is
 tapped to advance (the whole stage is the target, plus a visible **Next** arrow 92 x 92 at bottom right; Next also
-works with Enter). Lines advance only when she taps: no auto-advance. A **Skip** button (icon + word, bottom left,
-92 x 92) jumps to the ritual or, in a replay, to the puzzle. Opening lines are not repeated when she continues
+works with Enter). Lines advance only when she taps: no auto-advance. A **Skip** button (icon + word, 92 x 92, in the Next position's neighbour below the rail column in landscape or at the
+bottom left in portrait) jumps to the `RITUAL` item or, in a replay, to the puzzle. Opening lines are not repeated when she continues
 mid-chapter.
 
 **S3 The waking ritual.** The sleepy star's bubble floats in the middle of the open board area at radius .13 H,
@@ -1292,60 +1332,67 @@ bubble swells to 1.25; on waking it opens with a slow ring and Wick appears from
 (Chapter 1: the bubble sits in a firefly jar on the fence, which opens; 2: floats on the water; 3: hangs frosted on a pine
 bough; 4: inside a dandelion clock; 5: in the bare apple tree.)
 
-**S4a Board, chapter 1 (bond).** Lantern Hill, dusk.
-- L: Audrey `x .03 to .20, y .62 to .96` (.30 H, on the path, wand lifted); Mia `x .80 to .95, y .56 to .94` (.34 H);
-  Nell on a lamp post `x .22 to .30, y .46 to .66`. **Lanterns** hang from a pine branch crossing the top right,
-  zone `x .46 to .97, y .12 to .44`; 1 to 4 lanterns, each r = 78 u (a row with 24 px gaps; four lanterns fill the
-  zone). **Pool** (drifting bubbles) in `x .24 to .78, y .46 to .86`, which keeps clear of the three characters. The
-  bubble fountain for p04 sits at `x .40 to .62, y .86 to .98`. Rail (Undo, Hint, Hear) bottom right.
-- P: lanterns `x .06 to .94, y .12 to .36` (two rows of two for four); pool `x .06 to .94, y .40 to .72`; Audrey
-  `x .02 to .30, y .70 to .96` (.26 H); Mia `x .70 to .98, y .66 to .95`; Nell `x .38 to .54, y .76 to .90` on a post;
-  rail bottom centre.
+**Board rectangles (landscape 1024 x 768 and portrait 768 x 1024).** The canonical rectangles are in
+`docs/layout-rects.mjs`, which checks that in no scene do two overlap (including with the caption, Home, Sound and the
+rail or Next), that nothing leaves the stage, and that Audrey is at least .30 H (landscape) or .26 H (portrait) tall on
+every board. The table is generated from it.
 
-**S4b Board, chapter 2 (light).** Mirror Lake, night.
-- L: lake across `y .55 to 1.0`; Luke and Hugh in the boat `x .66 to .94, y .50 to .84` (they sit at the right);
-  Audrey on the jetty `x .03 to .22, y .60 to .96`; Nell on a mooring post `x .24 to .32, y .52 to .72`. **Lens** (r = 110 u) at
-  `(.46, .34)` over the water; for p07 the garland of seven lanterns runs along `y .12 to .30` across `x .10 to .90`
-  with the two gap lenses (r = 62 u) among them; for p08 the three paper lanterns hang at `y .14 to .34` and the
-  paint pots (bubbles) are in the pool. **Pool** `x .26 to .62, y .52 to .88`. Aurora across the top.
-- P: lens at `(.5, .26)`; garland `y .10 to .26` (lanterns 80 px); boat `x .52 to .98, y .56 to .76`; Audrey and
-  jetty `x .00 to .30, y .70 to .96`; pool `x .06 to .56, y .40 to .66` (kept clear of the boat); Nell `x .32 to .46, y .70 to .84`.
+| Scene | Orientation | Rectangles `x0 y0 x1 y1` (fractions of the stage) |
+|---|---|---|
+| Board, chapter 1 (p01 to p04) | landscape | lanterns `0.46 0.17 0.97 0.44`; pool `0.32 0.46 0.78 0.85`; fountain `0.3 0.87 0.64 0.98`; audrey `0.02 0.62 0.2 0.96`; traveller `0.8 0.55 0.96 0.94`; nell `0.22 0.46 0.3 0.66` |
+| Board, chapter 1 (p01 to p04) | portrait | lanterns `0.05 0.17 0.95 0.5`; pool `0.05 0.52 0.66 0.72`; fountain `0.3 0.74 0.56 0.88`; audrey `0.02 0.72 0.28 0.98`; traveller `0.72 0.54 0.98 0.88`; nell `0.64 0.74 0.71 0.88` |
+| Board, chapter 2 lens (p05, p06) | landscape | lens `0.35 0.2 0.57 0.55`; pool `0.3 0.58 0.64 0.88`; boat `0.66 0.5 0.96 0.86`; audrey `0.02 0.62 0.2 0.96`; nell `0.22 0.52 0.3 0.72` |
+| Board, chapter 2 lens (p05, p06) | portrait | lens `0.34 0.17 0.66 0.43`; pool `0.05 0.46 0.5 0.7`; boat `0.54 0.46 0.98 0.7`; audrey `0.02 0.72 0.28 0.98`; nell `0.32 0.76 0.42 0.9` |
+| Board, chapter 2 garland (p07) | landscape | garland `0.14 0.17 0.9 0.34`; pool `0.3 0.46 0.64 0.88`; boat `0.66 0.5 0.96 0.86`; audrey `0.02 0.62 0.2 0.96`; nell `0.22 0.52 0.3 0.72` |
+| Board, chapter 2 garland (p07) | portrait | garland `0.04 0.17 0.96 0.31`; pool `0.05 0.36 0.5 0.7`; boat `0.54 0.46 0.98 0.7`; audrey `0.02 0.72 0.28 0.98`; nell `0.32 0.76 0.42 0.9` |
+| Board, chapter 2 paint (p08) | landscape | lanterns `0.2 0.17 0.72 0.42`; pool `0.3 0.46 0.64 0.88`; boat `0.66 0.5 0.96 0.86`; audrey `0.02 0.62 0.2 0.96`; nell `0.22 0.52 0.3 0.72` |
+| Board, chapter 2 paint (p08) | portrait | lanterns `0.06 0.17 0.94 0.38`; pool `0.05 0.4 0.5 0.7`; boat `0.54 0.46 0.98 0.7`; audrey `0.02 0.72 0.28 0.98`; nell `0.32 0.76 0.42 0.9` |
+| Board, threads (p09 to p11, p15, p16) | landscape | chart `0.135 0.17 0.78 0.94`; audrey `0.8 0.64 0.96 0.97`; travellers `0.79 0.36 0.98 0.62`; nell `0.84 0.17 0.94 0.33` |
+| Board, threads (p09 to p11, p15, p16) | portrait | chart `0.03 0.16 0.97 0.66`; audrey `0.02 0.68 0.28 0.96`; travellers `0.31 0.7 0.62 0.88`; nell `0.66 0.72 0.78 0.88` |
+| Board, moon string (p12) | landscape | string `0.15 0.17 0.8 0.34`; pool `0.3 0.46 0.7 0.86`; tristan `0.78 0.52 0.98 0.94`; nell `0.19 0.44 0.27 0.62`; audrey `0.02 0.62 0.18 0.96` |
+| Board, moon string (p12) | portrait | string `0.06 0.17 0.94 0.33`; pool `0.06 0.38 0.66 0.68`; tristan `0.7 0.56 0.98 0.88`; nell `0.32 0.74 0.42 0.88`; audrey `0.02 0.72 0.28 0.98` |
+| Board, moon ring (p14) | landscape | ring `0.198 0.23 0.602 0.77`; pool `0.62 0.17 0.97 0.5`; tristan `0.78 0.54 0.98 0.94`; nell `0.62 0.56 0.7 0.76`; audrey `0.02 0.62 0.17 0.96` |
+| Board, moon ring (p14) | portrait | ring `0.167 0.17 0.833 0.67`; pool `0.3 0.7 0.72 0.88`; tristan `0.74 0.68 0.98 0.88`; nell `0.04 0.56 0.14 0.7`; audrey `0.02 0.72 0.28 0.98` |
+| Board, lamp (p13) | landscape | ring `0.32 0.18 0.68 0.66`; audrey `0.38 0.68 0.6 0.99`; thumbs `0.72 0.17 0.97 0.62`; tristan `0.8 0.64 0.97 0.96`; nell `0.14 0.46 0.22 0.66` |
+| Board, lamp (p13) | portrait | ring `0.26 0.17 0.74 0.55`; thumbs `0.06 0.57 0.94 0.67`; audrey `0.26 0.7 0.5 0.98`; tristan `0.7 0.68 0.98 0.88`; nell `0.08 0.7 0.18 0.84` |
+| Board, bridge (p17) | landscape | l1 `0.19 0.27 0.37 0.62`; l2 `0.41 0.23 0.59 0.58`; l3 `0.63 0.27 0.81 0.62`; pool `0.24 0.7 0.88 0.95`; parents `0.84 0.28 0.98 0.46`; audrey `0.02 0.62 0.2 0.96` |
+| Board, bridge (p17) | portrait | l1 `0.07 0.22 0.33 0.46`; l2 `0.37 0.18 0.63 0.42`; l3 `0.67 0.22 0.93 0.46`; pool `0.3 0.62 0.98 0.86`; parents `0.04 0.5 0.3 0.62`; audrey `0.02 0.72 0.28 0.98` |
+| Title | landscape | name `0.36 0.15 0.97 0.36`; bubble `0.58 0.38 0.84 0.66`; audrey `0.1 0.52 0.3 0.94`; nell `0.31 0.62 0.4 0.82`; buttons `0.4 0.8 0.97 0.97`; grownups `0.781 0.021 0.875 0.141` |
+| Title | portrait | name `0.06 0.12 0.94 0.27`; bubble `0.35 0.29 0.65 0.5`; audrey `0.03 0.5 0.36 0.88`; nell `0.72 0.56 0.9 0.72`; primary `0.42 0.74 0.66 0.86`; buttons `0.06 0.89 0.94 0.99`; grownups `0.698 0.016 0.839 0.105` |
+| Resting scene | landscape | audrey `0.03 0.52 0.21 0.92`; traveller `0.76 0.44 0.96 0.9`; nell `0.22 0.48 0.3 0.68`; buttons `0.25 0.84 0.75 0.97` |
+| Resting scene | portrait | audrey `0.03 0.5 0.3 0.84`; traveller `0.7 0.46 0.97 0.84`; nell `0.34 0.56 0.46 0.74`; buttons `0.06 0.87 0.94 0.98` |
+| Choice | landscape | bubble `0.4 0.34 0.6 0.66`; giveBtn `0.14 0.44 0.34 0.72`; upBtn `0.66 0.44 0.86 0.72`; audrey `0.03 0.56 0.12 0.9`; traveller `0.88 0.56 0.98 0.92` |
+| Choice | portrait | bubble `0.32 0.3 0.68 0.46`; giveBtn `0.08 0.5 0.46 0.66`; upBtn `0.54 0.5 0.92 0.66`; audrey `0.03 0.7 0.28 0.98`; traveller `0.72 0.7 0.98 0.98` |
 
-**S4c Board, chapter 3 (thread and pointer).** Pine Ridge, midnight.
-- L: chart zone `x .05 to .71, y .12 to .90` (676 x 600 px at 1024 x 768; see 6.10) over the sky; Audrey
-  `x .76 to .93, y .62 to .96` (.30 H) with the sledge behind; Olivia and Bella `x .72 to .98, y .34 to .66` (smaller, farther
-  back, leaning on the rope, clear of the chart); Nell on a pine bough at the top right,
-  `x .84 to .94, y .12 to .30`. Chart stars are bubbles; the pines frame the chart's edges.
-- P: chart zone `x .03 to .97, y .14 to .76` (722 x 635); the girls and sledge `x .04 to .42, y .76 to .96`
-  (.20 H); Audrey `x .56 to .84, y .72 to .96`.
+Fixed controls, in fractions: landscape home `0.016 0.021 0.109 0.141`; sound `0.891 0.021 0.984 0.141`; caption `0.121 0.021 0.879 0.146`; rail `0.016 0.161 0.109 0.557`; next `0.016 0.161 0.133 0.297`. Portrait home `0.021 0.016 0.146 0.105`; sound `0.854 0.016 0.979 0.105`; caption `0.161 0.016 0.839 0.143`; rail `0.568 0.895 0.979 0.984`; next `0.823 0.883 0.979 0.984`. Chart zones: landscape `0.135 0.17 0.78 0.94`, portrait `0.03 0.16 0.97 0.66`, phone `0.04 0.2 0.96 0.66`.
 
-**S4d Board, chapter 4 (moon).** Moon Meadow, moonrise.
-- Order (p12): the string hangs across the sky at `y .14 to .30`, five hooks over `x .10 to .90`; the
-  large dark moon sits behind, low, at `(.5, .62)` R .20 H, behind everything. Ring (p14): the ring
-  `(.40, .42)` radius .30 H centred in the open sky, slots 72 px. Lamp (p13): the moon at `(.5, .36)` R 88 u, the ring
-  radius 150 u, Audrey centred at the bottom of the stage `(.5, .90)` seen from behind (so she looks up at the moon)
-  `y .66 to .98`, .32 H; the three target thumbnails in a row at the top `y .10 to .22`.
-- L: Tristan and his bike `x .78 to .98, y .52 to .94`; Nell on a birch bough `x .05 to .16, y .50 to .70`; pool at
-  `x .06 to .40, y .50 to .90` (for p12 and p14).
-- P: Tristan `x .66 to .98, y .64 to .95`; pool `x .06 to .62, y .62 to .90`; Audrey `x .02 to .28, y .68 to .96`
-  (except p13, where she is at bottom centre).
 
-**S4e Board, chapter 5 (thread, bridge).** The valley before dawn.
-- Orion (p15, chart 700 x 900) and the Great Thread (p16, chart 1000 x 900): chart zone as chapter 3
-  (L `x .05 to .71, y .12 to .90`; P `x .03 to .97, y .14 to .76`), Mommy and Daddy as two small far figures walking
-  on the snow path at `x .78 to .94, y .30 to .44` (L) or `x .06 to .30, y .78 to .90` (P), with a lantern, getting
-  nearer after each puzzle (p15: far, p16: middle, p17: at the bridge).
-- Bridge (p17): the dark stone bridge arcs across the lower middle `x .08 to .92, y .50 to .70`; three lanterns hang
-  from it at `(.28, .44)`, `(.50, .40)`, `(.72, .44)` (r = 86 u); pool `x .08 to .92, y .72 to .94` (bubbles drifting
-  over the snow, clear of Audrey) in L; in P lanterns `y .24 to .46` over the bridge `y .46 to .62` and pool `y .64 to .84`.
-  Audrey on the near bank `x .02 to .22, y .62 to .96` (L).
+What is where, in words (the rectangles hold the numbers):
 
-**S5 The choice.** The resting-scene background of the chapter, dimmed 20 percent. The left-over bubble floats in
-the middle at radius .13 H. Two equal bubble buttons (112 px bubbles, labels "Give it to Mia" and "Send it up",
-tags up to 220 px wide) to its left and right, 40 px from it. The traveller and Audrey look at the bubble.
-
-**S6 Resting scene.** The chapter place at its quietest, her made things lit; Audrey `x .08 to .28` `.32 H` glad;
-Nell near; the traveller glad; the three buttons in a row `y .84 to .97` centred (landscape: `x .22 to .78`).
+- **Chapter 1 (bond), Lantern Hill at dusk.** Lanterns hang from a pine branch across the top right (r = 78 u; four fill the
+  zone; in portrait two rows of two). The pool of drifting bubbles is the middle band. Mia stands on the path at the right,
+  Nell on a lamp post, Audrey on the path at the left with the wand lifted. The bubble fountain of p04 sits at the foot of the pool.
+- **Chapter 2 (light), Mirror Lake at night.** The lens (r = 110 u) hangs over the water in the middle of the sky area; the
+  garland of seven lanterns (p07) runs across the upper third with its two gap lanterns (r = 62 u) among them; in p08 the three paper
+  lanterns hang in the same band with the paint pots in the pool. The boat with Luke and Hugh is on the right of the water; Audrey
+  on the jetty at the left; Nell on a mooring post. Aurora across the top (behind everything).
+- **Chapter 3 and the thread puzzles of chapter 5.** The chart zone (6.10) holds the figure over the sky; in chapter 3
+  Olivia and Bella lean into the sledge rope at the right (landscape) or below the chart (portrait); in chapter 5 the same
+  rectangle holds Mommy and Daddy as small far figures with a lantern, nearer after each puzzle. Audrey stands at the right
+  (landscape) or the left (portrait). Nell on a pine bough.
+- **Chapter 4 (moon).** Order (p12): the string with five hooks across the upper band, the large dark moon low behind it. Ring
+  (p14): the ring of eight slots in the middle, the five bubbles in the pool top right (landscape) or below (portrait). Lamp
+  (p13): the moon with the ring of the lamp above Audrey, who stands at the bottom of the stage seen from behind (so she
+  looks up at the moon); three target moons as a column of thumbnails (landscape) or a row (portrait). Tristan with his bike
+  at the right; Nell on a birch bough.
+- **Chapter 5 (bridge).** The dark stone bridge arcs across the lower middle (art, not a rectangle); three lanterns hang from it;
+  the pool drifts over the snow below; the parents are small and near the right lantern (landscape) or left (portrait); Audrey on
+  the near bank.
+- **Choice.** The resting-scene background dimmed 20 percent; the new spare bubble floats in the middle at radius .13 H; two
+  equal 112 px bubble buttons to its left and right ("Give it to ..." and "Send it up"; tags up to 230 px wide); Audrey and the
+  traveller look at the bubble.
+- **Resting scene.** The chapter's place at its quietest, her made things lit; Audrey glad, Nell near, the traveller glad; three
+  equal buttons in a row.
 
 **S7 My Sky.** The scene of 5.1. Top left Home (as everywhere), top right Sound; **Back** (icon + word)
 bottom left; **Chapters** and **Free play** buttons bottom right. Audrey and Nell tiny at the hill foot
@@ -1364,11 +1411,13 @@ corner; Back bottom left.
 **S10 Naming.** The sky as background; the picture she made above the keys (L left half, keys right half; P picture
 top, keys below). The name large in Comfortaa under the picture.
 
-**S11 Chapter list.** Five large "windows" (each a framed little scene of the chapter's place, with its traveller,
-its title in Comfortaa, and small dots for its puzzles: a lit dot for done, an empty ring for not yet): L a
-row of five 180 x 300 panels, P a column of five 300 x 150 strips. Tapping a chapter goes to its opening (or to its
-resting scene if finished). **All chapters are always enterable**; chapters she has not reached are shown in
-colour and can be played too. (Nothing is locked; progress continues from the furthest she reached.)
+**S11 Chapter list.** A row (landscape) or column (portrait) of framed "windows", one for each chapter she has **reached**
+(the ones she has finished and the one she is in): a little scene of the place, the traveller, the title in Comfortaa, and
+small dots for its puzzles (a lit dot for done, an empty ring for the rest). The chapters she has not reached are simply
+not drawn: the rest of the row is open sky (no outline, no padlock, no hint of what is coming). Tapping a window's picture
+goes to that chapter's resting scene (a finished one) or to where she was (the current one, same as Continue). Tapping a
+lit dot **replays** that puzzle (a replay is not saved as `cur`, does not change `done` or `choices`, shows `gen.again`, and on a
+reload she lands on the title). Chapters are played in story order; the next one is reached from a resting scene.
 
 **S12 Grown-ups note.** Opened by the small "Grown-ups" button on the title (top right, 96 x 92, an "i" in
 a bubble). A dialog of a frame panel `x .08 to .92, y .10 to .92`, text in Andika 22 px (this is the one reading
@@ -1406,9 +1455,9 @@ and **Keep going**.
 |---|---|---|---|
 | **Home** (house icon + "Home") | top left, `left/top = max(16, safe inset)` | 96 x 92 | always visible, always the same corner; calls `onHome` |
 | **Sound** (speaker icon + "Sound") | top right | 96 x 92 | opens a small sheet with two 120 x 84 toggles: **Voice** (on/off) and **Sound** (on/off, covers ambient bed and effects) |
-| **Caption panel** | top centre between the two | L: width `W - 2 x (16 + 96) - 24`, up to 3 lines at 26 px; P: width the same; phone: a second row under the top buttons | with the speaker chip, the line, and a speaker button (icon + "Hear", 64 x 64) that repeats it; tapping the text also repeats it |
-| **Rail**: Undo, Hint, Hear | puzzle screens, bottom right (L) or bottom centre (P) | 96 x 92 each, 14 px gaps | Hint shows Wick's face; Hear repeats the instruction; Undo is a hand taking a bubble back |
-| **Next** | takes the rail's place after a solved puzzle | 120 x 104 | icon + "Next" |
+| **Caption panel** | top centre between the two (landscape `x 124 to 900, y 16 to 112`, two lines; portrait `x 124 to 644, y 16 to 146`, three lines) | width `W - 2 x (16 + 96) - 24`, 26 px type; phone: a second row under the top buttons, up to four lines | with the speaker chip, the line, and a speaker button (icon + "Hear", 64 x 64) that repeats it; tapping the text also repeats it |
+| **Rail**: Undo, Hint, Hear | puzzle screens: a column under Home at the left edge in landscape (`x 16 to 112, y 124 to 428`), a row at the bottom right in portrait (`x 436 to 752, y 916 to 1008`) | 96 x 92 each, 14 px gaps | Hint shows Wick's face; Hear repeats the instruction; Undo is a hand taking a bubble back |
+| **Next** | takes the rail's place after a solved puzzle (landscape `x 16 to 136, y 124 to 228`; portrait `x 632 to 752, y 904 to 1008`) | 120 x 104 | icon + "Next" |
 | **Spools** | thread puzzles with more than one spool, top of the chart zone | 64 high | icon + "Threads: 2 left" |
 
 Everything is at least 64 px; nothing touches the screen edge (16 px margin plus safe-area); no two labels
@@ -1503,14 +1552,14 @@ exposed skin beyond face and hands; her ponytail is visible in every pose, inclu
 ### 6.10 Zones, units and phones
 
 Stage `W x H` is the visible viewport; all positions are fractions (6.5). **Chart zones** (the rectangles a chart is
-fitted into with "contain"; used by `verify-puzzles.mjs`): landscape `676 x 600` (`x .05 to .71, y .12 to .90` at
-1024 x 768), portrait `722 x 635` (`x .03 to .97, y .14 to .76` at 768 x 1024), phone `366 x 440`. At 1366 x 1024 and
-744 x 1133 the same fractions apply. Phone (390 x 844, portrait rules): captions move to a second row under the
-two top buttons and take up to four lines; the rail (3 x 96) fits in one row; board objects scale with `u` but
-keep the 64 px floor, so on a phone bubbles that would be smaller than 64 px are clamped to 64 px and the pool
-may use two rows; chart puzzles keep every star at least 43 px from its neighbour and rely on the nearest-star hit
-rule (3.5). Nothing may scroll the page: `html, body { overflow: hidden; position: fixed; inset: 0 }`, the stage
-uses `100dvh`.
+fitted into with "contain"; they clear the caption, Home, Sound and the rail; used by `verify-puzzles.mjs`): landscape
+`x .135 to .78, y .17 to .94` = 660 x 591 px at 1024 x 768; portrait `x .03 to .97, y .16 to .66` = 722 x 512 px at
+768 x 1024; phone `x .04 to .96, y .20 to .66` = 359 x 388 px at 390 x 844. At 1366 x 1024 and 744 x 1133 the same
+fractions apply. Phone (390 x 844, portrait rules): captions move to a second row under the two top buttons and take up
+to four lines; the rail (3 x 96) fits in one row; board objects scale with `u` but keep the 64 px floor, so on a phone
+bubbles that would be smaller than 64 px are clamped to 64 px and the pool may use two rows; chart puzzles keep every star
+at least 40 px from its neighbour and rely on the nearest-star hit rule (3.5). Nothing may scroll the page:
+`html, body { overflow: hidden; position: fixed; inset: 0 }`, the stage uses `100dvh`.
 
 ### 6.11 Motion list
 
@@ -1638,10 +1687,9 @@ stops with the page (`visibilitychange`).
 ### 7.4 Voice
 
 Narrator: add one entry to `src/voice/speakers.js`, `NARRATORS['sparkle-pop-sky'] = { voice: 'F4', speed: 0.76,
-pitch: 1 }` (F4 is not used by any cast member and has not been taken by another game's narrator; speed 0.76 is a
-little slower than the others for night). Everyone else comes from `CAST_VOICES` (`audrey`, `mia`, `luke`, `hugh`,
+pitch: 1 }` (F4 is not used by any cast member or by another game's narrator, and `public/voice/supertonic-3-v1/voices/F4.bin` ships and is listed in `scripts/voice/SHA256SUMS`; speed 0.76 is a little slower than the others, for night). Everyone else comes from `CAST_VOICES` (`audrey`, `mia`, `luke`, `hugh`,
 `olivia`, `bella`, `tristan`, `mommy`, `daddy`). Use `createVoice({ audio, game: 'sparkle-pop-sky' })`,
-`voice.prepare([...])` with the title line, the first chapter's opening lines and every instruction line
+`voice.prepare([...])` with `title.begin`, `title.back`, the first chapter's opening lines and every instruction line
 (`i`) so they are cached on first run; `voice.cancel()` before each new line; `voice.destroy()` in `destroy()`. When
 a line's text contains the player's own name for a picture the voice reads the name alone first. The voice is
 never required: every line is also text.
@@ -1666,13 +1714,14 @@ never required: every line is also text.
 {
   v: 2,
   story: {
-    at: { chapter: 1, scene: 'intro', line: 0, puzzle: null },
-    //  chapter 1..5; scene 'intro' | 'ritual' | 'puzzle' | 'choice' | 'rest'; line: index while in 'intro'; puzzle: id while in 'puzzle'
+    at: { chapter: 1, scene: 'opening', item: 0, puzzle: null },
+    //  chapter 1..5; scene 'opening' | 'puzzle' | 'choice' | 'rest'; item: index into the chapter's opening list (2.3; the
+    //  ritual is one item) while in 'opening'; puzzle: id while in 'puzzle'
     done:  ['p01', 'p02'],           // solved ids, unique, only known ids
     woke:  [1],                      // chapters whose waking ritual is done
     rested:[1],                      // chapters finished (the choice was made and the resting scene reached)
     choices: { c1: 'a', c2: null, c3: null, c4: null },   // 'a' give, 'b' send up, null not yet
-    furthest: 1                      // highest chapter she has entered (for the title's Continue label)
+    furthest: 1                      // highest chapter she has entered (Continue label, chapter list)
   },
   cur: null,                         // the puzzle in progress, or { id: 'p03', s: <state, see below> }
   sky: { own: null },                // or { name: 'Kite', stars: [[x, y], ...], edges: [[i, j], ...] }, x and y in 0..1
@@ -1710,14 +1759,14 @@ the same places and any placed piece is where the state says.
    done matching /^(morning|sea|candy|night|snow)-[1-6]$/` (at most 30). The old progress cannot become puzzle progress:
    the games differ. Nell's `ch1.legacy` line and the old bubbles in My Sky honour it.
 4. `v === 2`: sanitise every field independently with defaults; anything of the wrong type becomes its default.
-   `story.at.chapter` clamps to 1..5 and `scene` must be one of the five (else `'intro'`); `done` keeps strings that
-   are known puzzle ids, once each; `woke`, `rested` keep integers 1..5; `choices` keep `'a'`, `'b'` or null;
-   `cur` must name a known puzzle that is not in `done`, and its state passes `restore(kind, def, raw)` or becomes an empty
+   `story.at.chapter` clamps to 1..5, `scene` must be one of the four (else `'opening'`) and `item` is clamped to the chapter's opening list; `done` keeps strings that
+   are known puzzle ids, once each; `woke`, `rested` keep integers 1..5 (a chapter in `rested` must have all its puzzles in `done`; chapter n is only kept if chapter n - 1 is rested); `choices` keep `'a'`, `'b'` or null;
+   `cur` must name a known puzzle that is not in `done` and belongs to `story.at.chapter`, and its state passes `restore(kind, def, raw)` or becomes an empty
    state; `sky.own` and every picture pass `sanitizePicture`; `opts` booleans; `legacy.skies` clamps to 0..30.
 5. `v > 2` or `v < 1`: `fresh()` and back up the raw string.
 6. Consistency pass: a chapter is "rested" only if its puzzles are all done; `story.at` points at a real place
    (if it names a puzzle that is done, it moves to the next one).
-7. A save with no progress (nothing done, `at.scene === 'intro'` and `at.line === 0`, no `cur`) has no Continue; the title
+7. A save with no progress (nothing done, `at.chapter === 1`, `at.scene === 'opening'` and `at.item === 0`, no `cur`) has no Continue; the title
    shows **Begin**.
 
 Fixtures the tests and the gate rely on (must all load without throwing, give a playable state, and after loading a
@@ -1737,15 +1786,15 @@ save with garbage a new move must save cleanly):
 ### 8.4 Continue and New game
 
 - **Continue** (primary on the title when there is progress): its tag shows where she was ("Pine Ridge · puzzle 2",
-  or "Pine Ridge · resting", or "Opening of Moon Meadow"). Pressing it goes to `story.at`: intro at its line, the ritual,
+  or "Pine Ridge · resting", or "Opening of Moon Meadow"). Pressing it goes to `story.at`: the opening at its item (a line, or the ritual),
   the puzzle with `cur` restored (pieces placed, thread trails drawn, lamp where she left it), the choice, or the resting
   scene. A reload in the middle of a puzzle therefore returns there.
 - **New game** (shown only when there is progress): the S13 dialog. **Start again** resets `story`, `cur`, `choices`,
   `opts` stays, `legacy` stays, and **keeps** `sky.own` and `free` (her own star picture and all free-play pictures). It
   returns to the title with **Begin**.
-- **Begin:** a new story (`at = { chapter: 1, scene: 'intro', line: 0 }`).
-- **Chapters** (list, S11) can start any chapter's opening or resting scene without touching `done`; replayed puzzles
-  do not alter `done`, `choices` or `rested`.
+- **Begin:** a new story (`at = { chapter: 1, scene: 'opening', item: 0 }`).
+- **Chapters** (list, S11) go to the resting scene of a finished chapter, or replay a finished puzzle, without touching `done`;
+  replays do not alter `done`, `choices` or `rested` and are not kept in `cur`. Chapters she has not reached are not listed.
 
 ### 8.5 Pictures (free play and her own)
 
@@ -1817,7 +1866,7 @@ squash or rebase; never push.
 
 | File | What it proves |
 |---|---|
-| `test/puzzles.test.js` | for every puzzle: the stored solution plays through the engine to `isSolved`; the solver finds the documented number of solutions (p01 2, p02 2 splits and 5 arrangements, p03 3, p04 six ways, p05 1, p06 2, p07 1 (2 with swapped reds), p08 1 (8 with swapped pots), p09 2, p11 4, p12 one chain (2 with swapped moons), p14 1, p15 480, p16 1152, p17 1); `canFinish` is false for known dead ends; capacity: red + dim white is refused in p06; clasps respected; thread: only existing, untraced lines accepted; spools respected; `spools` equals half the odd stars; every chart spaces stars at least 64 px apart on landscape and portrait zones; p10 window 4.7 to 5.7 holds only Polaris; p16's pointer angle within 20 degrees |
+| `test/puzzles.test.js` | for every puzzle: the stored solution plays through the engine to `isSolved`; the solver finds the documented number of solutions (p01 2, p02 2 splits and 5 arrangements, p03 3, p04 six ways, p05 1, p06 2, p07 1 (2 with swapped reds), p08 1 (8 with swapped pots), p09 2, p11 4, p12 one chain (2 with swapped moons), p14 1, p15 480, p16 1152, p17 1); `canFinish` is false for known dead ends; capacity: red + dim white is refused in p06; clasps respected; thread: only existing, untraced lines accepted; spools respected; `spools` equals half the odd stars; every chart spaces its touchable stars at least 64 px apart on the landscape and portrait zones (p10: the two pointers) and 40 px on the phone zone; p10 window 4.7 to 5.7 holds only Polaris; p16's pointer angle within 20 degrees |
 | `test/engines.test.js` | place, take, undo, serialize and restore round-trip for every state along each stored solution; restoring a state with an illegal piece drops the piece |
 | `test/hints.test.js` | from every state reachable in the bond and light puzzles (breadth-first, depth up to 6), `nextStep` returns a move after which a solution is still reachable (or a `take` when none is); the ladder: idle at 25 s (injected clock) fires one wiggle then at most three; levels 1 to 3 in order; a move resets; level 3 carries out the step and it can be undone |
 | `test/save.test.js` | every fixture in 8.3; 500 random garbage payloads (random JSON fragments and valid-ish objects with random fields) never throw and always give a valid save; `setItem` throwing is survived; backup key written once; migration counts; `continueLabel`; `hasProgress`; Start again keeps `sky.own` and `free`; size cap |
@@ -1828,6 +1877,7 @@ squash or rebase; never push.
 | `test/skymodel.test.js` | each puzzle done adds exactly its element; choices change marks; migrated legacy adds old bubbles (at most 30); a plain save gives plain night |
 | `test/pictures.test.js` | `sanitizePicture` limits and clamps; names sanitise; gallery of 12 refuses the 13th |
 | `test/sfx.test.js` | note tables (`sparkNote(10)` repeats the top note), the limiter drops oldest, no gain above .08, `softNo` shape, free-play note rule (140 ms and 48 ms) with a fake clock and fake audio |
+| `test/layout.test.js` | every rectangle of `layout.js` lies on the stage; no two overlap in any scene in both orientations (the check of `docs/layout-rects.mjs`); Audrey's heights |
 | `test/hit.test.js` | the nearest-star rule (no dead zones), carrying hit radius, and tap-tap selection (with the input hub driven by synthetic events) |
 | kept | `kit-motion`, `kit-touch`, `press`, `audio-session`, `voice-*` |
 | deleted | `pop-sky-float`, `pop-sky-journey`, `pop-sky-sound`, `kit-physics`, `kit-wood`, `physics` |
@@ -1863,17 +1913,28 @@ window.__sparkleTest = {
 };
 ```
 
-`steps` is an array of ready-to-play pointer actions for the **next correct moves** (recomputed after each move;
-if the state is a dead end the first step takes a piece back):
+`steps` is an array of ready-to-play pointer actions for **the next move that carries the story forward**, in viewport CSS
+px, recomputed after every change. It is never empty on a story screen, so one loop can drive the whole game:
+
+| `screen` | `steps` |
+|---|---|
+| `title` | `[tap Begin]`, or `[tap Continue]` when there is a save |
+| `vignette` (an opening line) | `[tap Next]` |
+| `ritual` | `[hold on the sleepy star for ritualMs + 250]` |
+| `puzzle` | the next legal moves towards a solution (if the state is a dead end the first step takes a piece back) |
+| `solved` | `[tap Next]` |
+| `choice` | `[tap choice A]` |
+| `rest` | `[tap Next chapter]` (`[]` after chapter 5) |
+| `dialog`, `mysky`, `studio`, `gallery`, `naming`, `chapters`, `grownups`, `transition` | `[]` (the script uses `rects`) |
 
 | `type` | Fields | Meaning |
 |---|---|---|
 | `tap` | `x, y` | tap here |
-| `drag` | `from: {x, y}, to: {x, y}` | press, move in 12 steps, release (carry, take back, or turn the lamp) |
+| `drag` | `from: {x, y}, to: {x, y}` | press, move in 12 steps, release (carry, take back, or turn the lamp); the release is judged by the finger point (3.3) |
 | `hold` | `x, y, ms` | press and hold (the ritual) |
 | `path` | `points: [{x, y}, ...]` | press at the first, move through the rest, release at the last (a thread; for `pointer`, the points run from Merak through Dubhe to the fifth bead) |
 
-Because every puzzle kind produces the same four action types, `scripts/play.mjs` has no puzzle-specific code.
+Every puzzle kind produces the same four action types, so `scripts/play.mjs` has no puzzle-specific code.
 
 ### 9.5 `scripts/play.mjs` (the gate contract)
 
@@ -1885,22 +1946,26 @@ only (`page.mouse`, through `tap` and `drag`, and `page.mouse.down/up` for holds
 ```text
 S = () => page.evaluate(() => window.__sparkleTest.state())
 mid = r => [r.x + r.w / 2, r.y + r.h / 2]
-act(step):  tap -> tap(x, y);  drag -> drag(from, to);  hold -> mouse move, down, wait ms + 250, up;  path -> move, down, move through points, up
-until(pred, max = 60): loop { s = S(); if pred(s) return s; do one thing; }
+act(step):  tap -> tap(x, y);  drag -> drag(from, to);  hold -> mouse move, down, wait ms, up;  path -> move, down, move through points, up
+settle(): wait 450 ms (longer than the 250 ms save debounce, so a reload cannot beat the save)
 
-1. title: assert screen is 'title' and !hasSave; shot('title'); tap begin.
-2. until screen is 'ritual' or 'puzzle': tap rects.next (advancing the opening lines); shot('vignette') once.
-3. if 'ritual': hold at the star for ritualMs + 250; assert screen leaves 'ritual'.
-4. until done.length >= 2: s = S(); if s.screen === 'solved' tap rects.next; else act(s.steps[0]) (one step, then re-read). shot('p01'), shot('p02') after the solves.
-5. continue: tap rects.next to open p03; act(steps[0]) once; assert placed === 1; shot('p03-half'); mid-puzzle reload():
-   assert screen 'title' and hasSave; shot('title-continue'); tap rects.continue; assert puzzleId === 'p03' and placed === 1; shot('p03-restored');
-   finish p03 (loop of 4); solved = done.length (3).
-6. New game: reload(); assert hasSave; tap rects.newGame; assert screen 'dialog'; shot('new-game'); tap rects.startAgain;
-   assert screen 'title', done.length === 0, !hasSave (Begin is back). reset = true.
+1. title: assert screen 'title' and !hasSave; shot('title'); act(steps[0])   // Begin
+2. loop (max 120 turns) until done.length >= 2:
+       s = S()
+       if s.screen is one of title/vignette/ritual/puzzle/solved/choice/rest: act(s.steps[0]); wait 120 ms
+       (shot('vignette') once, shot('ritual') once, shot('p01') and shot('p02') when each is solved)
+3. keep going until screen is 'puzzle' and puzzleId === 'p03'; act(steps[0]) once; assert placed === 1; shot('p03-half'); settle();
+   reload();  assert screen 'title' and hasSave; shot('title-continue'); act(steps[0]);   // Continue
+   assert screen 'puzzle', puzzleId 'p03', placed === 1; shot('p03-restored');
+   finish p03 by the same loop (the solved count becomes 3).   solved = S().done.length
+4. settle(); reload(); assert hasSave; tap rects.newGame; assert screen 'dialog'; shot('new-game'); tap rects.startAgain;
+   assert screen 'title', done.length === 0 and !hasSave (Begin is back).
 return { solved, continued: true, reset: true }
 ```
 
-The script never presses Home (it would leave the origin). It does not rely on voice or timing beyond the hold.
+Notes. The ritual's hold is the only time the script waits (about 1.2 s). The p01 to p03 solutions need 2 + 5 + 2 drags.
+Chapter 1's opening is 13 items, each a tap. The whole script is well under 60 s. It never presses Home. It does not wait for
+the voice. All drags are judged by the finger point, so a drag that releases 40 ms after its last move still lands.
 
 ### 9.6 Gate notes
 

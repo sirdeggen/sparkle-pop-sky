@@ -17,7 +17,7 @@ export const NEXT = { L: px('L', [16, 124, 136, 228]), P: px('P', [632, 904, 752
 // Zones a chart is fitted into (contain), in fractions; the verifier uses their pixel sizes.
 export const CHART = { L: [0.135, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.20, 0.96, 0.66] };
 
-const S = {
+export const SCENES = {
   // ---- chapter 1 ----
   bond: {
     L: { lanterns: [.46, .17, .97, .44], pool: [.32, .46, .78, .85], fountain: [.30, .87, .64, .98], audrey: [.02, .62, .20, .96], traveller: [.80, .55, .96, .94], nell: [.22, .46, .30, .66] },
@@ -38,8 +38,8 @@ const S = {
   },
   // ---- chapter 3 and the thread puzzles of chapter 5 ----
   thread: {
-    L: { chart: CHART.L, audrey: [.80, .64, .96, .97], girls: [.79, .36, .98, .62], nell: [.84, .17, .94, .33] },
-    P: { chart: CHART.P, audrey: [.02, .68, .28, .96], girls: [.31, .70, .62, .88], nell: [.66, .72, .78, .88] },
+    L: { chart: CHART.L, audrey: [.80, .64, .96, .97], travellers: [.79, .36, .98, .62], nell: [.84, .17, .94, .33] },
+    P: { chart: CHART.P, audrey: [.02, .68, .28, .96], travellers: [.31, .70, .62, .88], nell: [.66, .72, .78, .88] },
   },
   // ---- chapter 4 ----
   moonOrder: {
@@ -74,10 +74,12 @@ const S = {
   },
 };
 
+const S = SCENES;
 const overlap = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0.0005 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0.0005;
 const solvedHud = (o) => ({ ...HUD[o], rail: NEXT[o] });
+const main = import.meta.url === new URL(`file://${process.argv[1]}`).href;
 let bad = 0;
-for (const [scene, byO] of Object.entries(S)) {
+if (main) for (const [scene, byO] of Object.entries(S)) {
   for (const o of ['L', 'P']) {
     const items = { ...(scene === 'title' || scene === 'rest' || scene === 'choice' ? { home: HUD[o].home, sound: HUD[o].sound, ...(scene === 'title' ? {} : { caption: HUD[o].caption }) } : HUD[o]), ...byO[o] };
     const list = [['', items]];
@@ -92,8 +94,7 @@ for (const [scene, byO] of Object.entries(S)) {
   }
 }
 // character heights (fraction of H) the BIBLE asks for: Audrey .30 L / .26 P on boards
-for (const scene of ['bond', 'lens', 'garland', 'paint', 'thread', 'moonOrder', 'moonRing', 'moonLamp', 'bridge']) {
+if (main) for (const scene of ['bond', 'lens', 'garland', 'paint', 'thread', 'moonOrder', 'moonRing', 'moonLamp', 'bridge']) {
   for (const o of ['L', 'P']) { const a = S[scene][o].audrey; const h = a[3] - a[1]; const need = o === 'L' ? 0.30 : 0.26; if (h < need - 0.001) { bad += 1; console.log(`AUDREY TOO SMALL ${scene} ${o}: ${h.toFixed(2)} < ${need}`); } }
 }
-console.log(bad ? `LAYOUT PROBLEMS: ${bad}` : 'LAYOUT OK');
-process.exit(bad ? 1 : 0);
+if (main) { console.log(bad ? `LAYOUT PROBLEMS: ${bad}` : 'LAYOUT OK'); process.exit(bad ? 1 : 0); }
