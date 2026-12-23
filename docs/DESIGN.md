@@ -2033,3 +2033,44 @@ Known limits: the ponytail and scarf do not swing on separate springs (the figur
 - **Art**: lake mirrors the sky (aurora, stars, lamps); empty lens keeps its colour; unlit lanterns keep an ember; seam in chapters 4 and 5 removed (the glow gradient was filled from its own top edge); luminous hero moon clear of Nell; Tristan's helmet pushed back; filled-in bike; birches with bark; the valley has a stone bridge with three lamp posts that light as p15 to p17 are solved; the chapter list shows postcards of the real places.
 - **Disputed**: raising the lake shoreline to make water under 30 percent of the frame. The pool bubbles float on the water, so the water stays; it is filled with reflection instead.
 - **Frame rate**: still boards and decorative scenes idle at 30 frames a second (`'calm'`), moving things at full rate.
+
+### 10.2 Review round 2 (what changed after two more critics played it)
+
+Bugs and play:
+- **Reload mid-puzzle** kept nothing for p04, p05, p06 and p12: `loadSave` stored the restored state and `game.js` restored it a second
+  time. The save now keeps the stored shape (`serialize(def, restore(def, raw))`), and `test/save.test.js` round-trips a placed piece in
+  all 17 puzzles.
+- **A bubble dropped near the left edge** parked under the Hint column. Bubbles taken from the pool now rest inside the pool
+  rectangle, and if the free side cannot be reached they go back where they were picked up.
+- **Tap-tap** joins two stars in free play and in the chapter 5 picture maker (`sel` is no longer set on press), and a thread she has
+  started can be carried on by tapping on the constellation boards (the next star was treated as blocked).
+- **Free play lights** no longer vanish when a second colour is put on them: a light is taken away by its small centre dot only.
+- **The gallery** opens a picture on a click, so it scrolls. The app blocks native touch scrolling (`src/guards.js` stops every
+  touchmove), so `hud.js dragScroll` scrolls the gallery and the grown-ups note by finger drag. Opening a picture keeps the sky she
+  was making, and a full gallery says so after the gallery is drawn.
+- **Light colours**: the primaries are nearly pure and dim is 0.5, so rose is pink (`test/colors.test.js` checks each named hue).
+- **Dialogs** always clear `G.dialogOpen` through `onClose`; the pause offer is only marked offered once it is shown; a poke at a
+  figure on a story page makes her glad, and a tap in the sky only turns the page after 1.4 s.
+- Moon boards have their own gap lines (`p12.gap`, `p14.gap`); a wrong link in the ring is a rose broken string and the two moons
+  that disagree sway; the Big Dipper is the Bear's hip and long tail (tested).
+- **Puzzles**: p05 gains a dim decoy bubble (a first look at dim light); p10's third hint only slides the thread half way, the second
+  press finds the Pole Star; **p09 is now a hunt**: the W is hidden among four stars that are not part of it (`def.hunt`,
+  `def.loose`), the dotted guide appears with the first hint, and a loose star wobbles and says so.
+
+Art:
+- **My Sky** is repainted: layered lantern hill with a lit road and lamps (cached once), her colours as real lanterns over the lake with
+  reflections, a stone bridge with three lamps, gifts as small objects (cottage window, boat lamp, ridge lamp, bike lamp), larger glowing
+  stars with names, a soft aurora (no column stripes; two to four bands at about 0.3 alpha) and her own picture in a gold frame.
+- **Story and resting pages** have a sky: `art/skydress.js` drifts paper lanterns and a star in a big bubble in the upper half; the cast
+  is 22 percent larger on story pages; the grown-ups on the valley bank are 1.3 and 1.45 times a child; the lake's string is real lit
+  lanterns (not grey beads) with reflections; the chapter 1 bough is a pine limb with needled twigs.
+- **Moon Meadow**: a warm cratered moon rises low and clear of the children (a crescent-to-gibbous disc, never a blue plate); the bike is
+  filled, with fenders, shadow and a lit lamp, and is placed so it never touches Nell or the buttons.
+- **Children**: hands are mittens with a thumb and a cuff, heads are 10 percent larger, a rim of light runs down the coat and cheek,
+  Mia holds a real lantern that lights her cheek, Audrey has a thinking pose (hand to chin, elbow out), waiting travellers look thoughtful.
+- Title lanterns, chapter list markers that show lantern, lens, star or moon with a number, a larger New game picture (the question is
+  shown once, not also in the caption), a grown-ups note with a visible More cue, phone fixes (three rest buttons fit, wordmark clear
+  of the pills, shorter lantern string), dry-brush bristles along every hill crest, colour dots on the colour tags.
+
+Disputed: none. Not done: the helper figures still have two poses (idle, glad) plus thinking for waiting travellers, not crouching or
+sitting silhouettes; the ripple reflection of lanterns exists on the lake only.

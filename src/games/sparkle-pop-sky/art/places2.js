@@ -127,7 +127,7 @@ function lakeExtras(ctx, W, H, o, g) {
   const tints = ['#FFB86B', '#FF9FB5', '#FFD27A', '#E8A8FF'];
   const lr = Math.max(8, H * 0.017);
   // on a phone the string is a little shorter in count, so no lantern sits on another
-  const nL = o.phone ? 6 : 12;
+  const nL = o.phone ? 6 : o.port ? 9 : 12;
   for (let i = 0; i < nL; i += 1) {
     const u = (i + 1) / (nL + 2); const x = W * (0.3 + 0.65 * u); const y = sag(u) + lr * 1.3;
     // the reflection: the same lantern turned over about the water line, soft and broken
@@ -221,7 +221,8 @@ export const meadow = makePlace({
     const R = H * (story ? (o.phone ? 0.07 : o.port ? 0.085 : 0.115) : (o.phone ? 0.06 : o.port ? 0.075 : 0.1));
     const mx = story ? (o.rest ? 0.14 : 0.52) : (o.phone ? 0.84 : o.port ? 0.86 : 0.9);
     const my = story ? (o.rest ? (o.phone ? 0.36 : 0.3) : (o.phone ? 0.43 : o.port ? 0.38 : 0.37)) : (o.phone ? 0.37 : o.port ? 0.31 : 0.38);
-    if ((o.state !== 'puzzle' && !o.rest) || o.puzzleId === 'p12' || story) drawMoon(ctx, W * mx, H * my, R, th, { glowAmt: 0.9, hero: true });
+    // in portrait the resting sky is full of her own moons: the big one waits for the landscape page
+    if (o.rest && o.port) { /* no hero moon */ } else if ((o.state !== 'puzzle' && !o.rest) || o.puzzleId === 'p12' || story) drawMoon(ctx, W * mx, H * my, R, th, { glowAmt: 0.9, hero: true });
     drawFireflies(ctx, W, H, t, o, { y0: 0.7, y1: 0.95, n: 6, color: '#E8EEFF' });
   },
 });
