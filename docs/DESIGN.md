@@ -1993,3 +1993,27 @@ it finds in the game folder (including the voice game id string `'sparkle-pop-sk
 - [ ] `prefers-reduced-motion` and hidden-page pauses verified; 60 fps on an iPad-class viewport (a frame under 8 ms in the profile on the busiest board, chapter 2 p07 with aurora).
 - [ ] Voice off and sound off: playable and nothing breaks; voice on: each line speaks once, repeat works.
 - [ ] Old code deleted (grep for each removed export), `matter-js` removed, fonts replaced and `sw.js` REQUIRED correct, icons regenerated and viewed, manifest, index, README, `meta.js` tile done.
+
+## 10. Build status and what the build changed in this design
+
+Everything in sections 0 to 9 is built: five chapters, 17 puzzles, the title with Begin, Continue and New game, hints, voice
+lines, the grown-ups note, save version 2 with migration, My Sky, Sky Studio with a gallery, naming and her own picture,
+icons, manifest, README, tests, `scripts/play.mjs`, and `scripts/check-layout.mjs`. The acceptance gate passes in all four cells.
+
+Where the design was wrong or was changed, and why:
+
+- **Narrator voice.** 7.4 asked for `F4`. The shared voice test (`test/voice-speakers.test.js`) excludes `F4` with `M2` and `M3`
+  as the flat voices, so the narrator is `F3` at speed 0.76 (no cast member uses `F3`, as the test also requires).
+- **`sky.own` shape.** 8.2 shows `{ name, stars: [[x, y]], edges }`, 8.3 says it passes `sanitizePicture`. The build stores it as a
+  full picture (stars as `{ x, y, s, c }`) so the same drawing code serves My Sky, the gallery and free play.
+- **Item numbers for the fountain (p04).** The engine treats an item as the index of its size in `supply.sizes`; saved state still
+  lists sizes (`{ lanterns: [[4, 1], ...] }`).
+- **Spare star and the old save.** A migrated v1 save keeps only `legacy.skies`; nothing else of the arcade survives.
+- **Bubble pills.** Light bubbles show their name; bridge bubbles show "count · colour"; moon bubbles carry their shape only.
+- **Chapter 5 `choice` scene** is the bubble opening, the editor, and naming: `story.at.scene` stays `'choice'` until she has named it.
+- **The first screen shot** of a scene is taken only when the wash has cleared; the test hook reports `transition` until then.
+- **Gate review.** `gate.mjs` skips elements with `pointer-events: none` and only warns about small or off-screen targets, so a
+  pass does not prove label fit or target size; `scripts/check-layout.mjs` and the screenshots did that.
+
+Known limits: the ponytail and scarf do not swing on separate springs (the figure sways as one); Nell's pointing wing is plain;
+the valley's stone bridge is a flat arc.
