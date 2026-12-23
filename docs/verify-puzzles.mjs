@@ -182,7 +182,10 @@ for (const p of PUZZLES) {
   } else if (p.kind === 'moon') {
     if (p.mode === 'order') {
       const seq = p.solution.map((b) => p.moons[b]); check(`${seq}` === `${p.slots}`, `${p.id} stored solution`);
-      row.solutions = 'the two new moons may swap';
+      // the link rule: each moon must be the cycle's next one (phase + 2) after the one before it
+      let chains = 0; const pool = p.moons;
+      (function rec(chain, used) { if (chain.length === p.slots.length) { chains += 1; return; } for (let b = 0; b < pool.length; b++) { if (used.includes(b)) continue; if (chain.length && pool[b] !== (pool[chain[chain.length - 1]] + 2) % 8) continue; rec(chain.concat(b), used.concat(b)); } })([], []);
+      row.solutions = `${chains} chains (the two new moons may swap)`; check(chains === 2, `${p.id} should have exactly one chain up to swapping the two new moons`);
     } else if (p.mode === 'lamp') {
       const ok = p.targets.every((t, i) => angDiff(t, p.solution[i]) <= p.tol);
       const distinct = p.targets.every((t, i) => p.targets.every((u, j) => i === j || angDiff(t, u) > p.tol * 2));

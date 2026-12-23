@@ -259,7 +259,6 @@ bough.
 | p10.s | narrator | The Pole Star shows north. It hardly moves. |
 | p11.i | narrator | Trace every line of the Big Dipper, once only. |
 | p11.h1 | narrator | Some stars have an odd number of lines. Start at one. |
-| p11.stuck | narrator | That thread is stuck. Take it back and start elsewhere. |
 | p11.s | narrator | The Dipper is the Great Bear's body and tail. |
 | ch3.c1 | bella | North! Now we know the way to the cabin. |
 | ch3.c2 | narrator | One star is left over. Where should it go? |
@@ -351,6 +350,7 @@ in the bare apple tree by the gate.
 | gen.gap | narrator | The lantern has a gap. Take a bubble back out. | all placed, wrong total |
 | gen.h2 | narrator | This one will help. | hint level 2 |
 | gen.h3 | narrator | Watch. I will show you one step. | hint level 3 |
+| gen.stuck | narrator | That thread is stuck. Take it back and start elsewhere. | a thread puzzle can no longer be finished |
 | gen.undo | narrator | Taking one back is fine. Mending is part of the work. | first Undo in a chapter |
 | gen.again | narrator | Would you like to play this one again? | a solved puzzle is reopened |
 | gen.change | narrator | Of course. Stars can move. | she changes a spare-star choice |
@@ -492,8 +492,7 @@ at 40 percent) with a slow shimmer running along it.
 - **Spools.** Only puzzles with more than one spool show them: a row of small reels (icon + "Threads: 2 left"),
   top of the chart zone.
 - **Stuck.** After a lift, if lines remain that can no longer all be traced (`canFinish` is false), the end
-  star dims softly, Wick hops to Undo, and the puzzle's `stuck` line is spoken once (`p11.stuck`, or
-  `gen.gap` rephrased as `p11.stuck` for every thread puzzle). Undo takes back the last line (and, if a
+  star dims softly, Wick hops to Undo, and `gen.stuck` is spoken once per puzzle. Undo takes back the last line (and, if a
   thread has no line left, the thread).
 - **Solved.** Every line traced: the figure blooms (stars open, lines brighten for 1.2 s), its name rises
   in Comfortaa as a chip, and the `s` line is spoken.
@@ -567,3 +566,386 @@ start of the next line; `lamp` the ring; `ring` the first gap; `bridge` the lant
 has finished is kept in the save; replaying it later never changes progress. A reload mid-puzzle restores
 the puzzle and every piece (8.3). The speaker button beside the caption repeats the current line, and so
 does a tap on the caption.
+
+## 4. The puzzles
+
+Seventeen puzzles in five chapters. Data below is copied from `docs/puzzle-data.mjs` (the canonical copy); `docs/verify-puzzles.mjs` has proved each one solvable, has checked the stored solution, and prints the counts quoted here. Difficulty is 1 (a four-year-old can) to 10 (an adult will pause).
+
+| Id | Chapter | Puzzle | Kind | New idea | d |
+|---|---|---|---|---|---|
+| p01 | 1 Lantern Hill | Mia's lantern | bond | sparks add up to a number | 1 |
+| p02 | 1 Lantern Hill | Two lanterns, one pool | bond | two lanterns share one pool; every bubble is used | 2 |
+| p03 | 1 Lantern Hill | Friends of ten | bond | friends of ten: a lantern with exactly two clasps | 3 |
+| p04 | 1 Lantern Hill | Five ways | bond | five different ways: no two lanterns the same | 4 |
+| p05 | 2 Mirror Lake | Yellow light | light / add | light adds to light: red and green make yellow | 4 |
+| p06 | 2 Mirror Lake | Rose light | light / add | a dim light and white make a pale colour; the lens holds only so much | 5 |
+| p07 | 2 Mirror Lake | The colour garland | light / garland | a pattern of colours: red, yellow, green, cyan, blue, magenta, and round again | 5 |
+| p08 | 2 Mirror Lake | Paint the lanterns | light / paint | paint takes light away: yellow paint and cyan paint make green paint | 6 |
+| p09 | 3 Pine Ridge | Cassiopeia | thread | a thread of light joins the stars of a real constellation | 4 |
+| p10 | 3 Pine Ridge | The Pole Star | pointer | the two pointer stars show where the Pole Star is: about five gaps on | 5 |
+| p11 | 3 Pine Ridge | The Big Dipper | thread | trace every line once: start at a star with an odd number of lines | 6 |
+| p12 | 4 Moon Meadow | The moon string | moon / order | the moon goes round and round: new, growing, full, shrinking, new | 5 |
+| p13 | 4 Moon Meadow | The lamp and the moon | moon / lamp | the moon is always half lit; the lamp shows how much of the lit half we see | 6 |
+| p14 | 4 Moon Meadow | The ring of eight moons | moon / ring | eight moons in a ring: growing on the right, shrinking on the left | 7 |
+| p15 | 5 The Long Way Home | Orion | thread | some figures need two threads: count the stars with an odd number of lines | 7 |
+| p16 | 5 The Long Way Home | The Great Thread | thread | the Great Thread from the Bear to the Queen: three threads, no more | 9 |
+| p17 | 5 The Long Way Home | Three lanterns on the bridge | bridge | three lanterns need a count and a colour; one bubble stays behind | 10 |
+
+### 4.1 Rules shared by every kind
+
+- **Capacity, never clamping.** A lantern shows its free spark slots; a lens and a gap lantern hold at most 2 in each of red, green and blue. A bubble that would overflow does not fit (it hovers, shivers and returns). Light is therefore always exact: red + dim white glares, it does not quietly become rose.
+- **Colour values.** A light is `[r, g, b]` with each 0, 1 (dim) or 2 (full). Drawn level: 0 is off, 1 is 55 percent, 2 is 100 percent of the channel, composited with `lighter` onto a dark lens (`#0B0F2A`). Paint is the opposite: each coat keeps, per channel, the smaller of the light and the paint's own value (so yellow `[2,2,0]` over cyan `[0,2,2]` keeps `[0,2,0]`, green).
+- **Names for every mix** (the tag under a lens, and in the star book). `LIGHT_NAMES`, by `rgb` digits: 200 red, 020 green, 002 blue, 220 yellow, 022 cyan, 202 magenta, 222 white, 100 dim red, 010 dim green, 001 dim blue, 110 dim yellow, 011 dim cyan, 101 dim magenta, 111 dim white, 210 orange, 120 lime, 021 mint, 012 sky blue, 102 violet, 201 raspberry, 211 rose, 121 pale green, 112 periwinkle, 221 cream, 122 ice, 212 pink, 000 dark.
+- **Charts.** A chart has a box `[w, h]` and is fitted to its zone with "contain" (zones in 6.10). Positions are real right ascension and declination projected flat, then rotated to read the familiar way up; spacing between stars is stretched so a finger can reach each one (so the shapes are true, the distances are not). p10 alone keeps the pointer geometry honest: Dubhe to Polaris is 5.2 gaps. The verifier checks, in screen pixels, that stars are at least 64 px apart on landscape and portrait (the smallest is p10's pointer gap, 65 px).
+- **Stars have real names**, shown in the star book only: Alkaid, Mizar, Alioth, Megrez, Phecda, Merak, Dubhe (the Big Dipper); Caph, Schedar, Gamma (the middle one, called only "the middle star"), Ruchbah, Segin (Cassiopeia); Meissa, Betelgeuse, Bellatrix, Alnitak, Alnilam, Mintaka, Saiph, Rigel (Orion).
+- **Seeds.** Starting positions of bubbles come from `hash(puzzleId)` so a reload and the test hook find the same layout.
+
+### 4.2 Chapter 1: Lantern Hill
+
+#### p01 Mia's lantern (difficulty 1)
+
+- **New idea:** sparks add up to a number.
+- **Board:** One lantern with four ghost sparks. Four bubbles drift: 1, 3, 2, 2 sparks.
+- **Discovery and solutions:** Two answers: 3 + 1 or 2 + 2. Putting 1 and 2 first leaves a gap that nothing fills, so she takes one back and discovers the other road.
+- **Adds to My Sky:** The first lamp post on the hill path lights (warm gold).
+- **Data and stored solution:**
+
+```js
+kind: "bond",
+lanterns: [{"need":4}],
+bubbles: [1,3,2,2],
+solution: [[1,0],[0,0]],
+```
+
+#### p02 Two lanterns, one pool (difficulty 2)
+
+- **New idea:** two lanterns share one pool; every bubble is used.
+- **Board:** Lanterns needing 5 and 6. Five bubbles: 1, 2, 2, 3, 3 (11 sparks, exactly the two needs).
+- **Discovery and solutions:** Every bubble is used. Two splits work: the 5-lantern takes 2 + 3 and the 6-lantern 1 + 2 + 3, or the 5-lantern takes 1 + 2 + 2 and the 6-lantern 3 + 3 (five arrangements, counting which of the two 2s or two 3s). She meets both by moving things round.
+- **Adds to My Sky:** Lamp posts two and three light.
+- **Data and stored solution:**
+
+```js
+kind: "bond",
+lanterns: [{"need":5},{"need":6}],
+bubbles: [1,2,2,3,3],
+solution: [[1,0],[3,0],[0,1],[2,1],[4,1]],
+```
+
+#### p03 Friends of ten (difficulty 3)
+
+- **New idea:** friends of ten: a lantern with exactly two clasps.
+- **Board:** One lantern needing 10, with two clasps (it takes exactly two bubbles). Seven bubbles: 2 to 8.
+- **Discovery and solutions:** Three pairs work: 2 + 8, 3 + 7, 4 + 6. The 5 has no partner (there is only one 5): a lovely thing to notice.
+- **Adds to My Sky:** Lamp post four lights, brighter than the rest.
+- **Data and stored solution:**
+
+```js
+kind: "bond",
+lanterns: [{"need":10,"clasps":2}],
+bubbles: [2,3,4,5,6,7,8],
+solution: [[1,0],[5,0]],
+```
+
+#### p04 Five ways (difficulty 4)
+
+- **New idea:** five different ways: no two lanterns the same.
+- **Board:** Four lanterns, each needing 5. An endless fountain of bubbles of 1, 2, 3 and 4 sparks (a bubble fountain at the foot of the screen blows a fresh bubble of any size when she touches it).
+- **Discovery and solutions:** There are exactly six ways to make five from 1 to 4 (4+1, 3+2, 3+1+1, 2+2+1, 2+1+1+1, 1+1+1+1+1). Any four different ones solve it. A lantern that repeats an earlier one dims, and the two identical sets of sparks are drawn in the same pattern so she can see the match; 4 + 1 and 1 + 4 are the same way ("same friends").
+- **Adds to My Sky:** Lamp post five lights; the hill path is complete.
+- **Data and stored solution:**
+
+```js
+kind: "bond",
+lanterns: [{"need":5},{"need":5},{"need":5},{"need":5}],
+supply: {"sizes":[1,2,3,4],"endless":true},
+distinct: true,
+solution: [[4,1],[3,2],[3,1,1],[2,2,1]],
+```
+
+### 4.3 Chapter 2: Mirror Lake
+
+#### p05 Yellow light (difficulty 4)
+
+- **New idea:** light adds to light: red and green make yellow.
+- **Board:** The lens (target ring: yellow). Three light bubbles: red, green, blue. Two clasps.
+- **Discovery and solutions:** Red and green make yellow. The other two pairs show magenta and cyan on the way, so she meets all three secondary colours by exploring.
+- **Adds to My Sky:** A yellow aurora ribbon appears in the sky above the lake.
+- **Data and stored solution:**
+
+```js
+kind: "light",
+mode: "add",
+lens: {"target":"Y","clasps":2},
+bubbles: ["R","G","B"],
+solution: [0,1],
+```
+
+#### p06 Rose light (difficulty 5)
+
+- **New idea:** a dim light and white make a pale colour; the lens holds only so much.
+- **Board:** The lens (target ring: rose, light vector 2,1,1). Seven bubbles: red, dim red, dim green, dim blue, dim white, green, blue. Three clasps.
+- **Discovery and solutions:** Two roads to rose: dim red + dim white (a tint: a colour with white in it), or red + dim green + dim blue (the same three channels). Red + dim white glares: the lens holds only 2 in each channel.
+- **Adds to My Sky:** A rose ribbon.
+- **Data and stored solution:**
+
+```js
+kind: "light",
+mode: "add",
+lens: {"target":[2,1,1],"clasps":3},
+bubbles: ["R","r","g","b","w","G","B"],
+solution: [1,4],
+```
+
+#### p07 The colour garland (difficulty 5)
+
+- **New idea:** a pattern of colours: red, yellow, green, cyan, blue, magenta, and round again.
+- **Board:** A string of seven lanterns across the bay: red, ?, green, cyan, blue, ?, red. Two gap lanterns (small lenses, two clasps each). Six bubbles: red, red, green, blue, dim white, dim green.
+- **Discovery and solutions:** The colours go round a wheel: red, yellow, green, cyan, blue, magenta, red. Yellow is red + green; magenta is red + blue (which is why there are two reds). The pattern is the clue: nothing tells her the missing colours in words.
+- **Adds to My Sky:** A ribbon of all six colours (a small rainbow wheel in the lake).
+- **Data and stored solution:**
+
+```js
+kind: "light",
+mode: "garland",
+row: ["R","Y","G","C","B","M","R"],
+given: {"0":"R","2":"G","3":"C","4":"B","6":"R"},
+gaps: [1,5],
+clasps: 2,
+bubbles: ["R","R","G","B","w","g"],
+solution: {"1":[0,2],"5":[1,3]},
+```
+
+#### p08 Paint the lanterns (difficulty 6)
+
+- **New idea:** paint takes light away: yellow paint and cyan paint make green paint.
+- **Board:** Three white paper lanterns whose targets are red, green, blue. Six paint pots: yellow, cyan, magenta, yellow, cyan, magenta (two coats at most per lantern).
+- **Discovery and solutions:** Paint takes light away: yellow over cyan lets only green through, yellow over magenta only red, cyan over magenta only blue. All six pots are needed. A single pot shows its own colour first so she sees the stacking.
+- **Adds to My Sky:** Three painted lanterns (red, green, blue) hang from the jetty.
+- **Data and stored solution:**
+
+```js
+kind: "light",
+mode: "paint",
+lanterns: [{"target":"R"},{"target":"G"},{"target":"B"}],
+clasps: 2,
+paints: ["Y","C","M","Y","C","M"],
+solution: [[0,2],[1,3],[4,5]],
+```
+
+### 4.4 Chapter 3: Pine Ridge
+
+#### p09 Cassiopeia (difficulty 4)
+
+- **New idea:** a thread of light joins the stars of a real constellation.
+- **Board:** Five stars in a W. One thread.
+- **Discovery and solutions:** Start at either end. Starting in the middle leaves a line behind; she feels why with the first dead end.
+- **Adds to My Sky:** Cassiopeia is added to the Pine Ridge sky.
+- **Data and stored solution:**
+
+```js
+kind: "thread",
+name: "Cassiopeia",
+box: [1000,600],
+spools: 1,
+stars: {
+  caph: [60,440],
+  schedar: [226,160],
+  gamma: [460,362],
+  ruchbah: [676,261],
+  segin: [940,440],
+},
+edges: [["caph","schedar"],["schedar","gamma"],["gamma","ruchbah"],["ruchbah","segin"]],
+solution: [["caph","schedar","gamma","ruchbah","segin"]],
+```
+
+#### p10 The Pole Star (difficulty 5)
+
+- **New idea:** the two pointer stars show where the Pole Star is: about five gaps on.
+- **Board:** The Big Dipper in its place near the bottom, the two pointer stars (Merak and Dubhe) marked, four loose bubbles far above; Polaris is one of them.
+- **Discovery and solutions:** Follow the pointers. One bubble sits about 2.5 gaps along, another beside the line at 5 gaps but far to the side, one far to the right; only the one at about five gaps on the line is the Pole Star (the thread tip passes within 60 units of it between 4.7 and 5.7 gaps).
+- **Adds to My Sky:** Polaris is added, with a faint line down to the pointers.
+- **Data and stored solution:**
+
+```js
+kind: "pointer",
+name: "The Pole Star",
+box: [1000,700],
+stars: {
+  alkaid: [257,585],
+  mizar: [375,542],
+  alioth: [447,565],
+  megrez: [539,586],
+  phecda: [572,660],
+  merak: [708,635],
+  dubhe: [708,539],
+},
+lonely: {
+  polaris: [743,40],
+  bright: [690,300],
+  lamp: [520,90],
+  far: [900,170],
+},
+from: "merak",
+through: "dubhe",
+answer: "polaris",
+accept: [4.7,5.7],
+snap: 60,
+solution: {"ratio":5.2},
+```
+
+#### p11 The Big Dipper (difficulty 6)
+
+- **New idea:** trace every line once: start at a star with an odd number of lines.
+- **Board:** Seven stars, seven lines (a bowl of four lines and a handle of three). One thread.
+- **Discovery and solutions:** Megrez has three lines and Alkaid one: those are the only two places a single thread can begin and end. Four solutions (two starts, and the bowl either way round). Starting at any other star fails, and she sees the dead end.
+- **Adds to My Sky:** The Big Dipper is added.
+- **Data and stored solution:**
+
+```js
+kind: "thread",
+name: "The Big Dipper",
+box: [1000,640],
+spools: 1,
+stars: {
+  alkaid: [90,294],
+  mizar: [303,216],
+  alioth: [435,258],
+  megrez: [602,296],
+  phecda: [662,430],
+  merak: [910,384],
+  dubhe: [910,210],
+},
+edges: [["alkaid","mizar"],["mizar","alioth"],["alioth","megrez"],["megrez","phecda"],["phecda","merak"],["merak","dubhe"],["dubhe","megrez"]],
+solution: [["alkaid","mizar","alioth","megrez","phecda","merak","dubhe","megrez"]],
+```
+
+### 4.5 Chapter 4: Moon Meadow
+
+#### p12 The moon string (difficulty 5)
+
+- **New idea:** the moon goes round and round: new, growing, full, shrinking, new.
+- **Board:** A string with five hooks. Five moon bubbles: full, new, last quarter, first quarter, new.
+- **Discovery and solutions:** The moon comes round: new, first quarter, full, last quarter, and new again. Only one order links all four gaps; the two new moons may swap.
+- **Adds to My Sky:** Four moons on a string join the meadow sky.
+- **Data and stored solution:**
+
+```js
+kind: "moon",
+mode: "order",
+moons: [4,0,6,2,0],
+slots: [0,2,4,6,0],
+solution: [1,3,0,2,4],
+```
+
+#### p13 The lamp and the moon (difficulty 6)
+
+- **New idea:** the moon is always half lit; the lamp shows how much of the lit half we see.
+- **Board:** The ring, the lamp, the moon, three target thumbnails: a growing half, a full moon, a thin shrinking crescent.
+- **Discovery and solutions:** She finds, by moving the lamp, that the moon is always half lit and what we see depends on where the lamp is. Targets at 90, 180 and 315 degrees, tolerance 25.
+- **Adds to My Sky:** A small lamp joins the ring of moons.
+- **Data and stored solution:**
+
+```js
+kind: "moon",
+mode: "lamp",
+targets: [90,180,315],
+tol: 25,
+solution: [90,180,315],
+```
+
+#### p14 The ring of eight moons (difficulty 7)
+
+- **New idea:** eight moons in a ring: growing on the right, shrinking on the left.
+- **Board:** A ring of eight slots with five moons in place (new, first quarter, full, waning gibbous, last quarter) and gaps at 1, 3 and 7. Five bubbles: waning crescent, waxing crescent, waning gibbous, waxing gibbous, first quarter.
+- **Discovery and solutions:** The two decoys (a second waning gibbous and a second first quarter) are the right shapes in the wrong places. The mirror pair (waxing and waning crescent, waxing and waning gibbous) is the heart of it: growing on the right, shrinking on the left.
+- **Adds to My Sky:** The ring of eight moons is complete, and the real moon of tonight appears at its centre.
+- **Data and stored solution:**
+
+```js
+kind: "moon",
+mode: "ring",
+given: {"0":0,"2":2,"4":4,"5":5,"6":6},
+gaps: [1,3,7],
+bubbles: [7,1,5,3,2],
+solution: {"1":1,"3":3,"7":7},
+```
+
+### 4.6 Chapter 5: The Long Way Home
+
+#### p15 Orion (difficulty 7)
+
+- **New idea:** some figures need two threads: count the stars with an odd number of lines.
+- **Board:** Eight stars, ten lines (a head, shoulders, a belt, a hourglass), two threads. Betelgeuse is a little red, Rigel a little blue-white.
+- **Discovery and solutions:** Four stars have three lines (Betelgeuse, Bellatrix, Alnitak, Mintaka), so two threads are needed and enough: 480 sequences solve it. One thread cannot (she will try).
+- **Adds to My Sky:** Orion is added.
+- **Data and stored solution:**
+
+```js
+kind: "thread",
+name: "Orion",
+box: [700,900],
+spools: 2,
+stars: {
+  meissa: [347,80],
+  betelgeuse: [160,175],
+  bellatrix: [441,216],
+  alnitak: [235,566],
+  alnilam: [337,500],
+  mintaka: [431,419],
+  saiph: [229,820],
+  rigel: [540,765],
+},
+edges: [["meissa","betelgeuse"],["meissa","bellatrix"],["betelgeuse","bellatrix"],["betelgeuse","alnitak"],["bellatrix","mintaka"],["alnitak","alnilam"],["alnilam","mintaka"],["alnitak","saiph"],["mintaka","rigel"],["saiph","rigel"]],
+solution: [["betelgeuse","meissa","bellatrix","betelgeuse","alnitak","alnilam","mintaka","bellatrix"],["alnitak","saiph","rigel","mintaka"]],
+```
+
+#### p16 The Great Thread (difficulty 9)
+
+- **New idea:** the Great Thread from the Bear to the Queen: three threads, no more.
+- **Board:** The Great Bear, the Pole Star and Cassiopeia on one chart, 13 lines, three threads. Dubhe is joined to Polaris and Polaris to the middle star of the W.
+- **Discovery and solutions:** Six stars have an odd number of lines, so three threads are the least possible, and 1,152 sequences solve it. Two threads never do. Adults pause here: a thread may pass through a star many times.
+- **Adds to My Sky:** The Great Thread glows from the Bear through the Pole Star to the Queen.
+- **Data and stored solution:**
+
+```js
+kind: "thread",
+name: "The Great Thread",
+box: [1000,900],
+spools: 3,
+stars: {
+  alkaid: [207,715],
+  mizar: [388,649],
+  alioth: [500,684],
+  megrez: [642,717],
+  phecda: [693,831],
+  merak: [904,791],
+  dubhe: [904,644],
+  polaris: [864,304],
+  caph: [247,203],
+  schedar: [350,29],
+  gamma: [495,155],
+  ruchbah: [629,92],
+  segin: [793,203],
+},
+edges: [["alkaid","mizar"],["mizar","alioth"],["alioth","megrez"],["megrez","phecda"],["phecda","merak"],["merak","dubhe"],["dubhe","megrez"],["dubhe","polaris"],["polaris","gamma"],["caph","schedar"],["schedar","gamma"],["gamma","ruchbah"],["ruchbah","segin"]],
+solution: [["alkaid","mizar","alioth","megrez","phecda","merak","dubhe","megrez"],["dubhe","polaris","gamma","schedar","caph"],["gamma","ruchbah","segin"]],
+```
+
+#### p17 Three lanterns on the bridge (difficulty 10)
+
+- **New idea:** three lanterns need a count and a colour; one bubble stays behind.
+- **Board:** The bridge with three lanterns: 10 sparks of white light, 6 of magenta, 7 of blue. Eight bubbles. One must stay behind. Each lantern holds up to three bubbles; no channel may pass 2.
+- **Discovery and solutions:** Exactly one arrangement works. The full white bubble (5 sparks) is a trap: nothing can complete the white lantern around it, so it is the one left over. White comes from a dim red, cyan and a second dim red (1 + 5 + 4 = 10). Twenty-five groups have the right count and wrong colour; five have the right colour and wrong count.
+- **Adds to My Sky:** Three lit lanterns on the bridge; the spare white star becomes her first star.
+- **Data and stored solution:**
+
+```js
+kind: "bridge",
+lanterns: [{"need":10,"target":"W"},{"need":6,"target":"M"},{"need":7,"target":"B"}],
+maxPer: 3,
+bubbles: [{"n":1,"l":"r"},{"n":5,"l":"b"},{"n":5,"l":"C"},{"n":2,"l":"R"},{"n":4,"l":"r"},{"n":2,"l":"b"},{"n":4,"l":"B"},{"n":5,"l":"W"}],
+solution: {"0":[0,2,4],"1":[3,6],"2":[1,5],"spare":7},
+```
+
+
