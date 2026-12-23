@@ -16,9 +16,9 @@ export function drawMoon(ctx, x, y, R, theta, { glowAmt = 1, alpha = 1, hero = f
   ctx.globalAlpha *= alpha;
   if (glowAmt > 0 && frac > 0.02) glow(ctx, 0, 0, R * 2.2, '#FFE6A8', 0.25 * frac * glowAmt);
   // the hero moon is never a hole in the sky: a pale halo, earthshine on the dark side and a bright rim
-  if (hero) { glow(ctx, 0, 0, R * 3.4, '#9DB8F0', 0.3); glow(ctx, 0, 0, R * 1.7, '#CFE0FF', 0.22); }
+  if (hero) { glow(ctx, 0, 0, R * 3.6, '#B9C6F0', 0.3); glow(ctx, 0, 0, R * 1.8, '#FFE9B8', 0.28); }
   // dark side
-  ctx.fillStyle = hero ? '#3A4A8C' : '#1D2552';
+  ctx.fillStyle = hero ? '#3C4878' : '#1D2552';
   ctx.beginPath();
   ctx.arc(0, 0, R, 0, TAU);
   ctx.fill();
@@ -52,17 +52,26 @@ export function drawMoon(ctx, x, y, R, theta, { glowAmt = 1, alpha = 1, hero = f
     if (flip) ctx.scale(-1, 1);
     const g = ctx.createRadialGradient(-R * 0.2, -R * 0.2, 0, 0, 0, R * 1.05);
     g.addColorStop(0, '#FFF8E6');
-    g.addColorStop(1, '#E3E8FF');
+    g.addColorStop(1, hero ? '#F3E3BC' : '#E3E8FF');
     ctx.fillStyle = g;
     ctx.fillRect(-R, -R, R * 2, R * 2);
-    ctx.fillStyle = 'rgba(120,130,170,0.14)';
-    for (const [mx, my, mr] of MARIA) { ctx.beginPath(); ctx.arc(mx * R, my * R, mr * R, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = hero ? 'rgba(150,140,130,0.1)' : 'rgba(120,130,170,0.14)';
+    for (const [mx, my, mr] of MARIA) { ctx.beginPath(); ctx.arc(mx * R, my * R, mr * R * (hero ? 0.8 : 1), 0, TAU); ctx.fill(); }
     ctx.restore();
   } else {
     ctx.fillStyle = 'rgba(120,130,190,0.12)';
     for (const [mx, my, mr] of MARIA) { ctx.beginPath(); ctx.arc(mx * R, my * R, mr * R, 0, TAU); ctx.fill(); }
   }
-  ctx.strokeStyle = hero ? 'rgba(214,228,255,0.8)' : 'rgba(205,184,255,0.45)';
+  if (hero) {
+    // craters: a dark pocket with a bright lip, on the lit and the earthshine side alike
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.clip();
+    for (const [mx, my, mr] of [[-0.18, 0.1, 0.12], [0.3, -0.25, 0.09], [0.05, 0.5, 0.1], [-0.5, -0.25, 0.07], [0.52, 0.28, 0.08], [-0.05, -0.45, 0.06]]) {
+      ctx.fillStyle = 'rgba(70,80,130,0.22)'; ctx.beginPath(); ctx.arc(mx * R, my * R, mr * R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = Math.max(1, R * 0.015); ctx.beginPath(); ctx.arc(mx * R - mr * R * 0.12, my * R - mr * R * 0.12, mr * R, 0.6, 3.5); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.strokeStyle = hero ? 'rgba(255,238,200,0.8)' : 'rgba(205,184,255,0.45)';
   ctx.lineWidth = Math.max(1, R * (hero ? 0.05 : 0.04));
   ctx.beginPath();
   ctx.arc(0, 0, R, 0, TAU);

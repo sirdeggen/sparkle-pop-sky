@@ -326,9 +326,26 @@ export function parentsSprite(heightPx, dpr, rim = '#F6B1CC') {
   return sprite(`parents|${rim}`, () => ({ inner: parentsGroup(), box: { left: -280, right: 280, top: -600, bottom: 20 }, rim }), heightPx / 380, dpr);
 }
 const bikeGroup = () => {
-  const wheel = (cx) => `<circle cx="${cx}" cy="-60" r="58" fill="none" stroke="#1B1E3C" stroke-width="15"/><circle cx="${cx}" cy="-60" r="58" fill="none" stroke="#6C7AA8" stroke-width="9"/><path d="M${cx - 44} -84 A52 52 0 0 1 ${cx + 6} -112" stroke="#C9D4F0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="${cx}" cy="-60" r="46" fill="none" stroke="#B9C4E8" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map((q) => `<path d="M${cx} -60 L${cx + 46 * Math.cos(q * 1.0472)} ${-60 + 46 * Math.sin(q * 1.0472)}" stroke="#B9C4E8" stroke-width="2" opacity=".8"/>`).join('')}<circle cx="${cx}" cy="-60" r="10" fill="#E8C76A"/><circle cx="${cx}" cy="-60" r="4" fill="#7A5A2A"/>`;
+  const wheel = (cx) => `<ellipse cx="${cx}" cy="0" rx="62" ry="9" fill="#05030F" opacity=".35"/>
+    <circle cx="${cx}" cy="-60" r="56" fill="#222652"/><circle cx="${cx}" cy="-60" r="45" fill="#2C3366" opacity=".0"/>
+    <circle cx="${cx}" cy="-60" r="49" fill="none" stroke="#8E9BD0" stroke-width="5"/>
+    <path d="M${cx - 50} -76 A55 55 0 0 1 ${cx + 8} -113" stroke="#E8EEFF" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((q) => `<path d="M${cx} -60 L${cx + 46 * Math.cos(q * 0.7854)} ${-60 + 46 * Math.sin(q * 0.7854)}" stroke="#C3CCEE" stroke-width="1.8" opacity=".8"/>`).join('')}
+    <circle cx="${cx}" cy="-60" r="9" fill="#E8C76A"/><circle cx="${cx}" cy="-60" r="3.5" fill="#7A5A2A"/>`;
   const frame = 'M0 -60 L70 -150 L160 -60 M70 -150 L116 -150 L160 -60 M60 -150 L46 -178 M116 -150 L124 -188 L148 -188 M70 -150 L0 -60';
-  return `<g transform="translate(-300 0)">${wheel(0)}${wheel(160)}<path d="${frame}" stroke="#7A1F2A" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${frame}" stroke="#E0505A" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 -146 L114 -146" stroke="#FF9A9E" stroke-width="3" stroke-linecap="round"/><rect x="26" y="-188" width="46" height="13" rx="6" fill="#3A2A22"/><path d="M120 -190 L152 -190" stroke="#2A2A3A" stroke-width="9" stroke-linecap="round"/><circle cx="70" cy="-62" r="9" fill="#E8C76A"/></g>`;
+  return `<g transform="translate(-215 0)">
+    <defs><radialGradient id="bl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".85"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient></defs>
+    ${wheel(0)}${wheel(160)}
+    <path d="M-52 -92 A56 56 0 0 1 36 -112" stroke="#B0303C" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M110 -112 A56 56 0 0 1 206 -88" stroke="#B0303C" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="${frame}" stroke="#6C1621" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${frame}" stroke="#E0505A" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M72 -148 L114 -148 M4 -62 L66 -142" stroke="#FFB0B4" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <rect x="22" y="-192" width="52" height="15" rx="7" fill="#3A2A22"/><path d="M30 -190 H66" stroke="#7A5A48" stroke-width="3" opacity=".6"/>
+    <path d="M118 -192 L156 -192" stroke="#1E1E2C" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="70" cy="-62" r="12" fill="#C9A24A"/><circle cx="70" cy="-62" r="5" fill="#7A5A2A"/>
+    <circle cx="170" cy="-170" r="64" fill="url(#bl)"/><ellipse cx="160" cy="-172" rx="13" ry="10" fill="#FFF1B8"/><path d="M147 -172 h-6" stroke="#C9A24A" stroke-width="3"/>
+  </g>`;
 };
 export function tristanSprite(state, heightPx, dpr, rim = '#E8EEFF') {
   return sprite(`tristan|${state}|${rim}`, () => {

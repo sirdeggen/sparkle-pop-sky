@@ -208,10 +208,14 @@ export const meadow = makePlace({
   live(ctx, W, H, t, o) {
     // the big low moon that borrows its light, growing as the puzzles are done
     const prog = o.progress || 0;
-    const th = o.rest ? 180 : [35, 90, 180, 180][Math.min(3, prog)];
-    // low on the right, clear of Nell, the ring and the figures; during the lamp and the ring the moon is the puzzle
-    const R = H * (o.phone ? 0.06 : o.port ? 0.075 : 0.1);
-    if ((o.state !== 'puzzle' && !o.rest) || o.puzzleId === 'p12') drawMoon(ctx, W * (o.phone ? 0.84 : o.port ? 0.86 : 0.9), H * (o.phone ? 0.37 : o.port ? 0.31 : 0.38), R, th, { glowAmt: 0.9, hero: true });
+    const story = o.state === 'vignette' || o.rest;
+    const th = o.rest ? 180 : o.state === 'vignette' ? 125 : [35, 90, 180, 180][Math.min(3, prog)];
+    // on the story pages the moon rises low over the meadow, clear of the children, a warm disc with craters and a halo;
+    // during the puzzles it keeps to the right, out of the boards
+    const R = H * (story ? (o.phone ? 0.07 : o.port ? 0.085 : 0.115) : (o.phone ? 0.06 : o.port ? 0.075 : 0.1));
+    const mx = story ? (o.rest ? 0.14 : 0.52) : (o.phone ? 0.84 : o.port ? 0.86 : 0.9);
+    const my = story ? (o.rest ? (o.phone ? 0.36 : 0.3) : (o.phone ? 0.43 : o.port ? 0.38 : 0.37)) : (o.phone ? 0.37 : o.port ? 0.31 : 0.38);
+    if ((o.state !== 'puzzle' && !o.rest) || o.puzzleId === 'p12' || story) drawMoon(ctx, W * mx, H * my, R, th, { glowAmt: 0.9, hero: true });
     drawFireflies(ctx, W, H, t, o, { y0: 0.7, y1: 0.95, n: 6, color: '#E8EEFF' });
   },
 });

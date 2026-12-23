@@ -78,7 +78,7 @@ export function createActors(S) {
     // travellers and Nell are behind Audrey in the picture
     const tr = A.showTraveller ? travellerRect() : null;
     if (tr) {
-      const vs = A.mode === 'vignette' ? 1.22 : 1;
+      const vs = A.mode === 'vignette' && A.chapter !== 4 ? 1.22 : 1;
       const h = hp(tr) * vs;
       const cx = tr.x + tr.w / 2 - (A.chapter === 5 && !S.port ? S.W * 0.025 : 0); const fy = tr.y + tr.h;
       const bob = S.reduced ? 0 : Math.sin(t * 1.7) * 0.004;
@@ -146,7 +146,10 @@ export function createActors(S) {
     // on the story page the two children on the sledge have the whole snowy bank to the left
     if (A.mode === 'vignette' && A.chapter === 3 && O() === 'L') return { x: S.W * 0.05, y: S.H * 0.6, w: S.W * 0.3, h: S.H * 0.32 };
     const name = sc.traveller ? 'traveller' : sc.boat ? 'boat' : sc.travellers ? 'travellers' : sc.tristan ? 'tristan' : sc.parents ? 'parents' : null;
-    return name ? R(name) : null;
+    const r = name ? R(name) : null;
+    // Tristan's bike reaches far to the left: on the resting scene he stands higher up the meadow, so it clears the three buttons
+    if (r && A.chapter === 4 && (A.mode === 'rest' || A.mode === 'choice') && O() === 'L') return { ...r, y: r.y - S.H * 0.12 };
+    return r;
   }
   A.travellerRect = travellerRect;
   void sprites; void TAU;
