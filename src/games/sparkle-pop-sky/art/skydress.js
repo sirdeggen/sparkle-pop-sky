@@ -50,3 +50,10 @@ export const TITLE_SLOTS = {
   P: [[.1, .33, .9], [.88, .35, .9], [.2, .43, .7], [.8, .44, .7]],
   phone: [[.12, .4, .8], [.88, .42, .8]],
 };
+
+/** Free play: a few lanterns at the right and the top, away from the toolbar, so the open sky is never quite bare. */
+export const STUDIO_SLOTS = {
+  L: [[.92, .24, .9], [.85, .42, .7], [.62, .18, .6]],
+  P: [[.1, .3, .9], [.9, .3, .9], [.84, .46, .7]],
+  phone: [[.1, .42, .8], [.9, .44, .8]],
+};

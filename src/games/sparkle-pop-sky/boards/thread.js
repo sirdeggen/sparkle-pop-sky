@@ -28,6 +28,8 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
   };
   const fx = { pulses: [], glow: null, wick: null, shiver: new Map(), openAt: new Map(), stuckSaid: false, solvedAt: 0, lines: new Map(), beadSay: null, wob: new Map() };
   let ray = null; // pointer puzzle: { t }
+  let loosePos = []; // stars in the sky which are not part of the figure (a hunt)
+  let guided = !def.hunt; // a hunt shows its dotted guide only after a hint
   const R = () => 26 * S.u;
 
   // boards with several threads keep a line above the chart for the 'Threads: n left' tag, clear of the top star
@@ -36,6 +38,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     fit = fitChart(def.box, zoneFor(), S.phone || S.port ? 0.3 : 0.12);
     pos = {};
     for (const [id, p] of Object.entries(def.stars)) pos[id] = toScreen(fit, p);
+    loosePos = (def.loose || []).map((p) => toScreen(fit, p));
     if (isPointer) { for (const [id, p] of Object.entries(def.lonely)) pos[id] = toScreen(fit, p); }
   }
   compute();
@@ -116,7 +119,12 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
       S.wake();
       return;
     }
-    if (!star) { downAt.empty = true; return; }
+    if (!star) {
+      // a star of the sky that is not in this figure: it wobbles and says so, once
+      const lone = loosePos.length ? nearestStar(p, Object.fromEntries(loosePos.map((q, i) => [`loose${i}`, q])), radius()) : null;
+      if (lone) { fx.shiver.set(lone, performance.now()); sfx.softNo(); if (!fx.looseSaid) { fx.looseSaid = true; say?.('p09.d'); } }
+      downAt.empty = true; return;
+    }
     const end = threadEnd(s);
     if (star === end) { live = { from: star, x: p.x, y: p.y, stretch: 1 }; pend = null; }
     else if (s.trails.length < def.spools) { live = { from: star, x: p.x, y: p.y, stretch: 1 }; pend = star; fx.openAt.set(star, performance.now()); sfx.pick(); }
@@ -183,6 +191,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
   }
   function hint(level) {
     const now = performance.now();
+    guided = true;
     if (isPointer) {
       const B = pos[def.through];
       const tip = chartUnitsFromRatio(def.solution.ratio);
@@ -270,7 +279,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     const stars = def.stars;
     const ghost = (a, b) => { ctx.save(); ctx.setLineDash([3, 10]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(232,220,255,0.85)'; ctx.lineWidth = 3.6 * S.u; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); };
     if (isPointer) return framePointer(ctx, t, now, ghost);
-    for (const [a, b] of def.edges) ghost(pos[a], pos[b]);
+    if (guided) for (const [a, b] of def.edges) ghost(pos[a], pos[b]);
     const tr = traced();
     for (const [a, b] of def.edges) if (tr.has(edgeKey(a, b))) { const f = fx.lines.get(edgeKey(a, b)); thread(ctx, pos[a], pos[b], t, f ? Math.min(1, (now - f) / 200 + 0.2) : 1, 0.0); }
     if (live && downAt) {
@@ -283,6 +292,7 @@ export function createThreadBoard({ S, def, state, sfx, say, onChange, onSolved,
     if (tapSel) open.add(tapSel);
     if (solvedFired) Object.keys(stars).forEach((id) => open.add(id));
     for (const id of Object.keys(stars)) drawStarNode(ctx, id, pos[id], t, now, open.has(id));
+    loosePos.forEach((q, i) => drawStarNode(ctx, `loose${i}`, q, t, now, false));
     if (solvedFired) {
       bloom = Math.max(0, bloom - dt / 2400);
       const names = Object.values(pos);

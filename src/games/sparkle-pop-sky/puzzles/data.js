@@ -62,6 +62,8 @@ export const PUZZLES = [
   // ---- Chapter 3: constellations ----
   { id: 'p09', ch: 3, kind: 'thread', d: 4, idea: 'a thread of light joins the stars of a real constellation',
     name: 'Cassiopeia', box: [1000, 600], spools: 1,
+    // a hunt: four other stars are in the sky and are not part of the W; the dotted guide only comes with a hint
+    hunt: true, loose: [[140, 90], [610, 60], [330, 500], [820, 530]],
     stars: { caph: [60, 440], schedar: [226, 160], gamma: [460, 362], ruchbah: [676, 261], segin: [940, 440] },
     edges: [['caph', 'schedar'], ['schedar', 'gamma'], ['gamma', 'ruchbah'], ['ruchbah', 'segin']],
     solution: [['caph', 'schedar', 'gamma', 'ruchbah', 'segin']] },

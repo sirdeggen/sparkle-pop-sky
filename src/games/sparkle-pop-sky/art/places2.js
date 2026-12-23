@@ -9,7 +9,7 @@ import { grassTufts, paintBirch, paintHill, paintPine, pineRow, ridge, ridgeY, g
 import { drawFireflies } from './places.js';
 import { drawMoon } from './moonart.js';
 import { drawLantern } from './lantern.js';
-import { skyDress } from './skydress.js';
+import { skyDress, STUDIO_SLOTS } from './skydress.js';
 
 const grainOn = (ctx, W, H, seed) => applyGrain(ctx, 0, 0, W, H, { overlay: 0.1, multiply: 0.05, seed });
 const sceneRect = (name, key, W, H, port, phone) => { const fr = SCENES[name]?.[phone ? 'phone' : port ? 'P' : 'L']?.[key]; return fr ? rectOf(fr, W, H) : null; };
@@ -59,7 +59,11 @@ export function makePlace(cfg) {
       cfg.extras?.(ctx, W, H, o, g);
       grainOn(ctx, W, H, 4);
     },
-    live(ctx, W, H, t, o) { if (o.state === 'vignette' || o.rest) skyDress(ctx, W, H, t, o, { hero: cfg.key !== 'meadow' }); cfg.live?.(ctx, W, H, t, o); },
+    live(ctx, W, H, t, o) {
+      if (o.state === 'vignette' || o.rest) skyDress(ctx, W, H, t, o, { hero: cfg.key !== 'meadow' });
+      else if (o.state === 'studio' && cfg.key === 'lake') skyDress(ctx, W, H, t, o, { hero: false, slots: STUDIO_SLOTS });
+      cfg.live?.(ctx, W, H, t, o);
+    },
   };
 }
 
