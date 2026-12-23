@@ -14,12 +14,12 @@ const SLOTS = {
 const TINTS = ['#FFB86B', '#FF9FB5', '#FFD27A', '#E8A8FF', '#FFC890'];
 
 /** o: the place options (port, phone, reduced, state, rest). `hero: false` leaves the middle of the sky to something else. */
-export function skyDress(ctx, W, H, t, o, { hero = true, low = false } = {}) {
+export function skyDress(ctx, W, H, t, o, { hero = true, low = false, slots: own = null } = {}) {
   const key = o.phone ? 'phone' : o.port ? 'P' : 'L';
   const rest = Boolean(o.rest) || o.state === 'rest';
   const slots = SLOTS[key];
   const tt = o.reduced ? 0 : t;
-  const list = rest ? slots.side : slots.full;
+  const list = own ? own[key] : rest ? slots.side : slots.full;
   const base = H * (o.phone ? 0.024 : 0.03);
   list.forEach(([fx, fy, k], i) => {
     if (low && fy < 0.25) return; // under a bough, nothing hangs in the needles
@@ -43,3 +43,10 @@ export function skyDress(ctx, W, H, t, o, { hero = true, low = false } = {}) {
   }
   void TAU;
 }
+
+/** The empty violet at the upper left of the title: a few lanterns, clear of the lettering. */
+export const TITLE_SLOTS = {
+  L: [[.08, .2, 1], [.2, .33, .8], [.3, .17, .7], [.06, .4, .7]],
+  P: [[.1, .33, .9], [.88, .35, .9], [.2, .43, .7], [.8, .44, .7]],
+  phone: [[.12, .4, .8], [.88, .42, .8]],
+};

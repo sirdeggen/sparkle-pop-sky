@@ -56,7 +56,7 @@ export function buildTitle(G) {
     } else {
       Object.assign(btns.style, { left: `${b.x}px`, top: `${b.y - 60}px`, width: `${b.w}px`, height: `${b.h + 60}px` });
       Object.assign(primary.style, { left: '0px', bottom: '0px', top: 'auto', position: 'absolute' });
-      Object.assign(row.style, { left: `${primary.offsetWidth + 18}px`, bottom: '0px', width: `${b.w - primary.offsetWidth - 18}px`, height: 'auto' });
+      Object.assign(row.style, { left: `${primary.offsetWidth + 34}px`, bottom: '0px', width: `${b.w - primary.offsetWidth - 34}px`, height: 'auto' });
     }
   };
   place();

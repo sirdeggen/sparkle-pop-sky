@@ -2,6 +2,7 @@
 import { hill } from './places.js';
 import { lake, meadow, ridgePlace, valley } from './places2.js';
 import { drawAurora, drawTwinkle, starfield } from './sky.js';
+import { skyDress, TITLE_SLOTS } from './skydress.js';
 
 const ribbonsTitle = [
   { color: '#5FE0A8', base: 0.1, amp: 0.05, height: 0.3, phase: 0.4, alpha: 0.7 },
@@ -12,6 +13,7 @@ const ribbonsTitle = [
 const title = {
   ...hill,
   key: 'title',
+  live(ctx, W, H, t, o) { skyDress(ctx, W, H, t, o, { hero: false, slots: TITLE_SLOTS }); hill.live(ctx, W, H, t, o); },
   slow(ctx, W, H, t, o) {
     drawAurora(ctx, W, H, ribbonsTitle, o.reduced ? 0 : t, { step: 6 });
     const sf = o._stars || (o._stars = starfield(W, H, 101, { top: 0.02, bottom: 0.5 }));
