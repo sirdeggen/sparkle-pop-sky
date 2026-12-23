@@ -8,6 +8,7 @@ import { drawAurora, drawDots, drawMist, drawTwinkle, paintClouds, paintMilkyWay
 import { grassTufts, paintBirch, paintHill, paintPine, pineRow, ridge, ridgeY, groundShadow } from './land.js';
 import { drawFireflies } from './places.js';
 import { drawMoon } from './moonart.js';
+import { drawLantern } from './lantern.js';
 
 const grainOn = (ctx, W, H, seed) => applyGrain(ctx, 0, 0, W, H, { overlay: 0.1, multiply: 0.05, seed });
 const sceneRect = (name, key, W, H, port, phone) => { const fr = SCENES[name]?.[phone ? 'phone' : port ? 'P' : 'L']?.[key]; return fr ? rectOf(fr, W, H) : null; };
@@ -113,12 +114,23 @@ function lakeExtras(ctx, W, H, o, g) {
   ctx.fillStyle = '#1B1450';
   for (let x = aud.x - 30; x < aud.x + aud.w + W * 0.1; x += 44) ctx.fillRect(x, jy + H * 0.018, 8, H * 0.05);
   ctx.fillStyle = 'rgba(255,200,220,0.25)'; ctx.fillRect(-10, jy, aud.x + aud.w + W * 0.1, 2);
-  // a string of pale paper lanterns across the bay
-  ctx.strokeStyle = 'rgba(232,200,130,0.5)'; ctx.lineWidth = 1.4;
+  // a string of paper lanterns across the bay: each one is lit and ribbed, and doubled in the water
   const ly = horizon - H * 0.03;
-  ctx.beginPath(); for (let i = 0; i <= 14; i += 1) { const x = W * (0.3 + 0.65 * i / 14); const y = ly + Math.sin(i / 14 * Math.PI) * H * 0.03; (i ? ctx.lineTo : ctx.moveTo).call(ctx, x, y); } ctx.stroke();
-  for (let i = 0; i < 12; i += 1) { const x = W * (0.3 + 0.65 * (i + 1) / 14); const y0 = ly + Math.sin((i + 1) / 14 * Math.PI) * H * 0.03; const wy2 = wy + (wy - y0) * 1.1; const sg = ctx.createLinearGradient(0, wy2, 0, wy2 + H * 0.12); sg.addColorStop(0, 'rgba(255,214,150,0.4)'); sg.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = sg; for (let q = 0; q < 6; q += 1) ctx.fillRect(x - 3 + Math.sin(q * 1.7 + i) * 3, wy2 + q * H * 0.02, 5 - q * 0.5, H * 0.016); }
-  for (let i = 0; i < 12; i += 1) { const x = W * (0.3 + 0.65 * (i + 1) / 14); const y = ly + Math.sin((i + 1) / 14 * Math.PI) * H * 0.03; ctx.fillStyle = 'rgba(255,230,190,0.55)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 6, 8, 0, 0, TAU); ctx.fill(); }
+  const sag = (u) => ly + Math.sin(u * Math.PI) * H * 0.03;
+  ctx.strokeStyle = 'rgba(232,200,130,0.6)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); for (let i = 0; i <= 14; i += 1) { const u = i / 14; (i ? ctx.lineTo : ctx.moveTo).call(ctx, W * (0.3 + 0.65 * u), sag(u)); } ctx.stroke();
+  const tints = ['#FFB86B', '#FF9FB5', '#FFD27A', '#E8A8FF'];
+  const lr = Math.max(8, H * 0.017);
+  for (let i = 0; i < 12; i += 1) {
+    const u = (i + 1) / 14; const x = W * (0.3 + 0.65 * u); const y = sag(u) + lr * 1.3;
+    // the reflection: the same lantern turned over about the water line, soft and broken
+    ctx.save(); ctx.beginPath(); ctx.rect(0, wy, W, H - wy); ctx.clip();
+    ctx.translate(0, 2 * wy); ctx.scale(1, -1); ctx.globalAlpha = 0.42;
+    drawLantern(ctx, x + Math.sin(i * 2.3) * 2, y, lr, { lit: 1, need: 0, tag: false, ghost: false, sway: 0, tint: tints[i % 4] });
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, wy, W, H - wy); ctx.clip(); ctx.translate(x, wy + (wy - y) + H * 0.05); ctx.scale(0.5, 3.2); glow(ctx, 0, 0, lr * 2.2, tints[i % 4], 0.28); ctx.restore();
+    drawLantern(ctx, x, y, lr, { lit: 1, need: 0, tag: false, ghost: false, sway: 0, tint: tints[i % 4], anchorY: sag(u) });
+  }
 }
 
 const LAKE_CFG = {
