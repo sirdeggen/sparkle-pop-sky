@@ -266,7 +266,8 @@ export const hill = {
 
 export function branch(W, H, port) {
   const x0 = port ? W * 0.03 : W * 0.38;
-  const base = H * (port ? 0.14 : 0.125);
+  // the bough hangs wholly below the caption, so its needles and the lantern cords never run into the banner
+  const base = H * (port ? 0.205 : 0.185);
   return { x0, y: (x) => { const u = clamp((x - x0) / (W - x0)); return base + (1 - u) ** 2 * H * 0.035 + Math.sin(u * 7) * H * 0.006 - u * H * 0.012; } };
 }
 

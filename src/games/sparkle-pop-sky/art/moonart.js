@@ -107,7 +107,7 @@ export function drawLens(ctx, x, y, R, o = {}) {
   // dark glass that still holds the wanted colour: a faint core of it, a rim glow and a slow caustic, so an empty lens reads as glass waiting for light
   const waiting = !lights.length;
   const base = ctx.createRadialGradient(x - R * 0.2, y - R * 0.25, R * 0.05, x, y, R);
-  base.addColorStop(0, tint || '#1B2358'); base.addColorStop(1, tint || '#0B0F2A');
+  base.addColorStop(0, tint || '#1E2150'); base.addColorStop(1, tint || '#0B0F2A');
   ctx.fillStyle = base;
   ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
   ctx.save();
@@ -116,6 +116,7 @@ export function drawLens(ctx, x, y, R, o = {}) {
     const tg = ctx.createRadialGradient(x, y, 0, x, y, R);
     tg.addColorStop(0, lightCss(target, 0.42)); tg.addColorStop(0.7, lightCss(target, 0.2)); tg.addColorStop(1, lightCss(target, 0.08));
     ctx.fillStyle = tg; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+    drawLightDisc(ctx, x, y, R * 0.95, target, 0.55);
     ctx.setLineDash([R * 0.07, R * 0.09]); ctx.lineWidth = Math.max(2, R * 0.03); ctx.strokeStyle = lightCss(target, 0.5);
     ctx.beginPath(); ctx.arc(x, y, R * 0.36, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   }

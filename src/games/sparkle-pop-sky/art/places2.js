@@ -1,7 +1,7 @@
 // The other four places: Mirror Lake, Pine Ridge, Moon Meadow and the valley before dawn, and the My Sky and studio skies.
 // One builder with a config for each; the extras (jetty, cabin, bridge, windows) are small functions of their own.
 import { SCENES, rect as rectOf } from '../layout.js';
-import { hex, noise1, rgbCss, rng, TAU, shade } from './util.js';
+import { canvas, hex, noise1, rgbCss, rng, TAU, shade } from './util.js';
 import { applyGrain, strokeField } from './grain.js';
 import { glow } from './glow.js';
 import { drawAurora, drawDots, drawMist, drawTwinkle, paintClouds, paintMilkyWay, starfield } from './sky.js';
@@ -82,6 +82,24 @@ function lakeExtras(ctx, W, H, o, g) {
   }
   for (let i = 0; i < 40; i += 1) { ctx.fillStyle = `rgba(255,247,230,${0.2 + r() * 0.35})`; ctx.fillRect(r() * W, wy + 6 + r() * (H - wy) * 0.9, 1.4, 1.4); }
   ctx.restore();
+  // the lake is a mirror: the whole sky, aurora and stars, turned over and laid in the water, rippling more and fading with distance
+  {
+    const off = canvas(W, H); const oc = off.getContext('2d');
+    paintGlowSky(oc, W, H, LAKE_CFG, o);
+    drawAurora(oc, W, H, LAKE_CFG.aurora(o), 1.7, { step: 6 });
+    const ra = rng(9);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, wy, W, H - wy); ctx.clip();
+    const strip = 3;
+    for (let y = wy; y < H; y += strip) {
+      const d = (y - wy) / (H - wy);
+      const src = Math.max(0, wy - (y - wy) * 1.5 - 2);
+      const dx = Math.sin(y * 0.11 + ra() * 0.6) * (1.5 + d * 7) + (ra() - 0.5) * d * 3;
+      ctx.globalAlpha = 0.68 * (1 - d * 0.7);
+      ctx.drawImage(off, 0, src * 1, W, strip * 1.5, dx, y, W, strip);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
   // a mirrored band of the far hills
   ctx.fillStyle = 'rgba(10,18,70,0.5)';
   ctx.beginPath(); ctx.moveTo(0, wy);
@@ -99,10 +117,11 @@ function lakeExtras(ctx, W, H, o, g) {
   ctx.strokeStyle = 'rgba(232,200,130,0.5)'; ctx.lineWidth = 1.4;
   const ly = horizon - H * 0.03;
   ctx.beginPath(); for (let i = 0; i <= 14; i += 1) { const x = W * (0.3 + 0.65 * i / 14); const y = ly + Math.sin(i / 14 * Math.PI) * H * 0.03; (i ? ctx.lineTo : ctx.moveTo).call(ctx, x, y); } ctx.stroke();
+  for (let i = 0; i < 12; i += 1) { const x = W * (0.3 + 0.65 * (i + 1) / 14); const y0 = ly + Math.sin((i + 1) / 14 * Math.PI) * H * 0.03; const wy2 = wy + (wy - y0) * 1.1; const sg = ctx.createLinearGradient(0, wy2, 0, wy2 + H * 0.12); sg.addColorStop(0, 'rgba(255,214,150,0.4)'); sg.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = sg; for (let q = 0; q < 6; q += 1) ctx.fillRect(x - 3 + Math.sin(q * 1.7 + i) * 3, wy2 + q * H * 0.02, 5 - q * 0.5, H * 0.016); }
   for (let i = 0; i < 12; i += 1) { const x = W * (0.3 + 0.65 * (i + 1) / 14); const y = ly + Math.sin((i + 1) / 14 * Math.PI) * H * 0.03; ctx.fillStyle = 'rgba(255,230,190,0.55)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 6, 8, 0, 0, TAU); ctx.fill(); }
 }
 
-export const lake = makePlace({
+const LAKE_CFG = {
   key: 'lake', seed: 210,
   sky: [[0, '#0A0826'], [0.5, '#14246A'], [0.75, '#1F5C7A'], [1, '#2B6FA8']],
   glow: { x: 0.5, y: 0.5, r: 0.7, color: '#35B7B0', a: 0.18, squash: 0.4 },
@@ -115,7 +134,8 @@ export const lake = makePlace({
   extras: lakeExtras,
   mist: [{ y: 0.6, h: 0.06, speed: 0.1, phase: 0, a: 0.12, color: '#9FD1D8' }],
   live(ctx, W, H, t, o) { drawFireflies(ctx, W, H, t, o, { y0: 0.55, y1: 0.8, n: 8, color: '#BFF5E0' }); },
-});
+};
+export const lake = makePlace(LAKE_CFG);
 
 function ridgeExtras(ctx, W, H, o, g) {
   const port = o.port;
