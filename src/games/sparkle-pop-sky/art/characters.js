@@ -294,8 +294,8 @@ export function nellSprite(state, heightPx, dpr, rim = '#FFC9D8') {
 const boatGroup = () => {
   const luke = childGroup('luke', 'idle', { props: false, pose: { l: [-96, 188], r: [96, 188] } });
   const hugh = childGroup('hugh', 'idle', { props: false, pose: { l: [-58, 226], r: [92, 140] } });
-  return `<g transform="translate(-90 -46) scale(.74) translate(0 -374)">${luke.svg}</g>
-  <g transform="translate(110 -30) scale(.64) translate(0 -374)">${hugh.svg}</g>
+  return `<g transform="translate(-100 -46) scale(.95) translate(0 -374)">${luke.svg}</g>
+  <g transform="translate(130 -30) scale(.82) translate(0 -374)">${hugh.svg}</g>
   <path d="M-250 -44 L-130 -4" stroke="#7A5A3A" stroke-width="9" stroke-linecap="round"/><path d="M40 -88 L-70 -22" stroke="#7A5A3A" stroke-width="8" stroke-linecap="round"/>
   <path d="M-250 -8 C-230 52 -120 72 0 72 C120 72 230 52 262 -20 C200 -34 -190 -34 -250 -8Z" fill="#9A5A33"/>
   <path d="M-250 -8 C-190 -34 200 -34 262 -20 L254 0 C190 -14 -190 -16 -246 12Z" fill="#C98A4B"/>
@@ -304,7 +304,7 @@ const boatGroup = () => {
 };
 /** A figure sprite for the whole boat: Luke at the oars, Hugh at the bow, drawn together. */
 export function boatSprite(heightPx, dpr, rim = '#9FD8E8') {
-  return sprite(`boat|${rim}`, () => ({ inner: `<g transform="translate(0 -20)">${boatGroup()}</g>`, box: { left: -300, right: 300, top: -330, bottom: 100 }, rim }), heightPx / 380, dpr);
+  return sprite(`boat|${rim}`, () => ({ inner: `<g transform="translate(0 -20)">${boatGroup()}</g>`, box: { left: -300, right: 300, top: -430, bottom: 100 }, rim }), heightPx / 380, dpr);
 }
 const sledgeGroup = () => {
   const o = childGroup('olivia', 'idle', { props: false, pose: { l: [-30, 188], r: [70, 196] } });
@@ -319,10 +319,11 @@ export function sledgeSprite(heightPx, dpr, rim = '#DCEBFF') {
 const parentsGroup = () => {
   const m = childGroup('mommy', 'idle', { props: false, pose: { l: [-30, 200], r: [40, 200] } });
   const d = childGroup('daddy', 'idle', { props: false, pose: { l: [-40, 200], r: [30, 200] } });
-  return `<g transform="translate(-64 0) scale(.9) translate(0 -374)">${m.svg}</g><g transform="translate(70 0) scale(1) translate(0 -374)">${d.svg}</g>`;
+  // grown-ups: well taller than a child (Mommy 1.3, Daddy 1.45 times)
+  return `<g transform="translate(-92 0) scale(1.3) translate(0 -374)">${m.svg}</g><g transform="translate(96 0) scale(1.45) translate(0 -374)">${d.svg}</g>`;
 };
 export function parentsSprite(heightPx, dpr, rim = '#F6B1CC') {
-  return sprite(`parents|${rim}`, () => ({ inner: parentsGroup(), box: { left: -200, right: 200, top: -420, bottom: 20 }, rim }), heightPx / 380, dpr);
+  return sprite(`parents|${rim}`, () => ({ inner: parentsGroup(), box: { left: -280, right: 280, top: -600, bottom: 20 }, rim }), heightPx / 380, dpr);
 }
 const bikeGroup = () => {
   const wheel = (cx) => `<circle cx="${cx}" cy="-60" r="58" fill="none" stroke="#1B1E3C" stroke-width="15"/><circle cx="${cx}" cy="-60" r="58" fill="none" stroke="#6C7AA8" stroke-width="9"/><path d="M${cx - 44} -84 A52 52 0 0 1 ${cx + 6} -112" stroke="#C9D4F0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="${cx}" cy="-60" r="46" fill="none" stroke="#B9C4E8" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map((q) => `<path d="M${cx} -60 L${cx + 46 * Math.cos(q * 1.0472)} ${-60 + 46 * Math.sin(q * 1.0472)}" stroke="#B9C4E8" stroke-width="2" opacity=".8"/>`).join('')}<circle cx="${cx}" cy="-60" r="10" fill="#E8C76A"/><circle cx="${cx}" cy="-60" r="4" fill="#7A5A2A"/>`;
