@@ -192,8 +192,6 @@ test('a finished game saves its last resting scene (chapter 5 is rested)', () =>
 test('every puzzle keeps its placed pieces through a save, a load and a restore', async () => {
   const { PUZZLES } = await import('../src/games/sparkle-pop-sky/puzzles/data.js');
   const E = await import('../src/games/sparkle-pop-sky/puzzles/engines.js');
-  const { SOLUTIONS } = await import('../src/games/sparkle-pop-sky/puzzles/solve.js').catch(() => ({}));
-  void SOLUTIONS;
   for (const def of PUZZLES) {
     if (def.kind === 'pointer' || E.isLamp(def)) continue;
     let s = E.newState(def);
