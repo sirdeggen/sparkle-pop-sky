@@ -266,7 +266,7 @@ bough.
 | ch3.up | narrator | It joins the Great Bear and shines for the whole ridge. |
 | ch3.c3 | narrator | The ridge is clear. Look at the stars you set. |
 
-After chapter 3, once per sitting: `rest.offer` (narrator) "That was a long walk. The stars will wait for you." with two
+Once per sitting, at the resting scene of the third chapter she has finished since the page opened (so usually chapter 3; counted in memory, not saved): `rest.offer` (narrator) "That was a long walk. The stars will wait for you." with two
 equal buttons "Rest" (goes to the title; saved) and "Keep going".
 
 ### 2.7 Chapter 4: Moon Meadow (moonrise, mist) and Chapter 5: The Long Way Home
@@ -1787,6 +1787,7 @@ Vanilla JS with Vite. No new runtime dependency (remove `matter-js`). `main.js` 
 | `art/*.js` | `grain`, `sky` (strokeField, stars, aurora, mist), `land` (hills, pines, lake, snow), `bubble`, `lantern`, `threadart`, `moonart`, `glow`, `characters` (SVG builders and cache), `icons`, `frames`, `palette` |
 | `sfx.js` | `createSfx(audio)`, `createBed(audio)`; the limiter; the pure note tables (`SCALE`, `sparkNote(k)`, `colorChord(vec)`) |
 | `testhook.js` | `installTestHook(api)` -> `window.__sparkleTest` (9.4) |
+| `scripts/` | `play.mjs` (9.5), `check-layout.mjs` (6.8), `make-icons.mjs` (6.14), `stamp-sw.mjs` unchanged |
 | `style.css` (`game.css`) | HUD, buttons, frames, caption, dialogs; `src/style.css` has fonts and the base |
 
 Order of work (each bullet a commit or a few): **1** fonts, base CSS, palette, stage with `bg`/`slow`/`live` layers and
