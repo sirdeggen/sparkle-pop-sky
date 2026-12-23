@@ -26,7 +26,7 @@ export function hillGeometry(W, H, port) {
     ? bezierPts([W * 0.84, H * 0.9], [W * 0.98, H * 0.84], [W * 0.3, H * 0.8], [W * 0.46, H * 0.665], 30, W * 0.17, W * 0.012)
     : bezierPts([W * 0.9, H * 0.9], [W * 1.02, H * 0.8], [W * 0.62, H * 0.79], [W * 0.54, H * 0.655], 30, W * 0.12, W * 0.01);
   const path = [...leg1, ...leg2.slice(1)];
-  const posts = [0.1, 0.3, 0.5, 0.7, 0.88].map((t) => {
+  const posts = [0.28, 0.42, 0.56, 0.72, 0.9].map((t) => {
     const i = Math.round(t * (leg2.length - 1));
     const p = leg2[i];
     const k = 1 - t * 0.66;

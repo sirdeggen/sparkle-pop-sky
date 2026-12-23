@@ -267,8 +267,8 @@ export function nellSprite(state, heightPx, dpr, rim = '#FFC9D8') {
 const boatGroup = () => {
   const luke = childGroup('luke', 'idle', { props: false, pose: { l: [-96, 188], r: [96, 188] } });
   const hugh = childGroup('hugh', 'idle', { props: false, pose: { l: [-58, 226], r: [92, 140] } });
-  return `<g transform="translate(-100 -40) scale(.78)">${luke.svg}</g>
-  <g transform="translate(86 -14) scale(.66)">${hugh.svg}</g>
+  return `<g transform="translate(-90 -46) scale(.74) translate(0 -374)">${luke.svg}</g>
+  <g transform="translate(110 -30) scale(.64) translate(0 -374)">${hugh.svg}</g>
   <path d="M-250 -44 L-130 -4" stroke="#7A5A3A" stroke-width="9" stroke-linecap="round"/><path d="M40 -88 L-70 -22" stroke="#7A5A3A" stroke-width="8" stroke-linecap="round"/>
   <path d="M-250 -8 C-230 52 -120 72 0 72 C120 72 230 52 262 -20 C200 -34 -190 -34 -250 -8Z" fill="#9A5A33"/>
   <path d="M-250 -8 C-190 -34 200 -34 262 -20 L254 0 C190 -14 -190 -16 -246 12Z" fill="#C98A4B"/>
@@ -277,25 +277,25 @@ const boatGroup = () => {
 };
 /** A figure sprite for the whole boat: Luke at the oars, Hugh at the bow, drawn together. */
 export function boatSprite(heightPx, dpr, rim = '#9FD8E8') {
-  return sprite(`boat|${rim}`, () => ({ inner: `<g transform="translate(0 -62) scale(1.3)">${boatGroup()}</g>`, box: { left: -380, right: 380, top: -420, bottom: 60 }, rim }), heightPx / 380, dpr);
+  return sprite(`boat|${rim}`, () => ({ inner: `<g transform="translate(0 -20)">${boatGroup()}</g>`, box: { left: -300, right: 300, top: -330, bottom: 100 }, rim }), heightPx / 380, dpr);
 }
 const sledgeGroup = () => {
   const o = childGroup('olivia', 'idle', { props: false, pose: { l: [-30, 188], r: [70, 196] } });
   const b = childGroup('bella', 'idle', { props: false, pose: { l: [-30, 186], r: [66, 190] } });
-  return `<g transform="translate(-92 0) rotate(-9) scale(.97)">${o.svg}</g>
-  <g transform="translate(86 0) rotate(-9) scale(.92)">${b.svg}</g>
+  return `<g transform="translate(-92 0) rotate(-9) scale(.97) translate(0 -374)">${o.svg}</g>
+  <g transform="translate(86 0) rotate(-9) scale(.92) translate(0 -374)">${b.svg}</g>
   <path d="M-150 -78 C-40 -64 20 -70 160 -74" stroke="#C9A24A" stroke-width="5" fill="none"/>`;
 };
 export function sledgeSprite(heightPx, dpr, rim = '#DCEBFF') {
-  return sprite(`sledge|${rim}`, () => ({ inner: `<g transform="translate(0 -374) scale(1) translate(0 374)">${sledgeGroup()}</g>`, box: { left: -300, right: 300, top: -470, bottom: 20 }, rim }), heightPx / 380, dpr);
+  return sprite(`sledge|${rim}`, () => ({ inner: sledgeGroup(), box: { left: -300, right: 300, top: -420, bottom: 20 }, rim }), heightPx / 380, dpr);
 }
 const parentsGroup = () => {
   const m = childGroup('mommy', 'idle', { props: false, pose: { l: [-30, 200], r: [40, 200] } });
   const d = childGroup('daddy', 'idle', { props: false, pose: { l: [-40, 200], r: [30, 200] } });
-  return `<g transform="translate(-64 0) scale(.9)">${m.svg}</g><g transform="translate(70 0) scale(1)">${d.svg}</g>`;
+  return `<g transform="translate(-64 0) scale(.9) translate(0 -374)">${m.svg}</g><g transform="translate(70 0) scale(1) translate(0 -374)">${d.svg}</g>`;
 };
 export function parentsSprite(heightPx, dpr, rim = '#F6B1CC') {
-  return sprite(`parents|${rim}`, () => ({ inner: `<g transform="translate(0 0)">${parentsGroup()}</g>`, box: { left: -200, right: 200, top: -20, bottom: 400 }, rim }), heightPx / 380, dpr);
+  return sprite(`parents|${rim}`, () => ({ inner: parentsGroup(), box: { left: -200, right: 200, top: -420, bottom: 20 }, rim }), heightPx / 380, dpr);
 }
 const bikeGroup = () => `<g transform="translate(120 0)"><circle cx="0" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><circle cx="160" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><path d="M0 -60 L70 -150 L160 -60 M70 -150 L110 -150 L160 -60 M60 -150 L48 -176 M110 -150 L120 -186 L142 -186" stroke="#C8454B" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-60" r="9" fill="#C9A24A"/><circle cx="160" cy="-60" r="9" fill="#C9A24A"/></g>`;
 export function tristanSprite(state, heightPx, dpr, rim = '#E8EEFF') {

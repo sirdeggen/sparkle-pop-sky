@@ -331,7 +331,7 @@ export function mount(root, { audio, onHome }) {
         if (!replay) G.update((sv) => { sv.cur = { id, s: serialize(def, s) }; }, false);
       };
       const onSolved = () => solvedBeat(def, replay, board);
-      const ctx0 = { S, def, state: saved ? restore(def, saved) : null, sfx, say: (x) => G.say(x), onChange, onSolved };
+      const ctx0 = { S, def, state: saved ? restore(def, saved) : null, sfx, say: (x) => G.say(x), onChange, onSolved, undoPoint: () => { const r = btnRect('undo'); return r ? center(r) : null; } };
       let undone = false;
       if (def.kind === 'thread' || def.kind === 'pointer') board = createThreadBoard({ ...ctx0, actors });
       else if (def.kind === 'moon' && def.mode === 'lamp') board = createLampBoard({ ...ctx0, actors });

@@ -1,5 +1,6 @@
 // Which place belongs to which chapter, plus the title, My Sky and the studio skies.
 import { hill } from './places.js';
+import { lake, meadow, ridgePlace, valley } from './places2.js';
 import { drawAurora, drawTwinkle, starfield } from './sky.js';
 
 const ribbonsTitle = [
@@ -18,6 +19,6 @@ const title = {
   },
 };
 
-const PLACES = { title, 1: hill, 2: hill, 3: hill, 4: hill, 5: hill, mysky: hill, studio: hill };
+const PLACES = { title, 1: hill, 2: lake, 3: ridgePlace, 4: meadow, 5: valley, mysky: lake, studio: lake };
 export const placeFor = (key) => PLACES[key] || hill;
 export const registerPlace = (key, place) => { PLACES[key] = place; };

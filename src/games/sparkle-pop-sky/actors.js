@@ -27,6 +27,7 @@ export function createActors(S) {
   A.rect = R;
 
   A.setup = ({ chapter, scene, mode = 'board', rim, rimN } = {}) => {
+    A.showAudrey = true; A.showNell = true; A.showTraveller = true; A.showWick = true;
     if (chapter) A.chapter = chapter;
     if (scene) A.scene = scene;
     A.mode = mode;
@@ -84,10 +85,10 @@ export function createActors(S) {
       const d = dpr();
       switch (A.chapter) {
         case 1: sp = childSprite('mia', st, h, d, A.rim); break;
-        case 2: sp = boatSprite(h * 1.0, d, A.rim); break;
-        case 3: sp = sledgeSprite(h, d, A.rim); break;
+        case 2: sp = boatSprite(Math.min(h, tr.w * 0.58), d, A.rim); break;
+        case 3: sp = sledgeSprite(Math.min(h, tr.w * 0.62), d, A.rim); break;
         case 4: sp = tristanSprite(st, h, d, A.rim); break;
-        default: sp = parentsSprite(h, d, A.rim);
+        default: sp = parentsSprite(Math.min(h, tr.w * 0.9), d, A.rim);
       }
       if (sp) draw(sp, cx, fy, { scale: 1 + bob });
     }
