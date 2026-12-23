@@ -205,43 +205,39 @@ export const hill = {
     // the pine branch the lanterns hang from, a bough with needles in fans
     const br = branch(W, H, o.port);
     if (o.state === 'puzzle' || o.state === 'vignette') {
-    ctx.save();
-    ctx.strokeStyle = '#090622';
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (let x = W + 20; x > br.x0; x -= 6) {
-      const y = br.y(x);
-      const wd = H * (0.004 + 0.016 * (1 - (W - x) / (W - br.x0)));
-      ctx.lineWidth = wd;
+      // a pine bough: a tapered bark limb, twigs, and needles in tufts of two tones with a pink rim where the lanterns light them
+      ctx.save();
+      ctx.lineCap = 'round';
+      const xs = []; for (let x = W + 20; x > br.x0; x -= 4) xs.push(x);
+      ctx.fillStyle = '#120C34';
       ctx.beginPath();
-      ctx.moveTo(x + 6, br.y(x + 6));
-      ctx.lineTo(x, y);
-      ctx.stroke();
-    }
-    const r = rng(9);
-    for (let x = W - 8; x > br.x0 - 4; x -= 5) {
-      const y0 = br.y(x);
-      const edge = (x - br.x0) / (W - br.x0);
-      const size = H * (0.03 + 0.04 * Math.min(1, edge * 2.2)) * (0.7 + r() * 0.5);
-      for (let k = 0; k < 6; k += 1) {
-        const a = Math.PI * (0.12 + (k / 5) * 0.76) + (r() - 0.5) * 0.25;
-        ctx.strokeStyle = r() < 0.18 ? '#1D1767' : '#090622';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(x, y0);
-        ctx.quadraticCurveTo(x + Math.cos(a) * size * 0.4, y0 + Math.sin(a) * size * 0.5, x + Math.cos(a) * size * 0.75, y0 + Math.sin(a) * size);
-        ctx.stroke();
+      xs.forEach((x, i) => { const wd = H * (0.005 + 0.017 * (1 - (W - x) / (W - br.x0))); (i ? ctx.lineTo : ctx.moveTo).call(ctx, x, br.y(x) - wd / 2); });
+      for (let i = xs.length - 1; i >= 0; i -= 1) { const x = xs[i]; const wd = H * (0.005 + 0.017 * (1 - (W - x) / (W - br.x0))); ctx.lineTo(x, br.y(x) + wd / 2); }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,170,190,0.32)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      xs.forEach((x, i) => { const wd = H * (0.005 + 0.017 * (1 - (W - x) / (W - br.x0))); (i ? ctx.lineTo : ctx.moveTo).call(ctx, x, br.y(x) - wd / 2); }); ctx.stroke();
+      const r = rng(9);
+      const tuft = (x0, y0, ang, len, tone) => {
+        // a twig with needles on both sides, like a feather
+        const x1 = x0 + Math.cos(ang) * len; const y1 = y0 + Math.sin(ang) * len;
+        ctx.strokeStyle = tone; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        for (let k = 1; k <= 7; k += 1) {
+          const u = k / 8; const bx = x0 + (x1 - x0) * u; const by = y0 + (y1 - y0) * u; const nl = len * 0.34 * (1 - u * 0.5);
+          for (const sgn of [-1, 1]) {
+            const na = ang + sgn * 0.95;
+            ctx.strokeStyle = tone; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(na) * nl, by + Math.sin(na) * nl); ctx.stroke();
+            if (sgn < 0 && r() < 0.3) { ctx.strokeStyle = 'rgba(255,170,190,0.38)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(na) * nl * 0.7, by + Math.sin(na) * nl * 0.7 - 0.5); ctx.stroke(); }
+          }
+        }
+      };
+      for (let x = W - 6; x > br.x0 + 4; x -= 17) {
+        const y0 = br.y(x);
+        const edge = (x - br.x0) / (W - br.x0);
+        const len = H * (0.04 + 0.06 * Math.min(1, edge * 2)) * (0.75 + r() * 0.5);
+        tuft(x, y0, Math.PI * (0.52 + (r() - 0.5) * 0.3), len, r() < 0.35 ? '#2B2470' : '#0B0726');
+        if (r() < 0.55) tuft(x - 6, y0 - 1, -Math.PI * (0.5 + (r() - 0.5) * 0.4), len * 0.55, '#0B0726');
       }
-      if (r() < 0.2) {
-        ctx.strokeStyle = 'rgba(255,170,190,0.4)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(x, y0 - 1);
-        ctx.lineTo(x - 5, y0 - 1.5);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
+      ctx.restore();
     }
     grainOn(ctx, W, H, 4);
   },
