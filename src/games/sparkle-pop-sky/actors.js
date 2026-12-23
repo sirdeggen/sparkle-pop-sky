@@ -78,7 +78,8 @@ export function createActors(S) {
     // travellers and Nell are behind Audrey in the picture
     const tr = A.showTraveller ? travellerRect() : null;
     if (tr) {
-      const vs = A.mode === 'vignette' && A.chapter !== 4 ? 1.22 : 1;
+      // the boat, the sledge and the parents are drawn from the width of their place, so on story and resting pages they are given more
+      const vs = A.mode === 'vignette' && A.chapter !== 4 ? 1.22 : (A.mode === 'rest' || A.mode === 'choice') && A.chapter !== 4 && !S.port ? 1.35 : 1;
       const h = hp(tr) * vs;
       const cx = tr.x + tr.w / 2 - (A.chapter === 5 && !S.port ? S.W * 0.025 : 0); const fy = tr.y + tr.h;
       const bob = S.reduced ? 0 : Math.sin(t * 1.7) * 0.004;

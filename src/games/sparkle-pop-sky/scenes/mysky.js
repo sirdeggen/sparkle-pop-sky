@@ -27,15 +27,17 @@ const CASS = ['caph', 'schedar', 'gamma', 'ruchbah', 'segin'];
 const DIP = ['alkaid', 'mizar', 'alioth', 'megrez', 'phecda', 'merak', 'dubhe'];
 
 export function skyRibbons(els) {
+  // two or three soft bands, never a rainbow stripe: the colours she mixed, drawn faintly in indigo, violet and rose light
   const a = els.find((e) => e.kind === 'aurora');
   if (!a) return [];
   const out = [];
+  const bands = [['#E8509A', 0.1], ['#7A6BE8', 0.19], ['#4FD6C0', 0.28]];
   a.ribbons.forEach((r, i) => {
-    if (r.wheel) ['#FF4D5E', '#FFF05A', '#4DE08A', '#7AE6F2', '#4D7CFF', '#E8509A'].forEach((c, k) => out.push({ color: c, base: 0.07 + 0.03 * k, amp: 0.04, height: 0.1, phase: k + i, alpha: 0.5 }));
-    else if (r.strands) r.strands.forEach((c, k) => out.push({ color: c, base: 0.24 + 0.03 * k, amp: 0.03, height: 0.1, phase: 2 + k, alpha: 0.55 }));
-    else out.push({ color: r.color, base: 0.08 + i * 0.05, amp: 0.05, height: 0.22, phase: i * 2 + 0.4, alpha: 0.65 });
+    if (r.wheel) bands.forEach(([c, base], k) => out.push({ color: c, base, amp: 0.045, height: 0.3, phase: k * 2.1 + i, alpha: 0.3 }));
+    else if (r.strands) r.strands.slice(0, 3).forEach((c, k) => out.push({ color: c, base: 0.12 + 0.08 * k, amp: 0.04, height: 0.3, phase: 2 + k * 1.7, alpha: 0.3 }));
+    else out.push({ color: r.color, base: 0.1 + i * 0.07, amp: 0.05, height: 0.3, phase: i * 2 + 0.4, alpha: 0.34 });
   });
-  return out;
+  return out.slice(0, 4);
 }
 
 export function buildMySky(G, { qaSave } = {}) {

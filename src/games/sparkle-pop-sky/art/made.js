@@ -37,13 +37,14 @@ export function drawMade(ctx, S, chapter, save, t, hits) {
       hits.push({ r: { x: x - r, y: y - r * 1.2, w: r * 2, h: r * 2.4 }, tell: tell('lantern', { n }) });
     });
   } else if (chapter === 2) {
-    const cols = ['#FF4D5E', '#4DE08A', '#4D7CFF', '#FFF05A'];
+    // the colours she mixed, each a real paper lantern lit from within, hung on a cord from the top of the sky
+    const cols = ['#FF5A70', '#4DE08A', '#5A86FF', '#FFE45A'];
+    const r = Math.min(b.h * 0.17, b.w / 9);
     cols.forEach((c, i) => {
       if (!has(['p08', 'p08', 'p08', 'p05'][i])) return;
-      const x = b.x + b.w * (0.18 + i * 0.21); const y = b.y + b.h * (0.6 + 0.12 * Math.sin(i * 2));
-      glow(ctx, x, y, 56, c, 0.6); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, 13, 18, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(232,200,130,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x, y - 18); ctx.stroke();
-      hits.push({ r: { x: x - 30, y: y - 34, w: 60, h: 68 }, tell: tell(i === 3 ? 'ribbon.p05' : 'ribbon.p08') });
+      const x = b.x + b.w * (0.16 + i * 0.226); const y = b.y + b.h * (0.5 + 0.14 * Math.sin(i * 2.3));
+      drawLantern(ctx, x, y, r, { lit: 1, t, need: 0, tag: false, ghost: false, anchorY: b.y - 8, tint: c, sway: S.reduced ? 0 : 1 });
+      hits.push({ r: { x: x - r, y: y - r * 1.2, w: r * 2, h: r * 2.4 }, tell: tell(i === 3 ? 'ribbon.p05' : 'ribbon.p08') });
     });
   } else if (chapter === 3) {
     const half = S.port ? [{ ...b, w: b.w * 0.5 }, { ...b, x: b.x + b.w * 0.5, w: b.w * 0.5 }] : [{ ...b, w: b.w * 0.52 }, { ...b, x: b.x + b.w * 0.48, w: b.w * 0.52 }];

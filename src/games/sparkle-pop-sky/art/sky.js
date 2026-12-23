@@ -89,7 +89,7 @@ export function drawAurora(ctx, W, H, ribbons, t, { step = 5, drift = 1 } = {}) 
       const u = x / W;
       const wave = Math.sin(u * 5.2 + rb.phase + t * 0.05 * drift) * 0.5 + Math.sin(u * 11 + rb.phase * 2 - t * 0.037 * drift) * 0.22 + (nz(u * 6 + rb.phase) - 0.5) * 0.5;
       const y = (rb.base + wave * rb.amp) * H;
-      const ray = 0.78 + 0.22 * nz(x * 0.07 + rb.phase * 9);
+      const ray = 0.94 + 0.06 * nz(x * 0.02 + rb.phase * 9); // a soft curtain: no stripes
       ctx.globalAlpha = (rb.alpha ?? 0.8) * ray;
       ctx.drawImage(col, 0, 0, 2, 64, x, y - h * 0.4, step + 1, h * (0.9 + 0.2 * Math.sin(u * 7 + rb.phase)));
     }
