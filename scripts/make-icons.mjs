@@ -21,20 +21,31 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+const INK = [20, 16, 61];
+const VIOLET = [78, 55, 160];
+const ROSE = [212, 94, 152];
+const GOLD = [255, 200, 87];
+const GOLD_LIGHT = [255, 246, 200];
+const HILL = [26, 37, 80, 255];
+const PINE = [12, 22, 48, 255];
+const LILAC = [205, 184, 255];
+const AURORA_GREEN = [95, 224, 168];
+const AURORA_VIOLET = [164, 123, 219];
 
-function fillSolid(img, color) {
-  const [r, g, b, a] = color;
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = r;
-    img.data[i + 1] = g;
-    img.data[i + 2] = b;
-    img.data[i + 3] = a;
+/** A vertical three-stop gradient over the whole image. */
+function fillGradientRect(img, stops) {
+  for (let y = 0; y < img.h; y += 1) {
+    const t = y / (img.h - 1);
+    let k = 0;
+    while (k + 2 < stops.length && t > stops[k + 1][0]) k += 1;
+    const [t0, c0] = stops[k];
+    const [t1, c1] = stops[k + 1];
+    const f = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+    for (let x = 0; x < img.w; x += 1) {
+      const i = (y * img.w + x) * 4;
+      for (let c = 0; c < 3; c += 1) img.data[i + c] = c0[c] + (c1[c] - c0[c]) * f;
+      img.data[i + 3] = 255;
+    }
   }
 }
 
@@ -115,35 +126,73 @@ function fillPoly(img, pts, color) {
   }
 }
 
+function strokeCircle(img, cx, cy, rad, width, color) {
+  const x0 = Math.floor(cx - rad - width);
+  const x1 = Math.ceil(cx + rad + width);
+  for (let y = Math.floor(cy - rad - width); y <= Math.ceil(cy + rad + width); y += 1) {
+    for (let x = x0; x <= x1; x += 1) {
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      const edge = Math.abs(d - rad) - width / 2;
+      const a = Math.max(0, Math.min(1, 0.5 - edge)) * color[3];
+      if (a > 0) blend(img, x, y, color[0], color[1], color[2], a);
+    }
+  }
+}
+
+function starPoly(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k += 1) {
+    const rr = k % 2 ? r * 0.45 : r;
+    const a = (k * Math.PI) / 5 - Math.PI / 2;
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  return pts;
+}
+
 function drawScene(img, pad) {
   const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
   const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  const u = (n) => pad + (n / 100) * span;
+  // two ribbons of aurora across the top third
+  for (let x = 0; x < s; x += 1) {
+    const t = x / s;
+    const y1 = u(18) + Math.sin(t * 6 + 0.4) * span * 0.05;
+    const y2 = u(30) + Math.sin(t * 5 + 2.2) * span * 0.05;
+    for (let d = -span * 0.09; d < span * 0.09; d += 1) {
+      const fall = 1 - Math.abs(d) / (span * 0.09);
+      blend(img, x, Math.round(y1 + d), AURORA_GREEN[0], AURORA_GREEN[1], AURORA_GREEN[2], 120 * fall * fall);
+      blend(img, x, Math.round(y2 + d), AURORA_VIOLET[0], AURORA_VIOLET[1], AURORA_VIOLET[2], 140 * fall * fall);
+    }
+  }
+  for (const [x, y, r] of [[14, 12, 0.9], [34, 8, 1.2], [78, 10, 1], [88, 26, 1.3], [8, 34, 1], [62, 22, 0.9]]) fillCircle(img, u(x), u(y), span * 0.006 * r + 0.8, [255, 247, 230, 255]);
+  // hills and pines
+  fillEllipse(img, u(50), u(108), span * 0.75, span * 0.26, [40, 30, 96, 255]);
+  fillEllipse(img, u(50), u(114), span * 0.8, span * 0.2, HILL);
+  for (const [x, h] of [[12, 30], [24, 20], [88, 28], [76, 18]]) {
+    const w = (h / 100) * span * 0.34;
+    fillPoly(img, [[u(x), u(96) - (h / 100) * span], [u(x) + w, u(96)], [u(x) - w, u(96)]], PINE);
+  }
+  // the big bubble with a star in it
+  const cx = u(46); const cy = u(52); const R = span * 0.26;
+  fillCircle(img, cx, cy, R * 1.5, [255, 200, 87, 12]);
+  fillCircle(img, cx, cy, R, [205, 184, 255, 70]);
+  strokeCircle(img, cx, cy, R * 0.9, R * 0.16, [143, 227, 240, 150]);
+  strokeCircle(img, cx, cy, R * 0.9, R * 0.08, [255, 194, 224, 150]);
+  strokeCircle(img, cx, cy, R, Math.max(1.5, R * 0.03), [255, 255, 255, 160]);
+  fillPoly(img, starPoly(cx, cy, R * 0.52), [...GOLD, 255]);
+  fillPoly(img, starPoly(cx, cy, R * 0.26), [...GOLD_LIGHT, 255]);
+  fillCircle(img, cx - R * 0.45, cy - R * 0.5, R * 0.07, [255, 255, 255, 230]);
+  // two small bubbles
+  fillCircle(img, u(78), u(60), span * 0.05, [205, 184, 255, 80]);
+  strokeCircle(img, u(78), u(60), span * 0.05, 2, [255, 255, 255, 150]);
+  fillCircle(img, u(70), u(78), span * 0.033, [205, 184, 255, 80]);
+  strokeCircle(img, u(70), u(78), span * 0.033, 1.5, [255, 255, 255, 150]);
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillGradientRect(img, [[0, INK], [0.55, VIOLET], [1, ROSE]]);
+  drawScene(img, maskable ? size * 0.18 : size * 0.04);
   return img;
 }
 
