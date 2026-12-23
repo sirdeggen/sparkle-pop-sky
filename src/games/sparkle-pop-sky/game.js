@@ -24,7 +24,7 @@ import { icon } from './art/icons.js';
 import { buildTitle } from './scenes/title.js';
 import { buildGrownups } from './scenes/grownups.js';
 import { buildMySky } from './scenes/mysky.js';
-import { buildStudio } from './scenes/studio.js';
+import { buildStudio, buildGallery, buildNaming } from './scenes/studio.js';
 import { buildChapters } from './scenes/chapters.js';
 import { buildOwn } from './scenes/own.js';
 import { TAU } from './art/util.js';
@@ -607,7 +607,10 @@ export function mount(root, { audio, onHome }) {
   };
   G.showGrownups = () => buildGrownups(G);
   G.showMySky = () => G.go(() => buildMySky(G));
-  G.showStudio = () => G.go(() => buildStudio(G));
+  G.showStudio = (o) => G.go(() => buildStudio(G, o || {}));
+  G.showGallery = () => G.go(() => buildGallery(G), { wash: false });
+  G.showNaming = (o) => G.go(() => buildNaming(G, o), { wash: false });
+  G.voiceSay = (t) => { try { voice.cancel(); voice.speak(t, { who: 'narrator' }); } catch { /* quiet */ } };
   G.showMyChapters = () => G.go(() => buildChapters(G));
 
   G.newGame = () => {

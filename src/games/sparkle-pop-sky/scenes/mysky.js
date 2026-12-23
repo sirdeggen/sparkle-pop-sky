@@ -1,1 +1,159 @@
-export function buildMySky() {}
+// My Sky: everything she has made, as one night scene. It is drawn from skyModel(save); nothing is stored here.
+import { bubbleButton, openDialog } from '../hud.js';
+import { PUZZLES, byId } from '../puzzles/data.js';
+import { skyModel } from '../skymodel.js';
+import { placeFor } from '../art/placeset.js';
+import { fitChart, toScreen } from '../charts.js';
+import { drawStar, drawBubbleShell, pill } from '../art/bubble.js';
+import { drawMoon, drawLightDisc } from '../art/moonart.js';
+import { drawLantern } from '../art/lantern.js';
+import { drawPicture } from '../art/pictureart.js';
+import { glow, flare } from '../art/glow.js';
+import { rect as rectOf } from '../layout.js';
+import { tell } from '../story.js';
+import { TAU, rng } from '../art/util.js';
+import { litSide } from '../moon.js';
+
+const R = {
+  hill: { L: [0.02, 0.52, 0.3, 0.92], P: [0.0, 0.7, 0.46, 0.94] },
+  jetty: { L: [0.28, 0.68, 0.6, 0.9], P: [0.0, 0.76, 1.0, 0.9] },
+  chart: { L: [0.32, 0.15, 0.72, 0.56], P: [0.3, 0.15, 0.98, 0.46] },
+  orion: { L: [0.14, 0.16, 0.3, 0.54], P: [0.03, 0.16, 0.29, 0.44] },
+  moons: { L: [0.73, 0.15, 0.96, 0.44], P: [0.06, 0.47, 0.94, 0.59] },
+  bridge: { L: [0.55, 0.6, 0.97, 0.8], P: [0.44, 0.62, 0.98, 0.8] },
+  own: { L: [0.74, 0.45, 0.97, 0.59], P: [0.03, 0.6, 0.4, 0.7] },
+};
+const CASS = ['caph', 'schedar', 'gamma', 'ruchbah', 'segin'];
+const DIP = ['alkaid', 'mizar', 'alioth', 'megrez', 'phecda', 'merak', 'dubhe'];
+
+export function skyRibbons(els) {
+  const a = els.find((e) => e.kind === 'aurora');
+  if (!a) return [];
+  const out = [];
+  a.ribbons.forEach((r, i) => {
+    if (r.wheel) ['#FF4D5E', '#FFF05A', '#4DE08A', '#7AE6F2', '#4D7CFF', '#E8509A'].forEach((c, k) => out.push({ color: c, base: 0.07 + 0.03 * k, amp: 0.04, height: 0.1, phase: k + i, alpha: 0.5 }));
+    else if (r.strands) r.strands.forEach((c, k) => out.push({ color: c, base: 0.24 + 0.03 * k, amp: 0.03, height: 0.1, phase: 2 + k, alpha: 0.55 }));
+    else out.push({ color: r.color, base: 0.08 + i * 0.05, amp: 0.05, height: 0.22, phase: i * 2 + 0.4, alpha: 0.65 });
+  });
+  return out;
+}
+
+export function buildMySky(G, { qaSave } = {}) {
+  const { S, actors } = G;
+  G.screen = 'mysky';
+  G.chapterNow = 2;
+  const save = qaSave || G.save;
+  const els = skyModel(save, new Date());
+  G.setPlace(placeFor('mysky'), { state: 'mysky', ribbons: skyRibbons(els) });
+  actors.setup({ chapter: 2, scene: 'studio', mode: 'studio' });
+  actors.showAudrey = false; actors.showTraveller = false; actors.showNell = false; actors.showWick = true;
+  G.hideCaption();
+  if (!els.length) G.say({ who: 'narrator', text: 'Your sky is plain night. Every star you free will shine here.' });
+  const O = () => (S.port ? 'P' : 'L');
+  const rr = (key) => rectOf(R[key][O()], S.W, S.H);
+  const hits = [];
+  const g = (id) => byId(id);
+
+  const chartFit = (rect, def) => fitChart(def.box, rect);
+  const draw = (ctx, dt, t, now) => {
+    hits.length = 0;
+    placeFor('mysky').live?.(ctx, S.W, S.H, t, S.opts);
+    for (const e of els) {
+      if (e.kind === 'hill') {
+        const r = rr('hill');
+        ctx.fillStyle = '#140E3C'; ctx.beginPath(); ctx.moveTo(r.x, r.y + r.h); ctx.quadraticCurveTo(r.x + r.w * 0.5, r.y + r.h * 0.05, r.x + r.w, r.y + r.h); ctx.fill();
+        ctx.strokeStyle = 'rgba(214,142,150,0.7)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(r.x + r.w * 0.1, r.y + r.h * 0.98); ctx.quadraticCurveTo(r.x + r.w * 0.6, r.y + r.h * 0.6, r.x + r.w * 0.45, r.y + r.h * 0.2); ctx.stroke();
+        for (let i = 0; i < 5; i += 1) {
+          const k = i / 4; const x = r.x + r.w * (0.22 + 0.2 * Math.sin(k * 2.4) + k * 0.28); const y = r.y + r.h * (0.88 - k * 0.64); const h = r.h * (0.17 - k * 0.09);
+          ctx.strokeStyle = '#2A1F58'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke();
+          if (i < e.lit) { glow(ctx, x, y - h, h * 1.1, '#FFC857', 0.7); ctx.fillStyle = '#FFE08A'; ctx.fillRect(x - 4, y - h - 4, 8, 8); }
+        }
+        hits.push({ r, tell: tell('lantern', e.vars) });
+      } else if (e.kind === 'jetty') {
+        const r = rr('jetty');
+        ctx.fillStyle = '#2A2058'; ctx.fillRect(r.x + r.w * 0.2, r.y + r.h * 0.55, r.w * 0.5, 6);
+        ['#FF4D5E', '#4DE08A', '#4D7CFF'].forEach((c, i) => { const x = r.x + r.w * (0.3 + i * 0.16); const y = r.y + r.h * 0.3; glow(ctx, x, y, 44, c, 0.6); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, 11, 15, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(232,200,130,0.8)'; ctx.beginPath(); ctx.moveTo(x, r.y + r.h * 0.55); ctx.lineTo(x, y - 14); ctx.stroke(); });
+        hits.push({ r, tell: tell('ribbon.p08') });
+      } else if (e.kind === 'chart') {
+        const r = rr('chart'); const def = g('p16'); const fit = chartFit(r, def);
+        const P = (id) => toScreen(fit, def.stars[id]);
+        const line = (a, b, bright) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,184,107,${bright ? 0.3 : 0.15})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(P(a).x, P(a).y); ctx.lineTo(P(b).x, P(b).y); ctx.stroke(); ctx.strokeStyle = `rgba(255,248,224,${bright ? 0.95 : 0.7})`; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); };
+        const star = (id, k) => { const p = P(id); drawStar(ctx, p.x, p.y, 13, { t, awake: 1 }); hits.push({ r: { x: p.x - 28, y: p.y - 28, w: 56, h: 56 }, tell: tell(k) }); };
+        if (e.parts.includes('cassiopeia')) { for (const [a, b] of g('p09').edges) line(a, b); CASS.forEach((s) => star(s, 'cassiopeia')); }
+        if (e.parts.includes('dipper')) { for (const [a, b] of g('p11').edges) line(a, b); DIP.forEach((s) => star(s, 'dipper')); }
+        if (e.parts.includes('polaris')) { star('polaris', 'polaris'); if (!e.parts.includes('greatthread')) { ctx.save(); ctx.setLineDash([2, 8]); ctx.strokeStyle = 'rgba(205,184,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P('dubhe').x, P('dubhe').y); ctx.lineTo(P('polaris').x, P('polaris').y); ctx.stroke(); ctx.restore(); } }
+        if (e.parts.includes('greatthread')) { line('dubhe', 'polaris', true); line('polaris', 'gamma', true); star('polaris', 'greatthread'); if (!e.parts.includes('cassiopeia')) CASS.forEach((s) => star(s, 'cassiopeia')); if (!e.parts.includes('dipper')) DIP.forEach((s) => star(s, 'dipper')); }
+      } else if (e.kind === 'orion') {
+        const r = rr('orion'); const def = g('p15'); const fit = chartFit(r, def);
+        const P = (id) => toScreen(fit, def.stars[id]);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        for (const [a, b] of def.edges) { ctx.strokeStyle = 'rgba(255,248,224,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P(a).x, P(a).y); ctx.lineTo(P(b).x, P(b).y); ctx.stroke(); }
+        ctx.restore();
+        for (const id of Object.keys(def.stars)) { const p = P(id); const tint = id === 'betelgeuse' ? ['#FFD0C0', '#FF6A4D'] : id === 'rigel' ? ['#E0F0FF', '#8FB8FF'] : null; drawStar(ctx, p.x, p.y, 12, { t, awake: 1, tint }); hits.push({ r: { x: p.x - 26, y: p.y - 26, w: 52, h: 52 }, tell: tell(id === 'betelgeuse' ? 'betelgeuse' : id === 'rigel' ? 'rigel' : 'orion') }); }
+      } else if (e.kind === 'moons') {
+        const r = rr('moons');
+        const phases = [0, 1, 2, 3, 4, 5, 6, 7];
+        if (S.port) {
+          const n = e.ring ? 8 : 4; const rad = Math.min(r.h * 0.4, r.w / (n * 2.4));
+          phases.slice(0, e.ring ? 8 : 4).forEach((ph, i) => { const q = e.ring ? ph : ph * 2; const x = r.x + r.w * (0.1 + 0.8 * i / (n - 1)); const y = r.y + r.h * 0.5 + Math.sin((i / (n - 1)) * Math.PI) * -r.h * 0.2; drawMoon(ctx, x, y, rad, q * 45, { glowAmt: 0.6 }); hits.push({ r: { x: x - rad, y: y - rad, w: rad * 2, h: rad * 2 }, tell: tell(`moon.${q}`) }); });
+        } else {
+          const cx = r.x + r.w / 2; const cy = r.y + r.h / 2; const rad = Math.min(r.w, r.h) / 2 - 14; const mr = rad * 0.26;
+          if (e.ring) { phases.forEach((ph) => { const a = (ph * 45 * Math.PI) / 180; const x = cx + Math.sin(a) * rad; const y = cy - Math.cos(a) * rad; drawMoon(ctx, x, y, mr, ph * 45, { glowAmt: 0.5 }); hits.push({ r: { x: x - mr, y: y - mr, w: mr * 2, h: mr * 2 }, tell: tell(`moon.${ph}`) }); }); if (e.tonight != null) { drawMoon(ctx, cx, cy, mr * 1.1, e.tonight * 45, { glowAmt: 0.8 }); hits.push({ r: { x: cx - mr, y: cy - mr, w: mr * 2, h: mr * 2 }, tell: tell('tonight') }); } }
+          else [0, 2, 4, 6].forEach((ph, i) => { const x = r.x + r.w * (0.15 + i * 0.23); const y = cy + Math.sin(i / 3 * Math.PI) * -rad * 0.4; drawMoon(ctx, x, y, mr, ph * 45, { glowAmt: 0.5 }); hits.push({ r: { x: x - mr, y: y - mr, w: mr * 2, h: mr * 2 }, tell: tell(`moon.${ph}`) }); });
+          if (e.lamp) { glow(ctx, cx + rad, cy - rad * 0.2, 26, '#FFC857', 0.6); }
+        }
+      } else if (e.kind === 'bridge') {
+        const r = rr('bridge');
+        ctx.fillStyle = '#2B3F8A'; ctx.fillRect(r.x, r.y + r.h * 0.7, r.w, r.h * 0.25);
+        ctx.fillStyle = '#1B1650'; ctx.beginPath(); ctx.moveTo(r.x + r.w * 0.05, r.y + r.h * 0.78); ctx.quadraticCurveTo(r.x + r.w * 0.5, r.y + r.h * 0.4, r.x + r.w * 0.95, r.y + r.h * 0.78); ctx.lineTo(r.x + r.w * 0.95, r.y + r.h * 0.84); ctx.lineTo(r.x + r.w * 0.05, r.y + r.h * 0.84); ctx.fill();
+        for (let i = 0; i < 3; i += 1) { const x = r.x + r.w * (0.25 + i * 0.25); const y = r.y + r.h * (0.52 - (i === 1 ? 0.06 : 0)); drawLantern(ctx, x, y, r.h * 0.13, { lit: 1, t, need: 0, tag: false, ghost: false, sway: 0 }); }
+        glow(ctx, r.x + r.w * 0.94, r.y + r.h * 0.5, 30, '#FFC857', 0.8);
+        hits.push({ r, tell: tell('bridge') });
+      } else if (e.kind === 'mark') {
+        const base = e.chapter === 1 ? rr('hill') : e.chapter === 2 ? rr('jetty') : e.chapter === 3 ? rr('chart') : rr('moons');
+        const x = base.x + base.w * (e.chapter === 3 ? 0.9 : 0.7); const y = base.y + base.h * (e.chapter === 2 ? 0.3 : 0.1);
+        glow(ctx, x, y, 44, '#FFC857', 0.7);
+        if (e.choice === 'a') { ctx.fillStyle = '#FFE08A'; ctx.fillRect(x - 7, y - 6, 14, 12); } else drawStar(ctx, x, y, 15, { t, awake: 1 });
+        const r = { x: x - 36, y: y - 36, w: 72, h: 72 };
+        hits.push({ r, mark: e });
+      } else if (e.kind === 'own') {
+        const r = rr('own');
+        drawPicture(ctx, e.picture, r, { t, starR: 11 });
+        pill(ctx, r.x + r.w / 2, r.y - 4, e.picture.name || 'My star picture', { size: 16, font: 'Comfortaa' });
+        hits.push({ r, tell: tell('own', { name: e.picture.name }) });
+      } else if (e.kind === 'old') {
+        const rd = rng(5);
+        for (let i = 0; i < e.n; i += 1) { const x = rd() * S.W; const y = S.H * (0.55 + rd() * 0.35) - ((S.reduced ? 0 : t * 4 + i * 13) % 40); drawBubbleShell(ctx, x, y, 7 + rd() * 6, { t, seed: i, alpha: 0.7 }); }
+      }
+    }
+    actors.frame(ctx, dt, t, now);
+    return true;
+  };
+  G.sceneFrame(draw);
+  const hit = (p) => hits.slice().reverse().find((h) => p.x >= h.r.x && p.x <= h.r.x + h.r.w && p.y >= h.r.y && p.y <= h.r.y + h.r.h);
+  G.scene = {
+    down() {},
+    up(p) {
+      const h = hit(p);
+      if (!h) return;
+      if (h.tell) G.say({ who: 'narrator', text: h.tell });
+      else if (h.mark) chooseAgain(h.mark);
+    },
+    info: () => ({ screen: 'mysky', steps: [] }),
+  };
+  function chooseAgain(m) {
+    const n = m.chapter;
+    const d = openDialog(G.ui, { title: 'Choose again', buttons: [
+      { id: 'choose-a', icon: 'give', label: 'Give it', on: () => set('a') },
+      { id: 'choose-b', icon: 'up', label: 'Send it up', on: () => set('b') },
+    ], closeOnShade: true });
+    G.dialogOpen = d; const c = d.close; d.close = () => { c(); G.dialogOpen = null; };
+    const set = (a) => { G.dialogOpen = null; G.update((s) => { s.story.choices[`c${n}`] = a; }); G.say('gen.change'); G.showMySky(); };
+  }
+  const back = bubbleButton({ id: 'back', icon: 'back', label: 'Back', cls: 'pos-back', on: () => G.showTitle() });
+  const ch = bubbleButton({ id: 'chapters', icon: 'chapters', label: 'Chapters', cls: 'pos-r2', on: () => G.showMyChapters() });
+  const fr = bubbleButton({ id: 'free', icon: 'star-brush', label: 'Free play', cls: 'pos-r1', on: () => G.showStudio() });
+  G.layer.append(back, ch, fr);
+  G.applyBed();
+  void litSide; void drawLightDisc; void flare; void PUZZLES;
+}

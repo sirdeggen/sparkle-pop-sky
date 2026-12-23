@@ -19,6 +19,17 @@ const title = {
   },
 };
 
-const PLACES = { title, 1: hill, 2: lake, 3: ridgePlace, 4: meadow, 5: valley, mysky: lake, studio: lake };
+const mysky = {
+  ...lake,
+  key: 'mysky',
+  slow(ctx, W, H, t, o) {
+    const rb = o.ribbons || [];
+    if (rb.length) drawAurora(ctx, W, H, rb, o.reduced ? 0 : t, { step: 6 });
+    const sf = o._smy || (o._smy = starfield(W, H, 219, { top: 0.01, bottom: 0.55, density: 1.2 }));
+    drawTwinkle(ctx, [...sf.B, ...sf.C], t, { still: o.reduced });
+  },
+};
+
+const PLACES = { title, 1: hill, 2: lake, 3: ridgePlace, 4: meadow, 5: valley, mysky, studio: lake };
 export const placeFor = (key) => PLACES[key] || hill;
 export const registerPlace = (key, place) => { PLACES[key] = place; };
