@@ -12,6 +12,7 @@ import { glow } from '../art/glow.js';
 import { branch } from '../art/places.js';
 import { hashStr, rng, TAU, clamp } from '../art/util.js';
 import { PHASE_NAMES } from '../moon.js';
+import { LINES } from '../story.js';
 
 const toHex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 const FLY = 420;
@@ -237,7 +238,7 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
     const free = L.socks.filter((k) => !k.fixed);
     const pieces = isSupply ? def.supply.sizes.map((_, i) => i) : items(def).map((_, i) => i).filter((i) => !s.placed.some((q) => q[0] === i));
     const any = pieces.some((i) => free.some((k) => canPlace(def, s, i, k.id).ok));
-    if (!any && s.placed.length) sayOnce('gap', 'gen.gap');
+    if (!any && s.placed.length) sayOnce('gap', LINES[`${def.id}.gap`] ? `${def.id}.gap` : 'gen.gap');
   }
 
   function takeBack(item, sockId, toPoint) {
@@ -419,8 +420,18 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       return;
     }
     if (isSupply) { return; } // a fountain bubble let go in the open drifts away
-    if (c.fromSock != null) { b.hx = clamp(finger.x + c.dx, L.poolR.x, L.poolR.x + L.poolR.w); b.hy = clamp(finger.y + c.dy, L.poolR.y, L.poolR.y + L.poolR.h); }
-    else { const q = clearOfHud(clamp(finger.x + c.dx, 40, S.W - 40), clamp(finger.y + c.dy, 40, S.H - 40)); b.hx = q.x; b.hy = q.y; }
+    const pr = L.poolR; const m = L.bubR;
+    const px = clamp(finger.x + c.dx, pr.x + m, Math.max(pr.x + m, pr.x + pr.w - m));
+    const py = clamp(finger.y + c.dy, pr.y + m, Math.max(pr.y + m, pr.y + pr.h - m));
+    let q = c.fromSock != null ? { x: px, y: py } : clearOfHud(px, py);
+    // a bubble must never rest where a button covers it: if the free side is out of reach, it goes back where it was picked up
+    if (!freeOfHud(q.x, q.y)) q = clearOfHud(c.from.x, c.from.y);
+    b.hx = q.x; b.hy = q.y;
+  }
+
+  function freeOfHud(x, y) {
+    const pad = L.bubR * 0.6;
+    return !(hudRects?.() || []).some((r) => x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad);
   }
 
   /** A bubble let go over a button (or the caption) would be lost under it: slide it out to the nearest free side. */
