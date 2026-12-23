@@ -8,15 +8,17 @@ import { pill } from './bubble.js';
 const MARIA = [[-0.35, -0.2, 0.3], [0.2, -0.38, 0.22], [0.1, 0.18, 0.34], [-0.38, 0.35, 0.2], [0.45, 0.1, 0.18], [-0.05, -0.55, 0.15]];
 
 /** A moon of radius R as seen with the lamp at angle theta (degrees). */
-export function drawMoon(ctx, x, y, R, theta, { glowAmt = 1, alpha = 1 } = {}) {
+export function drawMoon(ctx, x, y, R, theta, { glowAmt = 1, alpha = 1, hero = false } = {}) {
   const t = ((theta % 360) + 360) % 360;
   const frac = litFraction(t);
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha *= alpha;
   if (glowAmt > 0 && frac > 0.02) glow(ctx, 0, 0, R * 2.2, '#FFE6A8', 0.25 * frac * glowAmt);
+  // the hero moon is never a hole in the sky: a pale halo, earthshine on the dark side and a bright rim
+  if (hero) { glow(ctx, 0, 0, R * 3.4, '#9DB8F0', 0.3); glow(ctx, 0, 0, R * 1.7, '#CFE0FF', 0.22); }
   // dark side
-  ctx.fillStyle = '#1D2552';
+  ctx.fillStyle = hero ? '#3A4A8C' : '#1D2552';
   ctx.beginPath();
   ctx.arc(0, 0, R, 0, TAU);
   ctx.fill();
@@ -60,8 +62,8 @@ export function drawMoon(ctx, x, y, R, theta, { glowAmt = 1, alpha = 1 } = {}) {
     ctx.fillStyle = 'rgba(120,130,190,0.12)';
     for (const [mx, my, mr] of MARIA) { ctx.beginPath(); ctx.arc(mx * R, my * R, mr * R, 0, TAU); ctx.fill(); }
   }
-  ctx.strokeStyle = 'rgba(205,184,255,0.45)';
-  ctx.lineWidth = Math.max(1, R * 0.04);
+  ctx.strokeStyle = hero ? 'rgba(214,228,255,0.8)' : 'rgba(205,184,255,0.45)';
+  ctx.lineWidth = Math.max(1, R * (hero ? 0.05 : 0.04));
   ctx.beginPath();
   ctx.arc(0, 0, R, 0, TAU);
   ctx.stroke();

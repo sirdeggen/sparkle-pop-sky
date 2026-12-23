@@ -492,7 +492,7 @@ export function mount(root, { audio, onHome }) {
       });
     }
     board.celebrate?.();
-    G.setPlace(placeFor(def.ch), { ...S.opts, postsLit: def.ch === 1 ? litPosts(replay ? 99 : G.save.story.done) : 0, state: 'puzzle', puzzleId: def.id });
+    G.setPlace(placeFor(def.ch), { ...S.opts, postsLit: def.ch === 1 ? litPosts(replay ? 99 : G.save.story.done) : 0, state: 'puzzle', puzzleId: def.id, solved: true });
     later(() => G.say(`${def.id}.s`), 700);
     later(() => {
       if (G.screen !== 'solved') return;

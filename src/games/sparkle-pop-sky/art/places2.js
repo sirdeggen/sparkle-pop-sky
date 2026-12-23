@@ -175,40 +175,98 @@ export const meadow = makePlace({
   live(ctx, W, H, t, o) {
     // the big low moon that borrows its light, growing as the puzzles are done
     const prog = o.progress || 0;
-    const th = o.rest ? 180 : [0, 90, 180, 180][Math.min(3, prog)];
-    const R = H * (o.port ? 0.1 : 0.14);
-    if (o.state !== 'puzzle' || o.puzzleId === 'p12' || prog >= 1) drawMoon(ctx, W * (o.port ? 0.5 : 0.22), H * (o.port ? 0.5 : 0.38), R, th, { glowAmt: 0.8 });
+    const th = o.rest ? 180 : [35, 90, 180, 180][Math.min(3, prog)];
+    // low on the right, clear of Nell, the ring and the figures; during the lamp and the ring the moon is the puzzle
+    const R = H * (o.phone ? 0.06 : o.port ? 0.075 : 0.1);
+    if (o.state !== 'puzzle' || o.puzzleId === 'p12') drawMoon(ctx, W * (o.phone ? 0.84 : o.port ? 0.86 : 0.9), H * (o.phone ? 0.37 : o.port ? 0.31 : 0.38), R, th, { glowAmt: 0.9, hero: true });
     drawFireflies(ctx, W, H, t, o, { y0: 0.7, y1: 0.95, n: 6, color: '#E8EEFF' });
   },
 });
 
 function valleyExtras(ctx, W, H, o, g) {
-  const port = o.port;
-  const b = SCENES.bridge[o.phone ? 'phone' : port ? 'P' : 'L'];
-  const l1 = rectOf(b.l1, W, H); const l3 = rectOf(b.l3, W, H);
-  const by = H * (port ? 0.7 : 0.7);
+  const port = o.port; const ph = o.phone;
+  const b = SCENES.bridge[ph ? 'phone' : port ? 'P' : 'L'];
+  const l1 = rectOf(b.l1, W, H); const l2 = rectOf(b.l2, W, H); const l3 = rectOf(b.l3, W, H);
+  const by = H * (ph ? 0.7 : port ? 0.7 : 0.7);
+  const r = rng(54);
+  // the far bank in the rose light, with a rim along its crest
   const snow = ridge(W, H * (port ? 0.62 : 0.64), H * 0.02, 1, 55, { tilt: -H * 0.02 });
-  paintHill(ctx, W, H, snow, { top: '#F6C3D6', bottom: '#6B4FB5', seed: 51, rim: 'rgba(255,255,255,0.6)', strokes: 60 });
-  // the river
+  paintHill(ctx, W, H, snow, { top: '#F6C3D6', bottom: '#8A6AC4', seed: 51, rim: 'rgba(255,236,224,0.8)', strokes: 60 });
+  pineRow(ctx, snow, { n: 8, hMin: H * 0.06, hMax: H * 0.12, color: '#2C2468', rim: 'rgba(246,177,204,0.55)', seed: 18, snow: 0.5, lit: -1, from: 0, to: 0.4 });
+  // the river: the rose of the sky lies in it, in long soft bands, and the arches of the bridge are doubled in it
   const rg = ctx.createLinearGradient(0, by - 10, 0, by + H * 0.1);
-  rg.addColorStop(0, '#2B3F8A'); rg.addColorStop(1, '#1B2860');
+  rg.addColorStop(0, '#D890B8'); rg.addColorStop(0.18, '#7E64B4'); rg.addColorStop(1, '#1B2860');
   ctx.fillStyle = rg; ctx.fillRect(0, by - 4, W, H * 0.1);
-  ctx.fillStyle = 'rgba(246,177,204,0.25)'; for (let i = 0; i < 20; i += 1) ctx.fillRect(((i * 97) % W), by + 6 + (i % 5) * 9, 30 + (i % 4) * 14, 2);
-  // the stone bridge, an arc
+  for (let i = 0; i < 36; i += 1) {
+    const y = by + 4 + r() * H * 0.085; const x = r() * W; const l = 30 + r() * 120;
+    ctx.fillStyle = `rgba(${r() < 0.5 ? '255,205,176' : '200,170,240'},${0.1 + r() * 0.22})`; ctx.fillRect(x, y, l, 1.6 + r() * 2.4);
+  }
+  // the stone bridge: a humped deck on two arches, a parapet, mortar lines
   const x0 = l1.x - W * 0.05; const x1 = l3.x + l3.w + W * 0.05;
-  ctx.fillStyle = '#1B1650';
-  ctx.beginPath(); ctx.moveTo(x0, by + H * 0.02); ctx.lineTo(x0, by - 12); ctx.quadraticCurveTo((x0 + x1) / 2, by - H * 0.1, x1, by - 12); ctx.lineTo(x1, by + H * 0.02);
-  ctx.quadraticCurveTo((x0 + x1) / 2, by - H * 0.03, x0, by + H * 0.02); ctx.fill();
-  ctx.strokeStyle = 'rgba(246,177,204,0.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, by - 12); ctx.quadraticCurveTo((x0 + x1) / 2, by - H * 0.1, x1, by - 12); ctx.stroke();
+  const ya = by - 12; const cyc = by - H * 0.14 + 12;
+  const deckY = (x) => { const t = (x - x0) / (x1 - x0); const u = 1 - t; return u * u * ya + 2 * u * t * cyc + t * t * ya; };
+  const foot = by + H * 0.02;
+  const body = ctx.createLinearGradient(0, by - H * 0.09, 0, foot);
+  body.addColorStop(0, '#5A4C9A'); body.addColorStop(1, '#241A5C');
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.moveTo(x0, foot);
+  for (let x = x0; x <= x1; x += 8) ctx.lineTo(x, deckY(x));
+  ctx.lineTo(x1, foot); ctx.closePath(); ctx.fill();
+  // the arches show the river through them
+  const aw = (x1 - x0) / 2;
+  for (let k = 0; k < 2; k += 1) {
+    const ax = x0 + aw * (k + 0.5);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(ax, foot, aw * 0.36, (foot - deckY(ax)) * 0.66, 0, Math.PI, 0); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = rg; ctx.fillRect(ax - aw, by - H * 0.1, aw * 2, H * 0.2);
+    ctx.fillStyle = 'rgba(255,205,176,0.25)'; ctx.fillRect(ax - aw * 0.3, by - 6, aw * 0.6, 2);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,214,196,0.5)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(ax, foot, aw * 0.36, (foot - deckY(ax)) * 0.66, 0, Math.PI, 0); ctx.stroke();
+    // the doubled arch, wavering in the water
+    ctx.strokeStyle = 'rgba(60,40,110,0.5)'; ctx.lineWidth = 3;
+    for (let q = 0; q < 6; q += 1) { ctx.beginPath(); ctx.ellipse(ax + Math.sin(q) * 3, foot + 4 + q * 5, aw * 0.36 * (1 - q * 0.03), (foot - deckY(ax)) * 0.3, 0, 0, Math.PI); ctx.globalAlpha = 0.55 - q * 0.08; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = 'rgba(20,12,60,0.35)'; ctx.lineWidth = 1.2;
+  for (let q = 1; q < 5; q += 1) { ctx.beginPath(); for (let x = x0; x <= x1; x += 8) (x === x0 ? ctx.moveTo : ctx.lineTo).call(ctx, x, deckY(x) + q * H * 0.0105); ctx.stroke(); }
+  for (let q = 0; q < 60; q += 1) { const x = x0 + r() * (x1 - x0); const y = deckY(x) + H * 0.01 + r() * H * 0.04; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + H * 0.0105); ctx.stroke(); }
+  // the parapet and its snow cap, lit on the crest
+  ctx.strokeStyle = '#3A2D78'; ctx.lineWidth = H * 0.012; ctx.beginPath(); for (let x = x0; x <= x1; x += 8) (x === x0 ? ctx.moveTo : ctx.lineTo).call(ctx, x, deckY(x) - H * 0.006); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,232,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); for (let x = x0; x <= x1; x += 8) (x === x0 ? ctx.moveTo : ctx.lineTo).call(ctx, x, deckY(x) - H * 0.013); ctx.stroke();
+  // three lamp posts on the deck: dark until their lantern is lit, one by one as the three puzzles are solved
+  const lit = o.rest || o.lanternsLit ? 3 : o.state === 'puzzle' ? Math.min(3, (o.progress || 0) + (o.solved ? 1 : 0)) : 0;
+  [l1, l2, l3].forEach((L, i) => {
+    const x = L.x + L.w / 2; const y = deckY(x) - H * 0.006; const h = H * 0.07;
+    ctx.fillStyle = '#1B1450'; ctx.fillRect(x - 3, y - h, 6, h);
+    ctx.fillStyle = '#C9A24A'; ctx.fillRect(x - 8, y - h - 2, 16, 4);
+    const on = i < lit;
+    if (on) glow(ctx, x, y - h - 14, H * 0.07, '#FFC857', 0.8);
+    ctx.fillStyle = on ? '#FFE9A0' : '#6A5A78'; ctx.beginPath(); ctx.roundRect(x - 7, y - h - 24, 14, 20, 4); ctx.fill();
+    ctx.strokeStyle = '#C9A24A'; ctx.lineWidth = 2; ctx.stroke();
+  });
+  // the near bank: drifts of snow in three bands, a trodden path to the bridge with footprints, frosted reeds
+  const bank = ridge(W, H * (ph ? 0.8 : 0.77), H * 0.012, 1.3, 71, { tilt: H * 0.015 });
+  paintHill(ctx, W, H, bank, { top: '#E8B8D2', bottom: '#7E5FBF', seed: 72, rim: 'rgba(255,236,224,0.75)', strokes: 70 });
+  const drift = ridge(W, H * (ph ? 0.9 : 0.89), H * 0.01, 1.6, 73, { tilt: -H * 0.012 });
+  paintHill(ctx, W, H, drift, { top: '#D8A8CC', bottom: '#6F4FB0', seed: 74, rim: 'rgba(255,230,220,0.6)', strokes: 50 });
+  ctx.save(); ctx.fillStyle = 'rgba(120,90,180,0.28)';
+  ctx.beginPath(); ctx.moveTo(x0 - W * 0.02, ridgeY(bank, x0));
+  ctx.bezierCurveTo(W * 0.2, H * 0.84, W * 0.12, H * 0.95, W * 0.34, H * 1.02); ctx.lineTo(W * 0.5, H * 1.02);
+  ctx.bezierCurveTo(W * 0.3, H * 0.92, W * 0.32, H * 0.82, x0 + W * 0.05, ridgeY(bank, x0 + 30)); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(70,40,120,0.4)';
+  for (let q = 0; q < 14; q += 1) { const t = q / 14; const fx = W * (0.3 - t * 0.2) + (q % 2 ? 9 : -9); const fy = H * (0.98 - t * 0.12); ctx.beginPath(); ctx.ellipse(fx, fy, 6 + (1 - t) * 6, 3 + (1 - t) * 2.5, -0.4, 0, TAU); ctx.fill(); }
+  grassTufts(ctx, bank, { n: 46, h: H * 0.035, color: 'rgba(236,224,255,0.7)', seed: 8 });
+  grassTufts(ctx, drift, { n: 34, h: H * 0.05, color: 'rgba(210,190,245,0.55)', seed: 9 });
+  for (let q = 0; q < 90; q += 1) { ctx.fillStyle = `rgba(255,246,236,${0.2 + r() * 0.5})`; ctx.fillRect(r() * W, H * (0.76 + r() * 0.24), 1.4, 1.4); }
   // the farm with its lamp
   const fx = W * (port ? 0.8 : 0.9); const fy = ridgeY(snow, fx) + 6;
   ctx.fillStyle = '#241A5C'; ctx.fillRect(fx - 26, fy - 24, 52, 26);
   ctx.beginPath(); ctx.moveTo(fx - 32, fy - 24); ctx.lineTo(fx, fy - 46); ctx.lineTo(fx + 32, fy - 24); ctx.fill();
-  const aud = sceneRect('bridge', 'audrey', W, H, port, o.phone); void aud;
-  pineRow(ctx, snow, { n: 8, hMin: H * 0.06, hMax: H * 0.12, color: '#2C2468', rim: 'rgba(246,177,204,0.5)', seed: 18, snow: 0.5, lit: -1, from: 0, to: 0.4 });
-  // a bare apple tree by the gate (the sleepy star waits in it)
-  paintBirch(ctx, W * 0.07, H * 0.9, H * 0.4, { color: 'rgba(70,40,90,0.95)', seed: 4 });
+  ctx.strokeStyle = 'rgba(255,214,196,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx - 32, fy - 24); ctx.lineTo(fx, fy - 46); ctx.lineTo(fx + 32, fy - 24); ctx.stroke();
+  // a bare apple tree at the very edge of the picture, out of the way of the figures
+  paintBirch(ctx, -W * 0.012, H * 0.99, H * 0.5, { color: 'rgba(70,40,90,0.95)', seed: 4 });
 }
+
 export const valley = makePlace({
   key: 'valley', seed: 540,
   sky: [[0, '#0F1240'], [0.45, '#37267A'], [0.85, '#F4A9C4'], [1, '#FFCDB0']],

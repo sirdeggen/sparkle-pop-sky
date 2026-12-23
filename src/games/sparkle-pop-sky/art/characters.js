@@ -48,7 +48,8 @@ const hairFront = (s) => {
 const hat = (s) => {
   if (s.hat === 'earmuffs') return `<path d="M-52 -4 C-50 -62 50 -62 52 -4" stroke="#7B849A" stroke-width="7" fill="none"/><circle cx="-54" cy="6" r="19" fill="#9AA3B5"/><circle cx="54" cy="6" r="19" fill="#9AA3B5"/><circle cx="-57" cy="2" r="7" fill="#B8C0D0"/><circle cx="51" cy="2" r="7" fill="#B8C0D0"/>`;
   if (s.hat === 'bobble') return `<path d="M-60 -2 C-64 -66 -26 -88 4 -88 C40 -88 66 -62 60 -2 Z" fill="#D0454B"/><path d="M-62 -6 C-40 4 40 4 62 -6 L62 -20 C40 -10 -40 -10 -62 -20 Z" fill="#E8656A"/><circle cx="4" cy="-92" r="15" fill="#F4F0E6"/><circle cx="-1" cy="-96" r="5" fill="#fff" opacity=".7"/>`;
-  if (s.hat === 'helmet') return `<path d="M-60 -6 C-64 -62 -30 -80 4 -80 C42 -80 66 -56 60 -6 Z" fill="#2F9A9A"/><path d="M-30 -60 C-14 -70 14 -70 30 -60" stroke="#7AD0D0" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/><rect x="-62" y="-12" width="124" height="9" rx="4" fill="#1F7A7A"/><path d="M-50 -2 L-50 36 M50 -2 L50 36" stroke="#1F7A7A" stroke-width="6"/>`;
+  // a cycling helmet worn pushed back: the forehead, brows and eyes are all showing
+  if (s.hat === 'helmet') return `<path d="M-62 -30 C-68 -74 -32 -92 6 -90 C46 -90 70 -64 62 -30 C40 -42 -36 -42 -62 -30 Z" fill="#2F9A9A"/><path d="M-36 -68 C-18 -80 20 -80 40 -66" stroke="#8FE0DC" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75"/><path d="M-62 -30 C-36 -42 40 -42 62 -30" stroke="#1F7A7A" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-58 -26 C-62 -6 -58 18 -50 34 M58 -26 C62 -6 58 18 50 34" stroke="#1F7A7A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-12 -86 L-12 -56 M14 -88 L14 -56" stroke="#1F7A7A" stroke-width="5" opacity=".55"/>`;
   return '';
 };
 
@@ -297,7 +298,11 @@ const parentsGroup = () => {
 export function parentsSprite(heightPx, dpr, rim = '#F6B1CC') {
   return sprite(`parents|${rim}`, () => ({ inner: parentsGroup(), box: { left: -200, right: 200, top: -420, bottom: 20 }, rim }), heightPx / 380, dpr);
 }
-const bikeGroup = () => `<g transform="translate(-300 0)"><circle cx="0" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><circle cx="160" cy="-60" r="58" fill="none" stroke="#2E2E3E" stroke-width="9"/><path d="M0 -60 L70 -150 L160 -60 M70 -150 L110 -150 L160 -60 M60 -150 L48 -176 M110 -150 L120 -186 L142 -186" stroke="#C8454B" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-60" r="9" fill="#C9A24A"/><circle cx="160" cy="-60" r="9" fill="#C9A24A"/></g>`;
+const bikeGroup = () => {
+  const wheel = (cx) => `<circle cx="${cx}" cy="-60" r="58" fill="none" stroke="#1B1E3C" stroke-width="15"/><circle cx="${cx}" cy="-60" r="58" fill="none" stroke="#6C7AA8" stroke-width="9"/><path d="M${cx - 44} -84 A52 52 0 0 1 ${cx + 6} -112" stroke="#C9D4F0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="${cx}" cy="-60" r="46" fill="none" stroke="#B9C4E8" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map((q) => `<path d="M${cx} -60 L${cx + 46 * Math.cos(q * 1.0472)} ${-60 + 46 * Math.sin(q * 1.0472)}" stroke="#B9C4E8" stroke-width="2" opacity=".8"/>`).join('')}<circle cx="${cx}" cy="-60" r="10" fill="#E8C76A"/><circle cx="${cx}" cy="-60" r="4" fill="#7A5A2A"/>`;
+  const frame = 'M0 -60 L70 -150 L160 -60 M70 -150 L116 -150 L160 -60 M60 -150 L46 -178 M116 -150 L124 -188 L148 -188 M70 -150 L0 -60';
+  return `<g transform="translate(-300 0)">${wheel(0)}${wheel(160)}<path d="${frame}" stroke="#7A1F2A" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${frame}" stroke="#E0505A" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 -146 L114 -146" stroke="#FF9A9E" stroke-width="3" stroke-linecap="round"/><rect x="26" y="-188" width="46" height="13" rx="6" fill="#3A2A22"/><path d="M120 -190 L152 -190" stroke="#2A2A3A" stroke-width="9" stroke-linecap="round"/><circle cx="70" cy="-62" r="9" fill="#E8C76A"/></g>`;
+};
 export function tristanSprite(state, heightPx, dpr, rim = '#E8EEFF') {
   return sprite(`tristan|${state}|${rim}`, () => {
     const t = childGroup('tristan', state, { pose: { l: [-120, 140], r: [58, 226] } });

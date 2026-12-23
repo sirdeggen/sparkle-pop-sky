@@ -140,41 +140,50 @@ export function pineRow(ctx, pts, { n, hMin, hMax, color, rim, seed = 1, snow = 
   for (const p of list) paintPine(ctx, p.x, ridgeY(pts, p.x) + sink + p.h * 0.04, p.h, { color, rim, seed: p.s, lit, snow });
 }
 
-/** A bare birch: pale trunk with dark marks and a few thin branches (chapter 4). */
+/** A bare birch: a tapering pale trunk lit from the left, dark bark marks, fine branches with a few catkins (chapter 4). */
 export function paintBirch(ctx, x, y, h, { color = 'rgba(232,238,255,0.6)', seed = 1 } = {}) {
   const r = rng(seed);
   ctx.save();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(2, h * 0.026);
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.quadraticCurveTo(x + (r() - 0.5) * h * 0.06, y - h * 0.5, x + (r() - 0.5) * h * 0.05, y - h);
-  ctx.stroke();
-  ctx.lineWidth = Math.max(1, h * 0.008);
-  for (let k = 0; k < 7; k += 1) {
-    const by = y - h * (0.35 + r() * 0.6);
-    const dir = r() < 0.5 ? -1 : 1;
-    ctx.beginPath();
-    ctx.moveTo(x, by);
-    const ex = x + dir * h * (0.1 + r() * 0.16);
-    const ey = by - h * (0.08 + r() * 0.14);
-    ctx.quadraticCurveTo(x + dir * h * 0.05, by - h * 0.03, ex, ey);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo((x + ex) / 2, (by + ey) / 2);
-    ctx.lineTo(ex + dir * h * 0.05, ey - h * 0.05);
-    ctx.stroke();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const w0 = Math.max(4, h * 0.034); const w1 = Math.max(2, h * 0.012);
+  const bend = (r() - 0.5) * h * 0.07;
+  const tx = x + bend; const ty = y - h;
+  const mx = x + (r() - 0.5) * h * 0.06;
+  // trunk: a tapering shape with a light side and a shadow side
+  const left = []; const right = [];
+  for (let i = 0; i <= 12; i += 1) {
+    const k = i / 12; const u = 1 - k;
+    const cx = u * u * x + 2 * u * k * mx + k * k * tx; const cy = u * u * y + 2 * u * k * (y - h * 0.5) + k * k * ty;
+    const w = w0 + (w1 - w0) * k;
+    left.push([cx - w / 2, cy]); right.push([cx + w / 2, cy]);
   }
-  ctx.strokeStyle = 'rgba(20,30,60,0.55)';
-  ctx.lineWidth = Math.max(1, h * 0.012);
-  for (let k = 0; k < 7; k += 1) {
-    const my = y - h * (0.05 + r() * 0.8);
-    ctx.beginPath();
-    ctx.moveTo(x - h * 0.012, my);
-    ctx.lineTo(x + h * 0.008, my - 1);
-    ctx.stroke();
+  const g = ctx.createLinearGradient(x - w0, 0, x + w0, 0);
+  g.addColorStop(0, 'rgba(240,244,255,0.95)'); g.addColorStop(0.55, 'rgba(196,208,232,0.9)'); g.addColorStop(1, 'rgba(88,104,150,0.9)');
+  ctx.fillStyle = color.startsWith('rgba(232,238') ? g : color;
+  ctx.beginPath(); left.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); right.reverse().forEach(([a, b]) => ctx.lineTo(a, b)); ctx.closePath(); ctx.fill();
+  // branches: thin, forked, reaching up and out; a few catkins at the tips
+  ctx.strokeStyle = color.startsWith('rgba(232,238') ? 'rgba(214,224,246,0.85)' : color;
+  const tips = [];
+  for (let k = 0; k < 8; k += 1) {
+    const t = 0.3 + r() * 0.65; const by = y - h * t;
+    const bx = x + (tx - x) * t + bend * 0.3;
+    const dir = k % 2 ? 1 : -1;
+    const ex = bx + dir * h * (0.1 + r() * 0.16); const ey = by - h * (0.07 + r() * 0.14);
+    ctx.lineWidth = Math.max(1.4, h * 0.011 * (1.1 - t));
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + dir * h * 0.05, by - h * 0.02, ex, ey); ctx.stroke();
+    ctx.lineWidth = Math.max(1, h * 0.006);
+    for (let f = 0; f < 2; f += 1) { ctx.beginPath(); ctx.moveTo((bx + ex) / 2, (by + ey) / 2); ctx.lineTo(ex + dir * h * (0.03 + f * 0.04), ey - h * (0.05 + f * 0.01)); ctx.stroke(); }
+    tips.push([ex, ey, dir]);
   }
+  // bark marks, as short dark dashes across the trunk
+  ctx.strokeStyle = 'rgba(30,40,72,0.75)';
+  for (let k = 0; k < 14; k += 1) {
+    const t = 0.04 + r() * 0.82; const cy = y - h * t; const cx = x + (tx - x) * t; const w = (w0 + (w1 - w0) * t) * (0.25 + r() * 0.35);
+    ctx.lineWidth = Math.max(1.2, h * 0.007);
+    ctx.beginPath(); ctx.moveTo(cx - w, cy); ctx.lineTo(cx + w * 0.4, cy - 1); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(196,170,120,0.8)';
+  for (const [ex, ey, dir] of tips) { if (r() < 0.55) { ctx.beginPath(); ctx.ellipse(ex + dir * 3, ey + 4, 2, 5, dir * 0.4, 0, TAU); ctx.fill(); } }
   ctx.restore();
 }
 
