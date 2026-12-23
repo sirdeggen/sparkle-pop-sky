@@ -96,7 +96,7 @@ const POSES = {
 /** One child as a group with its feet at (0, 0), facing the viewer, in local units (about 385 tall at h = 1). */
 export function childGroup(id, state = 'idle', { props = true, pose = null } = {}) {
   const s = SPECS[id];
-  const P = pose || POSES[state] || POSES.idle;
+  const P = pose || (id === 'audrey' && (state === 'idle' || state === 'thinking') ? POSES.hold : POSES[state] || POSES.idle);
   const k = ++uid;
   const coatLen = { knee: 258, hip: 232, suit: 250, long: 262 }[s.coatLen];
   const bodyTop = 134;

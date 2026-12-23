@@ -3,7 +3,7 @@
   position: absolute; inset: 0; overflow: hidden; background: #0A0826; touch-action: none; color: var(--cream); font-family: var(--read); }
 .sps-stage .cv { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .sps-ui { position: absolute; inset: 0; pointer-events: none; }
-.sps-ui > *, .sps-ui .hit { pointer-events: auto; }
+.sps-ui > * { pointer-events: auto; }
 .sps-wash { position: absolute; inset: 0; background: #0A0826; opacity: 0; pointer-events: none; transition: opacity 600ms ease; z-index: 50; }
 .sps-wash.on { opacity: 1; pointer-events: auto; }
 .sps-ui .layer { position: absolute; inset: 0; pointer-events: none; }
@@ -96,3 +96,23 @@
 .port .logo .l1 { font-size: 92px; } .port .logo .l2 { font-size: 60px; }
 .phone .logo .l1 { font-size: 64px; } .phone .logo .l2 { font-size: 42px; }
 .logo svg.cons { position: absolute; left: -4%; top: -6%; width: 108%; height: 112%; overflow: visible; }
+
+/* ---- title ---- */
+.tbtns { position: absolute; pointer-events: none; }
+.tbtns > * { pointer-events: auto; }
+.tbtns .trow { position: absolute; display: flex; gap: 14px; align-items: flex-end; justify-content: flex-end; flex-wrap: nowrap; }
+.tbtns .trow .bb, .rail .bb { position: relative; }
+.tbtns .tprimary { position: absolute; }
+.restbar { position: absolute; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 24px; pointer-events: none; }
+.restbar .bb { position: relative; pointer-events: auto; }
+.port .restbar { gap: 8px; }
+.pos-back { left: var(--ml); bottom: var(--mb); }
+.hits { position: absolute; inset: 0; pointer-events: none; }
+.hit { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 50%; opacity: 0; pointer-events: none; }
+.hit:focus-visible { opacity: 1; outline: 3px solid #FFE08A; }
+.card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: #0A0826; pointer-events: none; z-index: 40; }
+.card h1 { margin: 0; font: 700 40px/1.1 var(--display); color: #FFE9B8; }
+.card p { margin: 10px 0 0; font: 400 26px/1.3 var(--read); color: #E3C8FF; }
+.sps-ui .layer > .hits, .sps-ui .layer > .tbtns, .sps-ui .layer > .restbar, .sps-ui .layer > .logo, .sps-ui .layer > .card { pointer-events: none; }
+.sps-ui .layer > .tbtns > *, .sps-ui .layer > .restbar > * { pointer-events: auto; }
+.sps-ui .hits, .sps-ui .hits .hit { pointer-events: none; }
