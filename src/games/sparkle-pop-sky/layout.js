@@ -127,7 +127,7 @@ const phone = {
   moonOrder: { string: [0.03, 0.295, 0.97, 0.43], pool: [0.03, 0.45, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
   moonRing: { ring: [0.05, 0.296, 0.95, 0.58], pool: [0.03, 0.585, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
   moonLamp: { ring: [0.1, 0.296, 0.9, 0.56], thumbs: [0.03, 0.575, 0.97, 0.69], audrey: PH.audrey, tristan: PH.far, nell: PH.nell },
-  bridge: { l1: [0.02, 0.29, 0.34, 0.47], l2: [0.35, 0.29, 0.66, 0.47], l3: [0.67, 0.29, 0.98, 0.47], pool: [0.03, 0.51, 0.97, 0.695], parents: PH.far, audrey: PH.audrey },
+  bridge: { l1: [0.02, 0.296, 0.34, 0.47], l2: [0.35, 0.296, 0.66, 0.47], l3: [0.67, 0.296, 0.98, 0.47], pool: [0.03, 0.51, 0.97, 0.695], parents: PH.far, audrey: PH.audrey },
 };
 for (const [name, set] of Object.entries(SCENES)) set.phone = phone[name] || set.P;
 
