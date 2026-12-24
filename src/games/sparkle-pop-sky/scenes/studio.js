@@ -10,6 +10,7 @@ import { icon } from '../art/icons.js';
 import { nearestPhase } from '../moon.js';
 import { MAX_GALLERY, sanitizeName, sanitizePicture } from '../save.js';
 import { LINES } from '../story.js';
+import { shapeKey } from '../layout.js';
 import { TAU } from '../art/util.js';
 import { nameOf } from '../colors.js';
 
@@ -278,9 +279,9 @@ export function buildGallery(G, opts = {}) {
     const cv = document.createElement('canvas');
     cv.width = 300; cv.height = 190; cv.className = 'gthumb';
     cv.dataset.id = `pic-${p.id}`;
-    cell.appendChild(cv);
-    cell.appendChild(el('div', 'gname', p.name || 'My star picture'));
+    // the picture is the button that opens it; the name and "Let go" stand under it, so that no control covers another
     const open = el('button', 'gopen'); open.type = 'button'; open.setAttribute('aria-label', `Open ${p.name}`);
+    open.appendChild(cv);
     // a plain click, so a swipe to see more pictures scrolls and does not open one
     open.addEventListener('click', () => {
       const cur = G.save.free.current ? sanitizePicture(G.save.free.current) : null;
@@ -292,17 +293,23 @@ export function buildGallery(G, opts = {}) {
       G.go(() => buildStudio(G, { fresh: true, openPicture: { ...JSON.parse(JSON.stringify(p)), id: newId() } }), { ms: 300 });
     });
     cell.appendChild(open);
-    const del = bubbleButton({ id: `del-${p.id}`, icon: 'delete', label: 'Let go', cls: 'gdel', on: () => askDrift(p) });
-    cell.appendChild(del);
+    const foot = el('div', 'gfoot');
+    foot.appendChild(el('div', 'gname', p.name || 'My star picture'));
+    foot.appendChild(bubbleButton({ id: `del-${p.id}`, icon: 'delete', label: 'Let go', cls: 'gdel', on: () => askDrift(p) }));
+    cell.appendChild(foot);
     grid.appendChild(cell);
     thumbs.push([cv, p]);
   });
   if (!items.length) grid.appendChild(el('p', 'gempty', 'No pictures yet. Keep one from free play.'));
+  // a plain cue that more pictures wait below, until she reaches the end
+  const more = el('div', 'gmore', 'More below \u2193'); more.setAttribute('aria-hidden', 'true'); shade.appendChild(more);
+  const sync = () => { more.hidden = grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 6; };
+  grid.addEventListener('scroll', sync, { passive: true }); requestAnimationFrame(sync);
   const back = bubbleButton({ id: 'back', icon: 'back', label: 'Back', cls: 'pos-back', on: () => G.showStudio() });
   G.layer.appendChild(back);
   G.sceneFrame(() => { for (const [cv, p] of thumbs) { const c = cv.getContext('2d'); c.clearRect(0, 0, 300, 190); c.fillStyle = '#120E38'; c.fillRect(0, 0, 300, 190); drawPicture(c, p, { x: 0, y: 0, w: 300, h: 190 }, { thumb: true }); } thumbs.length = 0; return false; });
   S.wake();
-  G.scene = { info: () => ({ screen: 'gallery', steps: [] }) };
+  G.scene = { resize: sync, info: () => ({ screen: 'gallery', steps: [] }) };
   function askDrift(p) {
     G.say('gallery.drift');
     const d = openDialog(G.ui, { title: null, lines: [LINES['gallery.drift'].text], buttons: [
@@ -332,15 +339,18 @@ export function buildNaming(G, { picture, own = false, onDone }) {
     quick.appendChild(b);
   });
   const keys = el('div', 'nkeys');
-  const rows = S.port ? ['ABCDEFG', 'HIJKLMN', 'OPQRSTU', 'VWXYZ'] : ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ'];
+  const rows = shapeKey(S.W, S.H) === 'phone' ? ['ABCDEF', 'GHIJKL', 'MNOPQR', 'STUVWX', 'YZ'] : S.port ? ['ABCDEFG', 'HIJKLMN', 'OPQRSTU', 'VWXYZ'] : ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ'];
   for (const row of rows) { const r = el('div', 'nrow'); for (const ch of row) { const k = el('button', 'nkey', ch); k.type = 'button'; k.dataset.id = `key-${ch}`; k.setAttribute('aria-label', ch); bindPress(k, () => { if (name.length < 16) { name += ch.toLowerCase() === ch ? ch : (name ? ch.toLowerCase() : ch); paint(); try { G.voice.cancel(); G.voice.speak(ch, { who: 'narrator' }); } catch { /* quiet */ } } }, { repeat: true }); r.appendChild(k); } keys.appendChild(r); }
   const ctl = el('div', 'nrow');
   const mkc = (id, label, fn) => { const k = el('button', 'nkey wide', label); k.type = 'button'; k.dataset.id = id; bindPress(k, fn, { repeat: true }); return k; };
-  ctl.append(mkc('key-space', 'Space', () => { if (name && name.length < 16) { name += ' '; paint(); } }), mkc('key-back', 'Back', () => { name = name.slice(0, -1); paint(); }), mkc('key-done', 'Done', () => finish()));
+  ctl.append(mkc('key-hear', 'Hear', () => G.repeat()), mkc('key-space', 'Space', () => { if (name && name.length < 16) { name += ' '; paint(); } }), mkc('key-back', 'Back', () => { name = name.slice(0, -1); paint(); }), mkc('key-done', 'Done', () => finish()));
   keys.appendChild(ctl);
   wrap.append(prev, disp, quick, keys);
   G.layer.appendChild(wrap);
-  function paint() { disp.textContent = name || 'My star picture'; }
+  // on a phone on its side the words have no room beside the keys: the question stands in the name's place until she types
+  const prompt = LINES['ch5.name'].text;
+  function paint() { const side = ['side', 'phone'].includes(shapeKey(S.W, S.H)); disp.classList.toggle('prompt', side && !name); disp.textContent = name || (side ? prompt : 'My star picture'); }
+  paint();
   function finish() {
     const clean = sanitizeName(name) || 'My star picture';
     G.cancelLater?.(0);
@@ -352,6 +362,6 @@ export function buildNaming(G, { picture, own = false, onDone }) {
   G.layer.appendChild(back);
   G.sceneFrame(() => { const c = prev.getContext('2d'); c.clearRect(0, 0, 360, 220); c.fillStyle = 'rgba(18,14,56,0.8)'; c.fillRect(0, 0, 360, 220); drawPicture(c, picture, { x: 0, y: 0, w: 360, h: 220 }, { thumb: true }); return false; });
   S.wake();
-  G.scene = { info: () => ({ screen: 'naming', steps: own && !name ? [{ type: 'tap', ...G.center(G.btnRect('quick-Kite') || { x: 0, y: 0, w: 0, h: 0 }) }] : own && G.btnRect('key-done') ? [{ type: 'tap', ...G.center(G.btnRect('key-done')) }] : [] }) };
+  G.scene = { resize: paint, info: () => ({ screen: 'naming', steps: own && !name ? [{ type: 'tap', ...G.center(G.btnRect('quick-Kite') || { x: 0, y: 0, w: 0, h: 0 }) }] : own && G.btnRect('key-done') ? [{ type: 'tap', ...G.center(G.btnRect('key-done')) }] : [] }) };
 }
 void icon;

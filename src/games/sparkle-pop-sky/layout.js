@@ -51,7 +51,7 @@ VIG.side = { next: [0.011, 0.389, 0.123, 0.557], skip: [0.011, 0.573, 0.123, 0.7
 export const NEXT = { L: px('L', [16, 124, 136, 228]), P: px('P', [632, 904, 752, 1008]), phone: px('phone', [254, 732, 374, 828]), side: VIG.side.next };
 
 // Zones a chart is fitted into (contain), in fractions; the verifier uses their pixel sizes.
-export const CHART = { L: [0.2, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.30, 0.96, 0.68], side: [0.31, 0.29, 0.86, 0.985] };
+export const CHART = { L: [0.2, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.30, 0.96, 0.68], side: [0.29, 0.285, 0.86, 0.985] };
 
 export const SCENES = {
   // ---- chapter 1 ----
@@ -97,7 +97,7 @@ export const SCENES = {
   },
   // ---- other scenes ----
   title: {
-    L: { name: [.36, .15, .97, .36], bubble: [.58, .38, .84, .66], audrey: [.10, .52, .30, .94], nell: [.31, .62, .40, .82], buttons: [.40, .80, .97, .97], grownups: px('L', [800, 16, 896, 108]) },
+    L: { name: [.36, .15, .97, .36], bubble: [.58, .38, .84, .66], audrey: [.10, .52, .30, .94], nell: [.31, .62, .40, .82], buttons: [.39, .80, .97, .97], grownups: px('L', [800, 16, 896, 108]) },
     P: { name: [.06, .12, .94, .27], bubble: [.35, .29, .65, .50], audrey: [.03, .50, .36, .88], nell: [.72, .56, .90, .72], primary: [.42, .74, .66, .86], buttons: [.06, .89, .94, .99], grownups: px('P', [536, 16, 644, 108]) },
   },
   rest: {
@@ -121,13 +121,13 @@ const PH = {
 const phone = {
   bond: { lanterns: PH.sock, pool: [0.03, 0.54, 0.97, 0.69], fountain: [0.10, 0.55, 0.90, 0.68], audrey: PH.audrey, nell: PH.nell, traveller: PH.far },
   lens: { lens: [0.2, 0.295, 0.8, 0.53], pool: PH.pool, boat: PH.far, audrey: PH.audrey, nell: PH.nell },
-  garland: { garland: [0.02, 0.295, 0.98, 0.50], pool: [0.03, 0.52, 0.97, 0.69], boat: PH.far, audrey: PH.audrey, nell: PH.nell },
+  garland: { garland: [0.02, 0.295, 0.98, 0.47], pool: [0.03, 0.51, 0.97, 0.695], boat: PH.far, audrey: PH.audrey, nell: PH.nell },
   paint: { lanterns: [0.03, 0.295, 0.97, 0.53], pool: PH.pool, boat: PH.far, audrey: PH.audrey, nell: PH.nell },
   thread: { chart: CHART.phone, audrey: PH.audrey, travellers: [0.36, 0.70, 0.70, 0.865], nell: [0.74, 0.72, 0.84, 0.86] },
   moonOrder: { string: [0.03, 0.295, 0.97, 0.43], pool: [0.03, 0.45, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
   moonRing: { ring: [0.05, 0.296, 0.95, 0.58], pool: [0.03, 0.585, 0.97, 0.69], tristan: PH.far, nell: PH.nell, audrey: PH.audrey },
   moonLamp: { ring: [0.1, 0.296, 0.9, 0.56], thumbs: [0.03, 0.575, 0.97, 0.69], audrey: PH.audrey, tristan: PH.far, nell: PH.nell },
-  bridge: { l1: [0.02, 0.295, 0.34, 0.51], l2: [0.35, 0.295, 0.66, 0.51], l3: [0.67, 0.295, 0.98, 0.51], pool: [0.03, 0.56, 0.97, 0.69], parents: PH.far, audrey: PH.audrey },
+  bridge: { l1: [0.02, 0.29, 0.34, 0.47], l2: [0.35, 0.29, 0.66, 0.47], l3: [0.67, 0.29, 0.98, 0.47], pool: [0.03, 0.51, 0.97, 0.695], parents: PH.far, audrey: PH.audrey },
 };
 for (const [name, set] of Object.entries(SCENES)) set.phone = phone[name] || set.P;
 

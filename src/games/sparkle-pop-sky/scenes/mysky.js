@@ -24,6 +24,8 @@ const R = {
   bridge: { L: [0.62, 0.6, 0.97, 0.85], P: [0.44, 0.62, 0.98, 0.8] },
   own: { L: [0.71, 0.41, 0.98, 0.58], P: [0.47, 0.835, 0.69, 0.965] },
 };
+// an upright phone takes the tall table; a phone on its side the wide one, moved right of the column of buttons
+for (const t of Object.values(R)) { t.phone = t.P; t.side = t.L.map((v, i) => (i % 2 ? v : 0.16 + v * 0.84)); }
 const CASS = ['caph', 'schedar', 'gamma', 'ruchbah', 'segin'];
 const DIP = ['alkaid', 'mizar', 'alioth', 'megrez', 'phecda', 'merak', 'dubhe'];
 
@@ -147,7 +149,8 @@ export function buildMySky(G, { qaSave } = {}) {
     return 'calm';
   };
   G.sceneFrame(draw);
-  const hit = (p) => hits.slice().reverse().find((h) => p.x >= h.r.x && p.x <= h.r.x + h.r.w && p.y >= h.r.y && p.y <= h.r.y + h.r.h);
+  // every thing she can tap is at least a finger wide, however small it is drawn
+  const hit = (p) => hits.slice().reverse().find((h) => { const px = Math.max(0, 60 - h.r.w) / 2; const py = Math.max(0, 60 - h.r.h) / 2; return p.x >= h.r.x - px && p.x <= h.r.x + h.r.w + px && p.y >= h.r.y - py && p.y <= h.r.y + h.r.h + py; });
   G.scene = {
     down() {},
     up(p) {
@@ -170,7 +173,7 @@ export function buildMySky(G, { qaSave } = {}) {
     const set = (a) => { G.dialogOpen = null; G.update((s) => { s.story.choices[`c${n}`] = a; }); G.say('gen.change'); G.showMySky(); };
   }
   const back = bubbleButton({ id: 'back', icon: 'back', label: 'Back', cls: 'pos-back', on: () => G.showTitle() });
-  back.style.bottom = 'auto'; back.style.top = 'calc(var(--mt) + 108px)'; // out of the way of the lantern path
+  back.style.bottom = 'auto'; back.style.top = O() === 'side' ? 'calc(var(--mt) + 138px)' : 'calc(var(--mt) + 108px)'; // out of the way of the lantern path
   const ch = bubbleButton({ id: 'chapters', icon: 'chapters', label: 'Chapters', cls: 'pos-r2', on: () => G.showMyChapters() });
   const fr = bubbleButton({ id: 'free', icon: 'star-brush', label: 'Free play', cls: 'pos-r1', on: () => G.showStudio() });
   G.layer.append(back, ch, fr);

@@ -1,5 +1,5 @@
 // The chapter list: a window for each chapter she has reached. Chapters not yet reached are open sky.
-import { bubbleButton, el } from '../hud.js';
+import { bubbleButton, dragScroll, el } from '../hud.js';
 import { bindPress } from '../../../press.js';
 import { CHAPTERS, byId } from '../puzzles/data.js';
 import { PLACES, TRAVELLERS } from '../story.js';
@@ -56,7 +56,12 @@ export function buildChapters(G) {
     row.appendChild(card);
   }
   G.layer.appendChild(row);
+  // on a tall or narrow window the chapters may not all fit: the list scrolls, with a plain cue until she reaches the end
+  dragScroll(row);
+  const more = el('div', 'chmore', 'More below \u2193'); more.setAttribute('aria-hidden', 'true'); G.layer.appendChild(more);
+  const sync = () => { more.hidden = row.scrollTop + row.clientHeight >= row.scrollHeight - 6; };
+  row.addEventListener('scroll', sync, { passive: true }); requestAnimationFrame(sync);
   G.layer.appendChild(bubbleButton({ id: 'back', icon: 'back', label: 'Back', cls: 'pos-back', on: () => G.showTitle() }));
   G.sceneFrame((ctx, dt, t, now) => { placeFor('mysky').live?.(ctx, G.S.W, G.S.H, t, G.S.opts); return false; });
-  G.scene = { info: () => ({ screen: 'chapters', steps: [] }) };
+  G.scene = { resize: sync, info: () => ({ screen: 'chapters', steps: [] }) };
 }
