@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCENES, SIDE, fixedControls, oriOfOpts, rect, shapeKey, sideHud } from '../src/games/sparkle-pop-sky/layout.js';
+import { SCENES, SIDE, fixedControls, oriOfOpts, rect, setSafe, shapeKey, sideHud } from '../src/games/sparkle-pop-sky/layout.js';
 import { PUZZLES } from '../src/games/sparkle-pop-sky/puzzles/data.js';
 
 // the ten window shapes of docs/BIBLE.md, "Every window shape"
@@ -97,4 +97,16 @@ test('at all ten window shapes every fixed control is whole, a finger wide, and 
     assert.ok(c.caption.h <= c.caption.maxH + 0.5 && c.caption.maxH <= h * 0.4 + 0.5, `${w}x${h}: the words are too tall`);
     assert.ok(c.caption.w >= 300, `${w}x${h}: the words have no room`);
   }
+});
+
+test('a zone stays out of a notch and a home indicator, and is unchanged in an ordinary window', () => {
+  assert.deepEqual(rect([0, 0, 1, 1], 844, 390), { x: 0, y: 0, w: 844, h: 390 });
+  setSafe({ left: 59, right: 59, top: 0, bottom: 21 });
+  try {
+    const r = rect([0, 0, 1, 1], 844, 390);
+    assert.deepEqual([r.x, r.y, r.w, r.h], [59, 0, 726, 369]);
+    const q = rect([0.4, 0.5, 0.6, 0.6], 844, 390);
+    assert.deepEqual([q.x, q.w], [0.4 * 844, 0.2 * 844]);
+  } finally { setSafe({}); }
+  assert.equal(rect([0, 0, 1, 1], 844, 390).w, 844);
 });

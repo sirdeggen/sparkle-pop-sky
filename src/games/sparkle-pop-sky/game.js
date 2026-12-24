@@ -356,7 +356,9 @@ export function mount(root, { audio, onHome }) {
   const hudRects = () => {
     const c = fixedControls(S.W, S.H, S.insets && { l: S.insets.left, r: S.insets.right, t: S.insets.top, b: S.insets.bottom });
     const rail = c.rail; const x0 = Math.min(...rail.map((q) => q.x)); const y0 = Math.min(...rail.map((q) => q.y));
-    return [c.home, c.sound, c.caption, { x: x0, y: y0, w: Math.max(...rail.map((q) => q.x + q.w)) - x0, h: Math.max(...rail.map((q) => q.y + q.h)) - y0 }];
+    // under a home indicator (a bottom safe-area inset) no bubble is homed either
+    const strip = c.safe.b > 8 ? [{ x: 0, y: S.H - c.safe.b - 20, w: S.W, h: c.safe.b + 20 }] : [];
+    return [c.home, c.sound, c.caption, { x: x0, y: y0, w: Math.max(...rail.map((q) => q.x + q.w)) - x0, h: Math.max(...rail.map((q) => q.y + q.h)) - y0 }, ...strip];
   };
   G.showPuzzle = (id, { replay = false } = {}) => {
     const def = byId(id);

@@ -2,7 +2,7 @@
 // sky and land are painted once per place and size; slow (half resolution) redraws a few times a
 // second for twinkle, aurora and mist; live redraws every frame while something moves and
 // idles at about twelve frames a second. Every loop stops while the page is hidden.
-import { CHART, rect, shapeKey } from './layout.js';
+import { CHART, rect, setSafe, shapeKey } from './layout.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -50,6 +50,7 @@ export function createStage(root) {
     const H = Math.max(1, Math.round(r.height));
     const cs = getComputedStyle(probe);
     S.insets = { top: parseFloat(cs.paddingTop) || 0, right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
+    setSafe(S.insets);
     const cap = W > 1366 ? 1.5 : 2;
     const dpr = Math.min(globalThis.devicePixelRatio || 1, cap);
     if (W === S.W && H === S.H && dpr === S.dpr) return false;
