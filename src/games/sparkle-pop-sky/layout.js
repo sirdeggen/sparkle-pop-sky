@@ -41,6 +41,34 @@ export function sideHud(W, H, safe = {}) {
     safe: { l, r, t, b },
   };
 }
+
+/**
+ * Every fixed control in pixels, for any window shape: the numbers of game.css (.pos-home, .rail, .cap ...) written once,
+ * so that the boards know where the buttons are and test/shape.test.js can check all of them at every window shape.
+ * A bubble button is 96 x 92 (84 x 63 on a phone on its side).
+ */
+export function fixedControls(W, H, safe = {}) {
+  const key = shapeKey(W, H);
+  if (key === 'side') return { key, ...sideHud(W, H, safe) };
+  const m = 16; const l = Math.max(m, safe.l || 0); const r = Math.max(m, safe.r || 0); const t = Math.max(m, safe.t || 0); const b = Math.max(m, safe.b || 0);
+  const w = 96; const h = 92; const gap = 14;
+  const box = (x, y, bw = w, bh = h) => ({ x, y, w: bw, h: bh });
+  const out = { key, safe: { l, r, t, b }, home: box(l, t), sound: box(W - r - w, t), grown: box(W - r - 112 - w, t) };
+  if (key === 'L') {
+    out.caption = { x: l + 108, y: t, w: W - l - r - 216, h: 96, maxH: Math.round(H * 0.4) };
+    out.rail = [0, 1, 2].map((i) => box(l, t + 108 + i * (h + gap)));
+    out.next = box(l, t + 108); out.skip = box(l, t + 220);
+  } else {
+    const row = (i) => box(W - r - w - (2 - i) * (w + gap), H - b - h);
+    out.caption = key === 'phone' ? { x: l, y: t + 100, w: W - l - r, h: 132, maxH: Math.round(H * 0.4) } : { x: l + 108, y: t, w: W - l - r - 216, h: 96, maxH: Math.round(H * 0.4) };
+    out.rail = [row(0), row(1), row(2)];
+    out.next = box(W - r - w, H - b - h); out.skip = box(W - r - w - 128, H - b - h);
+  }
+  out.back = box(l, H - b - h);
+  out.r1 = box(W - r - w, H - b - h); out.r2 = box(W - r - w - 112, H - b - h);
+  return out;
+}
+
 // Next and Skip while the story is told: Next takes the place the solved Next has, Skip sits beside or below it
 export const VIG = {
   L: { next: px('L', [16, 124, 136, 228]), skip: px('L', [16, 236, 136, 340]) },

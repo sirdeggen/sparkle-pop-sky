@@ -12,7 +12,7 @@ import { bubbleButton, createCaption, el, openDialog, toggle } from './hud.js';
 import { createBed, createSfx } from './sfx.js';
 import { continueLabel, createSaver, getStorage, hasProgress, loadSave, startAgain } from './save.js';
 import { LINES, PLACES, RITUAL, RITUAL_MS, TRAVELLERS, UP_LABEL, chapterVoiceIds, giveLabel, hintLine, opening, speakerName, tell } from './story.js';
-import { HUD, SCENES, oriOf, rect as rectOf, shapeKey, sideHud } from './layout.js';
+import { SCENES, fixedControls, oriOf, rect as rectOf, shapeKey } from './layout.js';
 import { installTestHook } from './testhook.js';
 import { placeFor } from './art/placeset.js';
 import { createCarryBoard } from './boards/carry.js';
@@ -354,10 +354,9 @@ export function mount(root, { audio, onHome }) {
 
   /** Where the fixed buttons and the caption sit, in pixels (from the layout table): bubbles are never homed or dropped there. */
   const hudRects = () => {
-    const o = oriOf(S);
-    if (o === 'side') { const h = sideHud(S.W, S.H, S.insets && { l: S.insets.left, r: S.insets.right, t: S.insets.top, b: S.insets.bottom }); return [h.home, h.sound, h.caption, { x: h.rail[0].x, y: h.rail[0].y, w: h.w || h.rail[0].w, h: h.rail[2].y + h.rail[2].h - h.rail[0].y }]; }
-    const h = HUD[o];
-    return [h.home, h.sound, h.caption, h.rail].map((fr) => rectOf(fr, S.W, S.H));
+    const c = fixedControls(S.W, S.H, S.insets && { l: S.insets.left, r: S.insets.right, t: S.insets.top, b: S.insets.bottom });
+    const rail = c.rail; const x0 = Math.min(...rail.map((q) => q.x)); const y0 = Math.min(...rail.map((q) => q.y));
+    return [c.home, c.sound, c.caption, { x: x0, y: y0, w: Math.max(...rail.map((q) => q.x + q.w)) - x0, h: Math.max(...rail.map((q) => q.y + q.h)) - y0 }];
   };
   G.showPuzzle = (id, { replay = false } = {}) => {
     const def = byId(id);

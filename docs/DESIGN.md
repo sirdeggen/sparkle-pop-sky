@@ -1634,6 +1634,16 @@ precision beyond the 64 px rule. `lang="en"`.
 - **`README.md`:** what the game is, what is in it (5 chapters, 17 puzzles, free play, My Sky), how to run and test (`npm test`,
   `npm run build`, `node docs/verify-puzzles.mjs`), a pointer to `docs/DESIGN.md`, the licence notes for fonts and voice.
 
+### 6.15 Every window shape
+
+Controls and words belong to the window; only scenery and figures belong to the picture. `shapeKey(W, H)` in `layout.js` names the shape: `L` (wide), `P` (tall), `phone` (upright, under 500 px wide) and `side` (a phone on its side, under 500 px high). Each has its own zone tables, and `fixedControls(W, H, safe)` gives every fixed button and the words in pixels, so that the boards, the unit test (`test/shape.test.js`, ten shapes, with and without safe-area insets) and the stylesheet agree.
+
+A phone on its side (667 x 375 and up) is a compact layout of its own, not a cut one: one column of 84 x 63 px buttons at the left (Home, Sound, then Undo, Hint and Hear, or Next and Skip), the words in a two-line band along the top beside it, and the board in what is left. Sockets and bubbles may be 56 px there (60 px everywhere else). The studio's tools stand in two columns; the naming keys are 56 px, the question takes the name's place until she types, and a Hear key repeats it; the chapter list shows five columns; dialogs put the picture beside the words. On a tall window or an upright phone a list that does not fit (the chapters) scrolls, marked by a plain "More below" pill until she reaches the end, as the grown-ups note and the gallery do.
+
+Check it with `node sparkle-studio/qa/screens.mjs sparkle-pop-sky`, and by opening every screen through `window.__sparkleTest.qa.show` at the ten shapes: no control may be cut, under 56/60 px, covered by another, or on the words.
+
+Known limit: the star charts of chapter 3 and 5 (p15, p16 in particular) are tall; on a phone on its side the stars of those two stand 34 to 37 px apart. A touch goes to the nearest star within 56 px, so every star can be reached, but the stars themselves are drawn small there.
+
 ## 7. Sound spec
 
 All sound goes through `withMix(audio, (ctx, dest, time) => ...)` or `audio.tone({ freq, dur, type, gain, delay,

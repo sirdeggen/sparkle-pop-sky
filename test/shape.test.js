@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCENES, SIDE, oriOfOpts, rect, shapeKey, sideHud } from '../src/games/sparkle-pop-sky/layout.js';
+import { SCENES, SIDE, fixedControls, oriOfOpts, rect, shapeKey, sideHud } from '../src/games/sparkle-pop-sky/layout.js';
 import { PUZZLES } from '../src/games/sparkle-pop-sky/puzzles/data.js';
 
 // the ten window shapes of docs/BIBLE.md, "Every window shape"
@@ -76,4 +76,25 @@ test('Audrey is a quarter of the height or more, wherever the board allows it', 
 
 test('the column constants are the ones the stylesheet uses', () => {
   assert.deepEqual([SIDE.w, SIDE.h, SIDE.gap, SIDE.m], [84, 63, 6, 8]);
+});
+
+test('at all ten window shapes every fixed control is whole, a finger wide, and clear of every other and of the words', () => {
+  for (const [w, h, key] of SHAPES) for (const safe of INSETS) {
+    const c = fixedControls(w, h, w > h ? safe : { t: safe.t, b: safe.b }); const s = c.safe; assert.equal(c.key, key);
+    const need = key === 'side' ? 56 : 60;
+    const screens = {
+      board: { home: c.home, sound: c.sound, undo: c.rail[0], hint: c.rail[1], hear: c.rail[2], caption: c.caption },
+      story: { home: c.home, sound: c.sound, next: c.next, skip: c.skip, caption: c.caption },
+      list: { home: c.home, sound: c.sound, back: c.back, r1: c.r1, r2: c.r2 },
+      title: { home: c.home, sound: c.sound, grown: c.grown },
+    };
+    for (const [name, set] of Object.entries(screens)) for (const [n, r] of Object.entries(set)) {
+      assert.ok(r.x >= s.l - 0.01 && r.y >= s.t - 0.01 && r.x + r.w <= w - s.r + 0.01 && r.y + r.h <= h - s.b + 0.01, `${w}x${h} ${name}: ${n} leaves the window ${JSON.stringify(r)}`);
+      if (n !== 'caption') assert.ok(r.w >= need && r.h >= need, `${w}x${h} ${name}: ${n} is under ${need} px`);
+      for (const [m, q] of Object.entries(set)) if (m !== n) assert.ok(!hit(r, q), `${w}x${h} ${name}: ${n} covers ${m}`);
+    }
+    // the words never take more than 40 percent of the height, and the Hear button of the words fits in them
+    assert.ok(c.caption.h <= c.caption.maxH + 0.5 && c.caption.maxH <= h * 0.4 + 0.5, `${w}x${h}: the words are too tall`);
+    assert.ok(c.caption.w >= 300, `${w}x${h}: the words have no room`);
+  }
 });

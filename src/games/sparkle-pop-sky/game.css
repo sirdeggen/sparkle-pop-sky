@@ -137,6 +137,8 @@
 /* ---- studio, gallery, naming ---- */
 .srail { position: absolute; left: var(--ml); top: calc(var(--mt) + 108px); display: grid; grid-template-columns: repeat(2, 96px); gap: 10px 12px; z-index: 5; }
 .srail .bb { position: relative; }
+.sps-ui .layer > .srail { pointer-events: none; }
+.sps-ui .layer > .srail > * { pointer-events: auto; }
 .port .srail { left: var(--ml); right: var(--mr); top: auto; bottom: var(--mb); grid-template-columns: repeat(4, 1fr); justify-items: center; }
 .schips { position: absolute; display: flex; gap: 10px; z-index: 5; }
 .land .schips { left: 240px; bottom: var(--mb); }
@@ -268,7 +270,6 @@
 .side .nkey.wide { width: auto; min-width: 100px; font-size: 20px; }
 .nkey.hearkey, .nkey[data-id=key-hear] { display: none; }
 .side .nkey[data-id=key-hear] { display: block; }
-.side .srail { pointer-events: none; } .side .srail > * { pointer-events: auto; }
 .side .sps-ui:has(.srail) .cap { left: calc(var(--ml) + 190px); }
 .side .sps-ui:has(.naming) .cap { display: none; }
 .side .chlist { top: var(--mt); bottom: var(--mb); left: 0; right: 0; padding: 0 var(--mr) 0 104px; gap: 10px; }
@@ -297,3 +298,5 @@
 .phone .nkey.wide { min-width: 84px; padding: 0 8px; font-size: 20px; }
 .phone .nkey[data-id=key-hear] { display: block; }
 .phone .sps-ui:has(.naming) .cap { display: none; }
+/* an upright phone: Done stands above the tools, not on them */
+.phone .sdone { bottom: calc(var(--mb) + 100px); }
