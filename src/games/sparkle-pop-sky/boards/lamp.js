@@ -97,7 +97,7 @@ export function createLampBoard({ S, def, state, sfx, say, onChange, onSolved })
     drawMoon(ctx, L.cx, L.cy, L.moonR, ang, { glowAmt: 1 });
     const lp = lampPos();
     glow(ctx, lp.x, lp.y, 70 * S.u, '#FFC857', 0.5);
-    drawLantern(ctx, lp.x, lp.y, 24 * S.u, { lit: 1, t, need: 0, tag: false, ghost: false, sway: 0 });
+    drawLantern(ctx, lp.x, lp.y, O() === 'side' ? 28 : 24 * S.u, { lit: 1, t, need: 0, tag: false, ghost: false, sway: 0 });
     // the three wanted moons
     def.targets.forEach((tg, i) => {
       const p = thumbPos(i); const r = Math.min(thumbR(), 32 * S.u);

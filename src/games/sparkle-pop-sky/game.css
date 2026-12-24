@@ -280,7 +280,7 @@
 .side .chdots { flex-direction: column; flex-wrap: nowrap; align-items: center; }
 .side .chdot { min-width: 56px; width: 56px; height: 56px; }
 
-.side .ggrid { left: 104px; right: var(--mr); top: var(--mt); bottom: var(--mb); padding: 8px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.side .ggrid { left: 104px; right: var(--mr); top: var(--mt); bottom: var(--mb); padding: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .side .gcell { padding: 8px; }
 .side .gmore { bottom: 14px; }
 
@@ -300,3 +300,6 @@
 .phone .sps-ui:has(.naming) .cap { display: none; }
 /* an upright phone: Done stands above the tools, not on them */
 .phone .sdone { bottom: calc(var(--mb) + 100px); }
+/* ... the choice buttons wrap their words, and the resting buttons stand right of Audrey */
+.side .bb[data-id^=choice] .tag { white-space: normal; max-width: 160px; min-width: 0; text-wrap: balance; }
+.side .restbar { left: 190px; right: var(--mr); bottom: var(--mb); justify-content: flex-start; gap: 8px; }

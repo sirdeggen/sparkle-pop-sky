@@ -180,6 +180,8 @@ Object.assign(SCENES.thread.side, { chart: CHART.side, audrey: AUD, travellers: 
 Object.assign(SCENES.moonOrder.side, { string: [0.27, 0.29, 0.86, 0.53], pool: [0.31, 0.57, 0.84, 0.985], tristan: TRV, nell: NELL, audrey: AUD });
 Object.assign(SCENES.moonRing.side, { ring: [0.3, 0.28, 0.64, 0.985], pool: [0.65, 0.29, 0.88, 0.985], tristan: [0.88, 0.62, 0.995, 0.975], nell: NELL, audrey: AUD });
 Object.assign(SCENES.moonLamp.side, { ring: [0.3, 0.27, 0.66, 0.985], thumbs: [0.7, 0.29, 0.985, 0.64], tristan: [0.82, 0.66, 0.99, 0.975], nell: NELL, audrey: AUD });
+Object.assign(SCENES.rest.side, { audrey: [0.165, 0.5, 0.285, 0.975], nell: [0.3, 0.34, 0.385, 0.58], traveller: [0.87, 0.45, 0.995, 0.93], buttons: [0.3, 0.65, 0.87, 0.98] });
+Object.assign(SCENES.choice.side, { bubble: [0.4, 0.28, 0.6, 0.56], giveBtn: [0.3, 0.58, 0.5, 0.95], upBtn: [0.54, 0.58, 0.74, 0.95], audrey: AUD, traveller: [0.88, 0.62, 0.995, 0.975] });
 Object.assign(SCENES.bridge.side, { l1: [0.27, 0.29, 0.46, 0.54], l2: [0.47, 0.29, 0.66, 0.54], l3: [0.67, 0.29, 0.86, 0.54], pool: [0.34, 0.63, 0.87, 0.985], parents: [0.88, 0.6, 0.995, 0.975], audrey: AUD });
 
 export const rect = (fr, W, H) => ({ x: fr[0] * W, y: fr[1] * H, w: (fr[2] - fr[0]) * W, h: (fr[3] - fr[1]) * H });
