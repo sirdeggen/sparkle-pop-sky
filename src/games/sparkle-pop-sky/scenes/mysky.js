@@ -26,6 +26,9 @@ const R = {
 };
 // an upright phone takes the tall table; a phone on its side the wide one, moved right of the column of buttons
 for (const t of Object.values(R)) { t.phone = t.P; t.side = t.L.map((v, i) => (i % 2 ? v : 0.16 + v * 0.84)); }
+// ... except that upright, the words (a tap on a thing) take the band under Home and Sound, and Back, Chapters and Free play the bottom row
+Object.assign(R.chart, { phone: [0.3, 0.29, 0.98, 0.45] }); Object.assign(R.orion, { phone: [0.03, 0.29, 0.29, 0.45] }); Object.assign(R.moons, { phone: [0.06, 0.46, 0.94, 0.54] });
+Object.assign(R.jetty, { phone: [0.02, 0.56, 0.43, 0.65] }); Object.assign(R.bridge, { phone: [0.45, 0.56, 0.98, 0.68] }); Object.assign(R.hill, { phone: [0, 0.67, 0.46, 0.865] }); Object.assign(R.own, { phone: [0.5, 0.7, 0.97, 0.86] });
 const CASS = ['caph', 'schedar', 'gamma', 'ruchbah', 'segin'];
 const DIP = ['alkaid', 'mizar', 'alioth', 'megrez', 'phecda', 'merak', 'dubhe'];
 
@@ -173,7 +176,7 @@ export function buildMySky(G, { qaSave } = {}) {
     const set = (a) => { G.dialogOpen = null; G.update((s) => { s.story.choices[`c${n}`] = a; }); G.say('gen.change'); G.showMySky(); };
   }
   const back = bubbleButton({ id: 'back', icon: 'back', label: 'Back', cls: 'pos-back', on: () => G.showTitle() });
-  back.style.bottom = 'auto'; back.style.top = O() === 'side' ? 'calc(var(--mt) + 138px)' : 'calc(var(--mt) + 108px)'; // out of the way of the lantern path
+  if (O() !== 'phone') { back.style.bottom = 'auto'; back.style.top = O() === 'side' ? 'calc(var(--mt) + 138px)' : 'calc(var(--mt) + 108px)'; } // out of the way of the lantern path
   const ch = bubbleButton({ id: 'chapters', icon: 'chapters', label: 'Chapters', cls: 'pos-r2', on: () => G.showMyChapters() });
   const fr = bubbleButton({ id: 'free', icon: 'star-brush', label: 'Free play', cls: 'pos-r1', on: () => G.showStudio() });
   G.layer.append(back, ch, fr);
