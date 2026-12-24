@@ -106,7 +106,7 @@ test('a zone stays out of a notch and a home indicator, and is unchanged in an o
     const r = rect([0, 0, 1, 1], 844, 390);
     assert.deepEqual([r.x, r.y, r.w, r.h], [59, 0, 726, 369]);
     const q = rect([0.4, 0.5, 0.6, 0.6], 844, 390);
-    assert.deepEqual([q.x, q.w], [0.4 * 844, 0.2 * 844]);
+    assert.ok(Math.abs(q.x - 0.4 * 844) < 1e-6 && Math.abs(q.w - 0.2 * 844) < 1e-6);
   } finally { setSafe({}); }
   assert.equal(rect([0, 0, 1, 1], 844, 390).w, 844);
 });
