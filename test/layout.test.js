@@ -7,7 +7,7 @@ const PLAIN = ['title', 'rest', 'choice'];
 
 test('every rectangle lies on the stage and no two overlap in a scene', () => {
   for (const [scene, byO] of Object.entries(SCENES)) {
-    for (const o of ['L', 'P', 'phone']) {
+    for (const o of ['L', 'P', 'phone', 'side']) {
       const hud = PLAIN.includes(scene) ? { home: HUD[o].home, sound: HUD[o].sound, ...(scene === 'title' ? {} : { caption: HUD[o].caption }) } : HUD[o];
       if (o === 'phone' && byO.phone === byO.P) continue; // title, rest and choice keep their own phone styling
       const sets = [{ ...hud, ...byO[o] }];
@@ -23,7 +23,7 @@ test('every rectangle lies on the stage and no two overlap in a scene', () => {
 
 test('Audrey is tall enough on every board', () => {
   for (const scene of ['bond', 'lens', 'garland', 'paint', 'thread', 'moonOrder', 'moonRing', 'moonLamp', 'bridge']) {
-    for (const o of ['L', 'P', 'phone']) {
+    for (const o of ['L', 'P', 'phone', 'side']) {
       const a = SCENES[scene][o].audrey;
       assert.ok(a[3] - a[1] >= (o === 'L' ? 0.3 : o === 'P' ? 0.26 : 0.15) - 0.001, `${scene} ${o}`);
     }
@@ -32,7 +32,7 @@ test('Audrey is tall enough on every board', () => {
 
 test('while the story is told, Next and Skip stand clear of every figure (Home and Sound too)', () => {
   const FIRST = ['bond', 'lens', 'thread', 'moonOrder', 'bridge'];
-  for (const o of ['L', 'P', 'phone']) {
+  for (const o of ['L', 'P', 'phone', 'side']) {
     for (const scene of FIRST) {
       const figs = Object.entries(SCENES[scene][o]).filter(([k]) => ['audrey', 'nell', 'traveller', 'travellers', 'boat', 'tristan', 'parents'].includes(k));
       for (const [name, fr] of figs) for (const [btn, br] of Object.entries(VIG[o])) assert.ok(!overlap(fr, br), `${scene} ${o}: ${name} under ${btn}`);

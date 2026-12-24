@@ -197,3 +197,39 @@
   .port .srail { grid-template-columns: repeat(auto-fit, 96px); justify-content: center; gap: 6px 8px; }
   .port .schips { flex-wrap: wrap; gap: 8px; bottom: calc(var(--mb) + 330px); }
 }
+
+/* ---- a phone on its side (under 500 px high): one column of controls on the left, the words along the top ----
+   The numbers are the ones of sideHud() in layout.js; test/shape.test.js checks them at every window shape. */
+.sps-stage.side { --ml: max(8px, env(safe-area-inset-left)); --mr: max(8px, env(safe-area-inset-right)); --mt: max(8px, env(safe-area-inset-top)); --mb: max(8px, env(safe-area-inset-bottom)); }
+.side .bb { min-width: 84px; min-height: 63px; font-size: 15px; }
+.side .bb .orb { width: 48px; height: 48px; }
+.side .bb .ic { width: 30px; height: 30px; }
+.side .bb .tag { margin-top: -8px; padding: 4px 8px; min-width: 84px; border-radius: 9px; }
+.side .bb .tag small { margin-top: 2px; font-size: 15px; }
+.side .bb.primary { min-height: 98px; font-size: 18px; }
+.side .bb.primary .orb { width: 80px; height: 80px; }
+.side .bb.primary .ic { width: 40px; height: 40px; }
+.side .bb.primary .tag { margin-top: -12px; padding: 5px 12px; }
+.side .pos-sound { right: auto; left: var(--ml); top: calc(var(--mt) + 69px); }
+.side .pos-grown { right: var(--mr); top: var(--mt); }
+.side .rail { left: var(--ml); top: calc(var(--mt) + 138px); flex-direction: column; gap: 6px; }
+.side .pos-next.solved, .side .pos-next.corner { left: var(--ml); right: auto; top: calc(var(--mt) + 138px); bottom: auto; }
+.side .pos-skip { left: var(--ml); right: auto; top: calc(var(--mt) + 207px); bottom: auto; }
+.side .pos-r1 { right: var(--mr); bottom: var(--mb); }
+.side .pos-r2 { right: calc(var(--mr) + 110px); bottom: var(--mb); }
+.side .cap { left: calc(var(--ml) + 94px); right: var(--mr); top: var(--mt); min-height: 64px; max-height: 34vh; padding: 10px 16px; border-radius: 22px; }
+.side .cap::before { border-radius: 17px; }
+.side .cap .hear { width: 56px; height: 56px; }
+.side .cap .hear .ic { width: 28px; height: 28px; }
+/* dialogs on a phone on its side: the picture beside the words, the buttons under them */
+.side .dlg { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: center; max-width: min(96vw, 760px); max-height: calc(100% - 16px); padding: 12px 24px 12px; border-radius: 26px; }
+.side .dlg::before { border-radius: 20px; }
+.side .dlg > * { grid-column: 2; }
+.side .dlg > .pic { grid-column: 1; grid-row: 1 / span 6; width: 150px; height: auto; margin: 0; }
+.side .dlg h2 { margin: 0; font-size: 30px; }
+.side .dlg p { margin: 4px 0; font-size: 24px; line-height: 1.25; }
+.side .dlg .row { gap: 16px; margin-top: 6px; }
+.side .sheet, .side .grown { display: flex; flex-direction: column; }
+.side .logo .l1 { font-size: 64px; } .side .logo .l2 { font-size: 42px; }
+.side .tbtns { position: absolute; }
+.side .tbtns .trow { gap: 8px; }

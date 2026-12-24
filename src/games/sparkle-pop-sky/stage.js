@@ -2,7 +2,7 @@
 // sky and land are painted once per place and size; slow (half resolution) redraws a few times a
 // second for twinkle, aurora and mist; live redraws every frame while something moves and
 // idles at about twelve frames a second. Every loop stops while the page is hidden.
-import { CHART, orient, rect } from './layout.js';
+import { CHART, rect, shapeKey } from './layout.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -103,8 +103,7 @@ export function createStage(root) {
   S.wake = (ms = 1500) => { busyUntil = Math.max(busyUntil, performance.now() + ms); };
   S.on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
   S.zones = () => {
-    const phone = Math.min(S.W, S.H) < 500;
-    const key = phone ? 'phone' : orient(S.W, S.H);
+    const key = shapeKey(S.W, S.H);
     return { chart: rect(CHART[key], S.W, S.H) };
   };
   S.rect = (fr) => rect(fr, S.W, S.H);

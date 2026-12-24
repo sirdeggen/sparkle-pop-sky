@@ -1,6 +1,6 @@
 // The other four places: Mirror Lake, Pine Ridge, Moon Meadow and the valley before dawn, and the My Sky and studio skies.
 // One builder with a config for each; the extras (jetty, cabin, bridge, windows) are small functions of their own.
-import { SCENES, rect as rectOf } from '../layout.js';
+import { SCENES, oriOfOpts, rect as rectOf } from '../layout.js';
 import { canvas, hex, noise1, rgbCss, rng, TAU, shade } from './util.js';
 import { applyGrain, strokeField } from './grain.js';
 import { glow } from './glow.js';
@@ -12,7 +12,7 @@ import { drawLantern } from './lantern.js';
 import { skyDress, STUDIO_SLOTS } from './skydress.js';
 
 const grainOn = (ctx, W, H, seed) => applyGrain(ctx, 0, 0, W, H, { overlay: 0.1, multiply: 0.05, seed });
-const sceneRect = (name, key, W, H, port, phone) => { const fr = SCENES[name]?.[phone ? 'phone' : port ? 'P' : 'L']?.[key]; return fr ? rectOf(fr, W, H) : null; };
+const sceneRect = (name, key, W, H, port, phone) => { const fr = SCENES[name]?.[oriOfOpts({ port, phone })]?.[key]; return fr ? rectOf(fr, W, H) : null; };
 
 function paintGlowSky(ctx, W, H, cfg, o) {
   strokeField(ctx, { x: 0, y: 0, w: W, h: H }, cfg.sky, { seed: cfg.seed });

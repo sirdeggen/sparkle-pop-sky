@@ -46,9 +46,15 @@ export function buildTitle(G) {
     const o = oriOf(S);
     const t = SCENES.title[o];
     const n = rectOf(t.name, S.W, S.H);
-    Object.assign(logo.style, { left: `${n.x}px`, top: `${n.y + (S.phone ? 44 : 0)}px`, width: `${n.w}px`, height: `${n.h}px` });
+    for (const e of [btns, primary, row]) e.removeAttribute('style');
+    Object.assign(logo.style, { left: `${n.x}px`, top: `${n.y + (o === 'phone' ? 44 : 0)}px`, width: `${n.w}px`, height: `${n.h}px` });
     const b = rectOf(t.buttons, S.W, S.H);
-    if (S.port) {
+    if (o === 'side') {
+      // a phone on its side: the main button at the bottom left, the others in a row at the bottom right, both on the window's edges
+      Object.assign(btns.style, { left: '0px', right: '0px', bottom: 'var(--mb)', top: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: '0 var(--mr) 0 var(--ml)', pointerEvents: 'none' });
+      Object.assign(primary.style, { position: 'relative' });
+      Object.assign(row.style, { position: 'relative' });
+    } else if (S.port) {
       const p = rectOf(t.primary, S.W, S.H);
       Object.assign(btns.style, { left: '0px', top: '0px', width: '100%', height: '100%' });
       Object.assign(primary.style, { left: `${p.x + p.w / 2 - primary.offsetWidth / 2}px`, top: `${p.y - (Math.min(S.W, S.H) < 500 ? 56 : 10)}px`, bottom: 'auto', position: 'absolute' });

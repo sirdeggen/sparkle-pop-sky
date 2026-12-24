@@ -12,16 +12,46 @@ export const HUD = {
   // a phone: the caption sits under Home and Sound (its Hear button rides between them), three lines tall at 24 px
   phone: { home: px('phone', [16, 16, 112, 108]), sound: px('phone', [278, 16, 374, 108]), caption: px('phone', [16, 116, 374, 248]), rail: px('phone', [58, 736, 374, 828]) },
 };
+// a phone on its side is placed in pixels (sideHud): these fractions are for a 750 x 375 window and only serve the tables
+HUD.side = { home: [0.011, 0.021, 0.123, 0.189], sound: [0.011, 0.205, 0.123, 0.373], caption: [0.14, 0.021, 0.989, 0.26], rail: [0.011, 0.389, 0.123, 0.925] };
+
+/**
+ * The shape of the window decides every layout table below:
+ * L (a wide screen), P (a tall one), phone (a phone upright) and side (a phone on its side, under 500 px high).
+ * Controls and words belong to the window; only the scenery belongs to the picture.
+ */
+export const shapeKey = (W, H) => (Math.min(W, H) < 500 ? (H > W ? 'phone' : 'side') : H > W ? 'P' : 'L');
+
+/**
+ * A phone on its side has 375 to 430 px of height. Its fixed controls stand in one column on the left (Home, Sound,
+ * then Undo, Hint, Hear or Next and Skip), the words run along the top beside them, and the board takes the rest.
+ * Pure: a pixel rectangle for each slot, from the window size and the safe-area insets.
+ */
+export const SIDE = { w: 84, h: 63, gap: 6, m: 8, capMinH: 64, hear: 56 };
+export function sideHud(W, H, safe = {}) {
+  const { w, h, gap, m } = SIDE; const l = Math.max(m, safe.l || 0); const r = Math.max(m, safe.r || 0); const t = Math.max(m, safe.t || 0); const b = Math.max(m, safe.b || 0);
+  const slot = (i) => ({ x: l, y: t + i * (h + gap), w, h });
+  const capX = l + w + 10;
+  return {
+    home: slot(0), sound: slot(1), rail: [slot(2), slot(3), slot(4)], next: slot(2), skip: slot(3),
+    back: { x: l, y: H - b - h, w, h },
+    grown: { x: W - r - 96, y: t, w: 96, h },
+    r1: { x: W - r - 104, y: H - b - h, w: 104, h }, r2: { x: W - r - 214, y: H - b - h, w: 104, h },
+    caption: { x: capX, y: t, w: W - r - capX, h: SIDE.capMinH, maxH: Math.round(H * 0.34) },
+    safe: { l, r, t, b },
+  };
+}
 // Next and Skip while the story is told: Next takes the place the solved Next has, Skip sits beside or below it
 export const VIG = {
   L: { next: px('L', [16, 124, 136, 228]), skip: px('L', [16, 236, 136, 340]) },
   P: { next: px('P', [632, 904, 752, 1008]), skip: px('P', [504, 904, 624, 1008]) },
   phone: { next: px('phone', [254, 732, 374, 828]), skip: px('phone', [126, 732, 246, 828]) },
 };
-export const NEXT = { L: px('L', [16, 124, 136, 228]), P: px('P', [632, 904, 752, 1008]), phone: px('phone', [254, 732, 374, 828]) };
+VIG.side = { next: [0.011, 0.389, 0.123, 0.557], skip: [0.011, 0.573, 0.123, 0.741] };
+export const NEXT = { L: px('L', [16, 124, 136, 228]), P: px('P', [632, 904, 752, 1008]), phone: px('phone', [254, 732, 374, 828]), side: VIG.side.next };
 
 // Zones a chart is fitted into (contain), in fractions; the verifier uses their pixel sizes.
-export const CHART = { L: [0.2, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.30, 0.96, 0.68] };
+export const CHART = { L: [0.2, 0.17, 0.78, 0.94], P: [0.03, 0.16, 0.97, 0.66], phone: [0.04, 0.30, 0.96, 0.68], side: [0.31, 0.29, 0.86, 0.985] };
 
 export const SCENES = {
   // ---- chapter 1 ----
@@ -101,9 +131,32 @@ const phone = {
 };
 for (const [name, set] of Object.entries(SCENES)) set.phone = phone[name] || set.P;
 
+// ---- a phone on its side: the wide table (L) squeezed into the part of the window which the left column and the
+// words leave free. The column is 102 px wide at most and the words are two lines (98 px) high.
+const SX0 = 0.165; const SY0 = 0.29; const SK = (0.975 - SY0) / 0.805;
+const toSide = ([x0, y0, x1, y1]) => [SX0 + x0 * (1 - SX0), SY0 + Math.max(0, y0 - 0.17) * SK, SX0 + x1 * (1 - SX0), Math.min(0.985, SY0 + Math.max(0, y1 - 0.17) * SK)];
+for (const [name, set] of Object.entries(SCENES)) {
+  const side = {};
+  for (const [k, fr] of Object.entries(set.L)) side[k] = k === 'chart' ? CHART.side : toSide(fr);
+  set.side = side;
+}
+// ... and then by hand where the squeeze is not enough: the words take the top 98 px, the column the left 104 px, and
+// every socket and bubble still has to be a finger wide (56 px). Designed at 667 x 375 (the narrowest), kind to wider.
+SCENES.title.side = { name: [0.17, 0.03, 0.83, 0.4], bubble: [0.43, 0.4, 0.57, 0.66], audrey: [0.17, 0.4, 0.31, 0.7], nell: [0.76, 0.46, 0.86, 0.66], buttons: [0.17, 0.72, 0.985, 0.975], grownups: [0.86, 0.02, 0.99, 0.19] };
+const AUD = [0.165, 0.6, 0.285, 0.975]; const TRV = [0.87, 0.6, 0.995, 0.975]; const NELL = [0.17, 0.3, 0.255, 0.5];
+Object.assign(SCENES.bond.side, { lanterns: [0.4, 0.29, 0.98, 0.57], pool: [0.31, 0.59, 0.85, 0.98], fountain: [0.33, 0.8, 0.8, 0.985], audrey: AUD, traveller: TRV, nell: NELL });
+Object.assign(SCENES.lens.side, { lens: [0.36, 0.28, 0.62, 0.64], pool: [0.31, 0.65, 0.78, 0.985], boat: [0.78, 0.42, 0.99, 0.9], audrey: AUD, nell: NELL });
+Object.assign(SCENES.garland.side, { garland: [0.27, 0.29, 0.985, 0.5], pool: [0.33, 0.63, 0.8, 0.985], boat: [0.8, 0.55, 0.99, 0.95], audrey: AUD, nell: NELL });
+Object.assign(SCENES.paint.side, { lanterns: [0.26, 0.28, 0.98, 0.52], pool: [0.3, 0.62, 0.82, 0.985], boat: [0.83, 0.54, 0.995, 0.95], audrey: AUD, nell: NELL });
+Object.assign(SCENES.thread.side, { chart: CHART.side, audrey: AUD, travellers: [0.86, 0.6, 0.99, 0.975], nell: NELL });
+Object.assign(SCENES.moonOrder.side, { string: [0.27, 0.29, 0.86, 0.53], pool: [0.31, 0.57, 0.84, 0.985], tristan: TRV, nell: NELL, audrey: AUD });
+Object.assign(SCENES.moonRing.side, { ring: [0.3, 0.28, 0.64, 0.985], pool: [0.65, 0.29, 0.88, 0.985], tristan: [0.88, 0.62, 0.995, 0.975], nell: NELL, audrey: AUD });
+Object.assign(SCENES.moonLamp.side, { ring: [0.3, 0.27, 0.66, 0.985], thumbs: [0.7, 0.29, 0.985, 0.64], tristan: [0.82, 0.66, 0.99, 0.975], nell: NELL, audrey: AUD });
+Object.assign(SCENES.bridge.side, { l1: [0.27, 0.29, 0.46, 0.54], l2: [0.47, 0.29, 0.66, 0.54], l3: [0.67, 0.29, 0.86, 0.54], pool: [0.34, 0.63, 0.87, 0.985], parents: [0.88, 0.6, 0.995, 0.975], audrey: AUD });
+
 export const rect = (fr, W, H) => ({ x: fr[0] * W, y: fr[1] * H, w: (fr[2] - fr[0]) * W, h: (fr[3] - fr[1]) * H });
 export const orient = (W, H) => (W >= H ? 'L' : 'P');
 /** The layout key for the stage: L, P, or phone (a narrow portrait screen has its own table). */
 /** The layout key for plain options with port and phone flags (the places get these in their options). */
-export const oriOfOpts = (o) => (o.phone ? 'phone' : o.port ? 'P' : 'L');
-export const oriOf = (S) => (S.phone ? 'phone' : S.port ? 'P' : 'L');
+export const oriOfOpts = (o) => (o.phone ? (o.port ? 'phone' : 'side') : o.port ? 'P' : 'L');
+export const oriOf = (S) => shapeKey(S.W, S.H);

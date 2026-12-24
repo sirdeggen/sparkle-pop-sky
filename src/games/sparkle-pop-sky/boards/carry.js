@@ -117,12 +117,14 @@ export function createCarryBoard({ S, def, state, sfx, say, onChange, onSolved, 
       }
       layout = { ring: { cx, cy, r: rr } };
     }
+    // a socket is a finger wide at least: 60 px, or 56 on a phone on its side
+    { const minR = O() === 'side' ? 28 : 30; for (const k of socks) if (k.r < minR) { k.hit += minR - k.r; k.r = minR; } }
     // bubble radius by kind
     if (def.kind === 'bond') bubR = 34 * U;
     else if (def.kind === 'light') bubR = 40 * U;
     else if (def.kind === 'bridge') bubR = 36 * U;
     else bubR = 42 * U;
-    bubR = Math.max(32, bubR);
+    bubR = Math.max(O() === 'side' ? 28 : 32, bubR);
     L = { socks, poolR, bubR, ...(layout || {}) };
     // homes
     const list = isSupply ? [] : items(def).map((_, i) => i).filter((i) => !(s.placed.some((p) => p[0] === i)));
